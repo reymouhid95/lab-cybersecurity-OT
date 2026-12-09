@@ -81,7 +81,7 @@ jobs:
           exit 1
       - name: Verify guide assets, health scope and non-root runtime
         run: |
-          curl --fail --silent http://127.0.0.1:8501/ | grep --fixed-strings 'data-tab="learn" class="active">Guided start'
+          curl --fail --silent http://127.0.0.1:8501/ | grep --fixed-strings 'data-tab="learn" class="active">Démarrage guidé'
           curl --fail --silent http://127.0.0.1:8501/static/first-session.json | python3 -c 'import json,sys; data=json.load(sys.stdin); assert len(data["steps"]) == 7'
           curl --fail --silent --output /dev/null http://127.0.0.1:8501/static/guided-start.js
           curl --fail --silent --output /dev/null http://127.0.0.1:8501/static/dashboard.js
