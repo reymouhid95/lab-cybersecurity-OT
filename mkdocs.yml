@@ -16,16 +16,16 @@ extra_css:
 extra_javascript:
   - assets/learning-journey.js
 nav:
-- Start:
-  - Home: index.md
-  - Visual Guide: 00-learning/visual-guide.md
-  - First Cargo Investigation: 06-scenarios/first-cargo-investigation.md
-  - Learning Experience Backlog: 00-learning/learner-experience-backlog.md
-  - Learning Journey: 00-learning/learning-journey.md
-  - Investigation Capstone: 00-learning/investigation-capstone.md
-  - Start Here: start-here.md
-  - How to Learn: 00-learning/how-to-use-this-course.md
-  - Remember & Explain: 00-learning/memory-and-explain-back.md
+- Démarrage:
+  - Accueil: index.md
+  - Guide visuel: 00-learning/visual-guide.md
+  - Première enquête Cargo: 06-scenarios/first-cargo-investigation.md
+  - Retours d'expérience: 00-learning/learner-experience-backlog.md
+  - Parcours d'apprentissage: 00-learning/learning-journey.md
+  - Dossier d'enquête final: 00-learning/investigation-capstone.md
+  - Commencer ici: start-here.md
+  - Comment apprendre: 00-learning/how-to-use-this-course.md
+  - Mémoriser et expliquer: 00-learning/memory-and-explain-back.md
 - Cours 01–10:
   - 01 — Que construisons-nous ? : course/01-project-orientation.md
   - 02 — Système du méthanier : course/02-lng-carrier-system.md
@@ -37,94 +37,94 @@ nav:
   - 08 — Sécurité, HMI et alarmes : course/08-safety-hmi-alarms.md
   - 09 — Navigation : course/09-navigation.md
   - 10 — Détection et reconstitution : course/10-detection-reconstruction.md
-- Vessel:
-  - LNG Carrier 101: 01-vessel/lng-carrier-101.md
-  - Cargo System: 01-vessel/cargo-system.md
-  - Marine Automation Reference: 01-vessel/marine-automation-reference.md
-- OT Foundations:
-  - OT From Zero: 02-ot-foundations/ot-from-zero.md
-  - Signals & I/O: 02-ot-foundations/signals-and-io.md
-  - Safety vs Control: 02-ot-foundations/safety-vs-control.md
+- Navire:
+  - Méthanier 101: 01-vessel/lng-carrier-101.md
+  - Système Cargo: 01-vessel/cargo-system.md
+  - Référence d'automatisation marine: 01-vessel/marine-automation-reference.md
+- Fondamentaux OT:
+  - OT à partir de zéro: 02-ot-foundations/ot-from-zero.md
+  - Signaux et E/S: 02-ot-foundations/signals-and-io.md
+  - Sécurité vs commande: 02-ot-foundations/safety-vs-control.md
 - Architecture:
-  - System Design: 03-architecture/system-design.md
-  - Software Testbed: 03-architecture/software-testbed.md
-  - Realism Model: 03-architecture/software-realism.md
-  - Vessel Profile: 03-architecture/vessel-profile.md
-  - Deployment Decision: 03-architecture/deployment-decision.md
-  - Network Fidelity Decision: 03-architecture/network-fidelity-decision.md
-- Build:
-  - Safe First Run: 04-build/first-run.md
-  - Website & Docker Delivery: 04-build/website-and-docker.md
-  - Full Walkthrough: 04-build/software-lab-walkthrough.md
-  - Commissioning Orchestrator: 04-build/commissioning-orchestrator.md
-  - Server Daemon: 04-build/server-daemon-deployment.md
-  - OpenPLC Commissioning: 04-build/openplc-editor-commissioning.md
-  - OPC UA Commissioning: 04-build/opcua-commissioning.md
-  - HMI & Alarms: 04-build/hmi-and-alarm-system.md
+  - Conception système: 03-architecture/system-design.md
+  - Banc d'essai logiciel: 03-architecture/software-testbed.md
+  - Modèle de réalisme: 03-architecture/software-realism.md
+  - Profil du navire: 03-architecture/vessel-profile.md
+  - Décision de déploiement: 03-architecture/deployment-decision.md
+  - Décision de fidélité réseau: 03-architecture/network-fidelity-decision.md
+- Construction:
+  - Premier lancement sûr: 04-build/first-run.md
+  - Site web et livraison Docker: 04-build/website-and-docker.md
+  - Guide complet pas à pas: 04-build/software-lab-walkthrough.md
+  - Orchestrateur de mise en service: 04-build/commissioning-orchestrator.md
+  - Daemon serveur: 04-build/server-daemon-deployment.md
+  - Mise en service OpenPLC: 04-build/openplc-editor-commissioning.md
+  - Mise en service OPC UA: 04-build/opcua-commissioning.md
+  - HMI et alarmes: 04-build/hmi-and-alarm-system.md
   - PMS: 04-build/pms-module.md
   - Propulsion: 04-build/propulsion-module.md
-  - Backup & Recovery: 04-build/backup-and-recovery.md
-  - Server Acceptance Test: 04-build/server-acceptance-test.md
-- Protocol Academy:
-  - Map: 05-protocols/protocol-map.md
+  - Sauvegarde et récupération: 04-build/backup-and-recovery.md
+  - Test d'acceptation serveur: 04-build/server-acceptance-test.md
+- Académie des protocoles:
+  - Carte: 05-protocols/protocol-map.md
   - Ethernet/IP/TCP: 05-protocols/ethernet-ip-stack.md
   - Modbus TCP: 05-protocols/modbus-tcp.md
   - OPC UA: 05-protocols/opc-ua.md
   - NMEA: 05-protocols/nmea.md
   - CAN/J1939: 05-protocols/can-j1939.md
   - IEC 61162-450/460: 05-protocols/iec-61162-450-460.md
-  - Packet Labs: 05-protocols/packet-labs.md
-- Scenarios:
-  - Cross-Domain Event: 06-scenarios/cross-domain-operational-event.md
-  - Evidence Workbook: 06-scenarios/cross-layer-evidence-workbook.md
-  - Troubleshooting: 06-scenarios/troubleshooting-cases.md
-- Security:
-  - Detection Engineering: 07-security/detection-engineering.md
-  - Incident Walkthrough: 07-security/incident-walkthrough.md
-- Research:
-  - Framework: 09-research/research-framework.md
-  - Experimental Claim Boundaries: 09-research/experimental-claim-boundaries.md
-  - Propulsion Cooling Reachability: 09-research/propulsion-cooling-reachability.md
-  - Upgrade Audit 2026-09-05: 09-research/upgrade-audit-2026-09-05.md
-  - Reader-first Audit 2026-09-07: 09-research/reader-first-audit-2026-09-07.md
-  - Reconciliation 2026-08-27: 09-research/reconciliation-2026-08-27.md
-  - Candidate Recovery 2026-09-03: 09-research/recovery-2026-09-03.md
-  - Research-to-Model: 09-research/research-to-model-matrix.md
-  - Standards Mapping: 09-research/standards-mapping.md
-  - Visual Sources: 09-research/visual-source-registry.md
-  - Source Registry: 09-research/source-registry.md
-- Reference:
-  - Glossary: 08-reference/glossary.md
-  - Data Provenance: 08-reference/data-provenance.md
-  - I/O Map: 08-reference/generated-io-map.md
-  - Technology Selection: 08-reference/technology-selection.md
-  - Engineering Review: 08-reference/engineering-review.md
-- Series Method:
-  - Build the Next OT Lab: 10-series-method/reusable-method.md
-- Additional Documentation:
-  - 00-learning:
-    - Chapter Contract: 00-learning/chapter-contract.md
-  - 04-build:
-    - Alarm Rationalization: 04-build/alarm-rationalization.md
-    - Alarm Source Boundary: 04-build/alarm-source-boundary.md
-    - Fuxa Commissioning: 04-build/fuxa-commissioning.md
-    - Fuxa Project Workflow: 04-build/fuxa-project-workflow.md
+  - Labos de paquets: 05-protocols/packet-labs.md
+- Scénarios:
+  - Événement transverse aux domaines: 06-scenarios/cross-domain-operational-event.md
+  - Cahier de preuves: 06-scenarios/cross-layer-evidence-workbook.md
+  - Dépannage: 06-scenarios/troubleshooting-cases.md
+- Sécurité:
+  - Ingénierie de détection: 07-security/detection-engineering.md
+  - Reconstitution d'incident: 07-security/incident-walkthrough.md
+- Recherche:
+  - Cadre: 09-research/research-framework.md
+  - Frontières des claims expérimentaux: 09-research/experimental-claim-boundaries.md
+  - Accessibilité du refroidissement de propulsion: 09-research/propulsion-cooling-reachability.md
+  - Audit de mise à niveau 2026-09-05: 09-research/upgrade-audit-2026-09-05.md
+  - Audit lecteur d'abord 2026-09-07: 09-research/reader-first-audit-2026-09-07.md
+  - Réconciliation 2026-08-27: 09-research/reconciliation-2026-08-27.md
+  - Récupération du candidat 2026-09-03: 09-research/recovery-2026-09-03.md
+  - Recherche vers modèle: 09-research/research-to-model-matrix.md
+  - Correspondance normative: 09-research/standards-mapping.md
+  - Sources visuelles: 09-research/visual-source-registry.md
+  - Registre des sources: 09-research/source-registry.md
+- Référence:
+  - Glossaire: 08-reference/glossary.md
+  - Provenance des données: 08-reference/data-provenance.md
+  - Carte des E/S: 08-reference/generated-io-map.md
+  - Choix technologique: 08-reference/technology-selection.md
+  - Revue d'ingénierie: 08-reference/engineering-review.md
+- Méthode de série:
+  - Construire le prochain lab OT: 10-series-method/reusable-method.md
+- Documentation supplémentaire:
+  - 00 — Apprentissage:
+    - Contrat de chapitre: 00-learning/chapter-contract.md
+  - 04 — Construction:
+    - Rationalisation des alarmes: 04-build/alarm-rationalization.md
+    - Frontière de source d'alarme: 04-build/alarm-source-boundary.md
+    - Mise en service FUXA: 04-build/fuxa-commissioning.md
+    - Workflow de projet FUXA: 04-build/fuxa-project-workflow.md
     - Historian: 04-build/historian.md
-    - Operator Alarm Workflow: 04-build/operator-alarm-workflow.md
-    - Plc Build: 04-build/plc-build.md
-    - Pre Plc Commissioning: 04-build/pre-plc-commissioning.md
-    - Process Model: 04-build/process-model.md
-    - Task Based Hmi Design: 04-build/task-based-hmi-design.md
-  - 06-scenarios:
-    - Integrated Power Cargo Event: 06-scenarios/integrated-power-cargo-event.md
-    - Normal Cargo Transfer: 06-scenarios/normal-cargo-transfer.md
-    - Process Integrity: 06-scenarios/process-integrity.md
-    - Safety Event: 06-scenarios/safety-event.md
-  - 08-reference:
-    - Component Inventory: 08-reference/component-inventory.md
-    - Endpoints And Interfaces: 08-reference/endpoints-and-interfaces.md
-    - Model Assumptions: 08-reference/model-assumptions.md
-    - Tag Registers: 08-reference/tag-registers.md
-  - 09-research:
-    - Github Publication Control: 09-research/github-publication-control.md
+    - Workflow d'alarme opérateur: 04-build/operator-alarm-workflow.md
+    - Construction PLC: 04-build/plc-build.md
+    - Mise en service pré-PLC: 04-build/pre-plc-commissioning.md
+    - Modèle de processus: 04-build/process-model.md
+    - Conception HMI par tâches: 04-build/task-based-hmi-design.md
+  - 06 — Scénarios:
+    - Événement puissance/Cargo intégré: 06-scenarios/integrated-power-cargo-event.md
+    - Transfert Cargo normal: 06-scenarios/normal-cargo-transfer.md
+    - Intégrité du processus: 06-scenarios/process-integrity.md
+    - Événement de sécurité: 06-scenarios/safety-event.md
+  - 08 — Référence:
+    - Inventaire des composants: 08-reference/component-inventory.md
+    - Points de terminaison et interfaces: 08-reference/endpoints-and-interfaces.md
+    - Hypothèses du modèle: 08-reference/model-assumptions.md
+    - Registres de tags: 08-reference/tag-registers.md
+  - 09 — Recherche:
+    - Contrôle de publication GitHub: 09-research/github-publication-control.md
 docs_dir: docs

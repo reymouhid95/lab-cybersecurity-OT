@@ -1,10 +1,10 @@
-# Navigation Replay Lab
+# Laboratoire de rejeu de navigation
 
-Without GNSS hardware, navigation is taught using **recorded NMEA data replay**.
+Sans matériel GNSS, la navigation est enseignée grâce au **rejeu de données NMEA enregistrées**.
 
-The recommended tool is GPSD's `gpsfake`.
+L'outil recommandé est `gpsfake` de GPSD.
 
-Architecture:
+Architecture :
 
 ```text
 recorded NMEA log
@@ -13,22 +13,22 @@ recorded NMEA log
 → client / parser
 ```
 
-This lets the learner study:
-- NMEA sentences,
-- fix status,
-- position,
-- time,
-- speed/course,
-- parser behavior.
+Cela permet à l'apprenant d'étudier :
+- les phrases NMEA,
+- le statut de fix,
+- la position,
+- l'heure,
+- la vitesse/cap,
+- le comportement du parseur.
 
-The course does not generate a fictional route and call it a live sensor.
+Le cours ne génère pas une route fictive et ne la présente pas comme un capteur en direct.
 
-## Add your own capture later
+## Ajouter votre propre capture plus tard
 
-With a USB/serial GNSS receiver:
+Avec un récepteur GNSS USB/série :
 
 ```bash
 gpsd /dev/ttyUSB0
 ```
 
-The software clients do not need to change.
+Les clients logiciels n'ont pas besoin d'être modifiés.

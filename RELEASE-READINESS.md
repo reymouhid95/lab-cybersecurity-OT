@@ -1,90 +1,90 @@
-# Release Readiness
+# Préparation de la publication
 
-This repository is a **release candidate for target-server commissioning**.
+Ce dépôt est un **candidat à la mise en service sur le serveur cible**.
 
-**Learner-experience correction:** source gates do not establish that the course
-is complete or easy to follow. The executable Learning Portal now opens on a
-seven-step Guided start instead of the reference dashboard, and missing live
-values remain visibly unknown. The [teaching backlog](docs/00-learning/learner-experience-backlog.md)
-still tracks commissioned screen walkthroughs, full chapter reviews and
-independent learner testing. This is a tested first-session path, not a claim
-that the complete course is finished.
+**Correction de l'expérience apprenant :** les contrôles sur les sources n'établissent pas que le cours
+est complet ou facile à suivre. Le Learning Portal exécutable s'ouvre désormais sur un
+démarrage guidé en sept étapes (Guided start) au lieu du tableau de bord de référence, et les valeurs
+en direct manquantes restent visiblement inconnues. Le [backlog d'expérience apprenant](docs/00-learning/learner-experience-backlog.md)
+suit toujours les visites d'écrans mises en service, les révisions complètes de chapitres et
+les tests indépendants d'apprenants. Il s'agit d'un parcours de première session testé, pas de l'affirmation
+que le cours complet est terminé.
 
-The [evidence-first upgrade audit](docs/09-research/upgrade-audit-2026-09-05.md)
-records the learning journey, verification repairs, evidence compatibility and
-standalone course delivery. A course-container healthcheck is not OT acceptance.
+L'[audit de mise à niveau evidence-first](docs/09-research/upgrade-audit-2026-09-05.md)
+consigne le parcours d'apprentissage, les réparations de vérification, la compatibilité des preuves et
+la fourniture autonome du cours. Un healthcheck d'un conteneur de cours n'est pas une acceptance OT.
 
-## What has been validated in the current build environment
+## Ce qui a été validé dans l'environnement de build actuel
 
-- Python/test source imports and syntax
-- Docker Compose / production override YAML parsing
-- GitHub Actions workflow YAML parsing
-- MkDocs navigation YAML parsing
-- process ↔ I/O ↔ PLC mapping traceability
-- alarm-to-domain contract resolution
-- generated I/O documentation consistency
-- research experiment contracts
-- Chapters 01–10 pedagogy contract
-- Chapters 01–10 real visual-source manifest
-- local Markdown links / documentation structure
-- dependency pin policy / no `latest` runtime images
-- deployment script shell syntax
-- deterministic fault presence and alarm reachability contracts
-- control-vs-supervisory path separation contracts
-- normalized runtime observer timestamp/provenance contract
-- expected-conduit, process-residual and historian-freshness evidence helpers
-- supervisory-only OPC UA operations-network outage/restore contract
-- machine-readable project scope, vessel coverage and architecture boundaries
-- data-semantics, timebase, image-provenance and detection-claim contracts
-- repeated-run aggregation that preserves unavailable metrics
-- checksum-indexed Gates A–G acceptance dossier tooling
-- resumable commissioning orchestration with commit pinning, run-scoped outputs and hashed manual evidence
-- guided first-session structure, navigation, offline fallback and unavailable-data semantics
+- imports et syntaxe des sources Python/test
+- analyse YAML de Docker Compose et du fichier override de production
+- analyse YAML des workflows GitHub Actions
+- analyse YAML de la navigation MkDocs
+- traçabilité du mapping processus ↔ I/O ↔ PLC
+- résolution du contrat alarm-to-domain
+- cohérence de la documentation I/O générée
+- contrats d'expériences de recherche
+- contrat pédagogique des chapitres 01–10
+- manifeste des sources visuelles réelles des chapitres 01–10
+- liens Markdown locaux / structure de la documentation
+- politique d'épinglage des dépendances / aucune image d'exécution `latest`
+- syntaxe shell des scripts de déploiement
+- contrats d'atteinte des défauts déterministes et d'accessibilité des alarmes
+- contrats de séparation des chemins contrôle vs supervision
+- contrat normalisé de timestamp/provenance de l'observateur d'exécution
+- utilitaires de preuves expected-conduit, process-residual et historian-freshness
+- contrat de coupure/restauration du réseau opérationnel OPC UA réservé à la supervision
+- périmètre de projet lisible par machine, couverture du navire et limites d'architecture
+- contrats data-semantics, timebase, image-provenance et detection-claim
+- agrégation des répétitions qui conserve les métriques indisponibles
+- outillage du dossier d'acceptation Gates A–G indexé par checksum
+- orchestration de mise en service reprenable avec épinglage de commits, sorties limitées à l'exécution et preuves manuelles hachées
+- structure, navigation, repli hors ligne et sémantique des données indisponibles de la première session guidée
 
-## What is intentionally NOT claimed yet
+## Ce qui n'est pas encore affirmé volontairement
 
-This build environment has no Docker daemon and cannot execute the integrated Compose stack. Therefore this document does **not** claim:
+Cet environnement de build n'a pas de démon Docker et ne peut pas exécuter la pile Compose intégrée. Par conséquent, ce document **n'affirme pas** :
 
-- all containers started successfully together,
-- FMUs compiled on the target image,
-- three OpenPLC projects were deployed,
-- live OPC UA NodeIds were discovered,
-- historian values were ingested,
-- FUXA was bound to live tags,
-- target-server reboot persistence was proven,
-- all seven experiments produced runtime evidence,
-- backup restore was demonstrated on a clean host.
+- tous les conteneurs ont démarré avec succès ensemble,
+- les FMU ont été compilées sur l'image cible,
+- trois projets OpenPLC ont été déployés,
+- des NodeId OPC UA en direct ont été découverts,
+- des valeurs du historian ont été ingérées,
+- FUXA a été lié à des tags en direct,
+- la persistance au redémarrage du serveur cible a été prouvée,
+- les sept expériences ont produit des preuves d'exécution,
+- une restauration de sauvegarde a été démontrée sur un hôte propre.
 
-Those claims become valid only after `docs/04-build/server-acceptance-test.md` Gates A–G pass on the target server.
+Ces affirmations ne deviennent valides qu'une fois les Gates A–G de `docs/04-build/server-acceptance-test.md` passées sur le serveur cible.
 
-## First target-server sequence
+## Première séquence sur le serveur cible
 
 ```bash
 ./labctl setup
 ./labctl commission start
 ```
 
-Preserve the printed run directory and use `./labctl commission resume <run-dir>`. The orchestrator completes the automatable gates and prints the exact evidence labels required for OpenPLC, HMI, reboot and restore checkpoints. It refuses source drift, dirty runs, unverified experiment indexes and evidence hash mismatches.
+Conservez le répertoire d'exécution imprimé et utilisez `./labctl commission resume <run-dir>`. L'orchestrateur complète les gates automatisables et imprime les libellés de preuves exacts requis pour les points de contrôle OpenPLC, HMI, redémarrage et restauration. Il refuse la dérive des sources, les exécutions sales, les index d'expériences non vérifiés et les incohérences de hachage des preuves.
 
-After the controller/supervisory runtime is healthy, and **before Gate G's reboot test**:
+Une fois le runtime de contrôle/supervision en bon état, et **avant le test de redémarrage de la Gate G** :
 
 ```bash
 ./labctl runtime-verify
 sudo ./deploy/install-systemd.sh
 ```
 
-Finally run all experiments, preserve their required evidence, reboot-test the daemon and perform a restore test.
+Exécutez enfin toutes les expériences, conservez leurs preuves requises, testez le redémarrage du daemon et effectuez un test de restauration.
 
-The [reader-first audit](docs/09-research/reader-first-audit-2026-09-07.md)
-records source defects, fixes, coverage and remaining runtime/learning work.
-GitHub is the publication target; a separate website is optional, not a release gate.
+L'[audit lecteur d'abord](docs/09-research/reader-first-audit-2026-09-07.md)
+consigne les défauts des sources, les correctifs, la couverture et le travail restant sur l'exécution et l'apprentissage.
+GitHub est la cible de publication ; un site web séparé est optionnel, ce n'est pas une gate de publication.
 
-Gate F aggregates comparable repetitions from the same clean commit. Finish with `./labctl commission finalize <run-dir>`. Neither the orchestrator nor the dossier builder converts missing evidence into a pass.
+La Gate F agrège des répétitions comparables issues du même commit propre. Terminez par `./labctl commission finalize <run-dir>`. Ni l'orchestrateur ni le constructeur de dossier ne convertissent une preuve manquante en réussite.
 
-Only after the canonical runtime is healthy should the optional network-fidelity vertical slice be attempted; its NF-A–NF-G evidence is separate from the base Gates A–G.
+Ce n'est que lorsque l'environnement d'exécution canonique est sain que la tranche verticale optionnelle de fidélité réseau doit être tentée ; ses preuves NF-A–NF-G sont séparées des Gates A–G de base.
 
-## Publication rule
+## Règle de publication
 
-Do not change this document to “fully tested” based on screenshots or service startup alone. Publication acceptance requires traceable process/protocol/controller/operator evidence.
+Ne modifiez pas ce document en « testé intégralement » sur la seule base de captures d'écran ou du démarrage des services. L'acceptation de la publication exige des preuves traçables processus/protocole/contrôleur/opérateur.
 
-The repository may be published as a **release candidate for target-server commissioning** after its static CI gate passes. It must not be announced as a fully commissioned or experimentally validated platform until the retained dossier passes.
+Le dépôt peut être publié en tant que **candidat à la mise en service sur le serveur cible** après le passage de sa gate CI statique. Il ne doit pas être annoncé comme une plateforme entièrement mise en service ou validée expérimentalement tant que le dossier conservé n'a pas passé.
