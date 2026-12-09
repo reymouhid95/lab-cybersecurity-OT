@@ -1,73 +1,83 @@
-# Visual guide: process, signal, packet
+# Guide visuel : processus, signal, paquet
 
-Start with one question: **a pump says it is running, but the cargo flow is zero.
-What observation would separate a blocked pipe from a bad flow measurement?**
-You do not need Docker for this guide. The illustrations are original teaching
-material based on the repository's model and I/O mapping. They are not captured runtime results.
+Commence par une question : **une pompe indique qu'elle tourne, mais le flux
+Cargo est nul. Quelle observation permettrait de distinguer un tuyau bloqué d'une
+mauvaise mesure de flux ?** Tu n'as pas besoin de Docker pour ce guide. Les
+illustrations sont du matériel pédagogique original, basé sur le modèle et le
+mapping E/S du dépôt. Ce ne sont pas des résultats d'exécution capturés.
 
-## 1. Understand what is moving
+## 1. Comprendre ce qui circule
 
-![Cargo liquid path, electrical power dependency and independent command/feedback signals](../assets/visuals/cargo-system.svg)
+![Chemin liquide Cargo, dépendance à l'alimentation électrique et signaux commande/retour indépendants](../assets/visuals/cargo-system.svg)
 
-Read the solid path from the ship inventory through the pump and valve to the
-receiving boundary. During unloading, the source level should fall and the
-receiving level should rise. The electrical supply above the path is necessary
-for pump operation. The blue signal paths represent control information, not liquid.
+Lit le chemin plein depuis l'inventaire du navire à travers la pompe et la vanne
+jusqu'à la frontière de réception. Pendant le déchargement, le niveau de la
+source devrait baisser et le niveau de réception monter. L'alimentation
+électrique au-dessus du chemin est nécessaire au fonctionnement de la pompe. Les
+chemins de signal bleus représentent des informations de contrôle, pas du
+liquide.
 
-The lab represents a pump bank and aggregate inventories. It does not reproduce
-all ship piping, cryogenic thermodynamics or terminal equipment. The shore receiver
-is a mass-balance proxy; it is not another onboard cargo tank.
+Le lab représente un banc de pompes et des inventaires agrégés. Il ne reproduit
+pas toute la tuyauterie du navire, la thermodynamique cryogénique ni les
+équipements du terminal. Le récepteur côté terre est un proxy de bilan de masse ;
+ce n'est pas un autre réservoir de cargo à bord.
 
-**Predict:** if the flow transmitter alone develops a positive bias, should the
-actual liquid transfer increase? No. A measurement fault changes what the control
-system sees; it does not by itself supply more pump power or open a valve.
+**Prédit :** si seul le transmetteur de flux développe un biais positif, le
+transfert réel de liquide devrait-il augmenter ? Non. Une panne de mesure change
+ce que le système de contrôle voit ; elle ne fournit pas par elle-même plus de
+puissance de pompe et n'ouvre pas une vanne.
 
-## 2. Follow a number through the layers
+## 2. Suivre un nombre à travers les couches
 
-![Flow signal conversion and publication through model, input register, PLC and OPC UA](../assets/visuals/flow-signal.svg)
+![Conversion et publication du signal de flux à travers le modèle, le registre d'entrée, le PLC et OPC UA](../assets/visuals/flow-signal.svg)
 
-Here, 0.5 and 1800 represent the same flow in different units. The model uses m³/s;
-the Cargo register stores whole m³/h. Multiplying by 3600 again in the PLC would
-create an error. The PLC source intentionally converts the integer type without
-another unit conversion.
+Ici, 0.5 et 1800 représentent le même flux dans des unités différentes. Le modèle
+utilise m³/s ; le registre Cargo stocke des m³/h entiers. Multiplier à nouveau
+par 3600 dans le PLC créerait une erreur. La source PLC convertit volontairement
+le type entier sans autre conversion d'unité.
 
-Read the [full signals lesson](../02-ot-foundations/signals-and-io.md) for digital
-I/O, analog scaling, quantization and Modbus address spaces.
+Lis la [leçon complète sur les signaux](../02-ot-foundations/signals-and-io.md)
+pour les E/S numériques, la mise à l'échelle analogique, la quantification et
+les espaces d'adresses Modbus.
 
-## 3. Read the protocol representation
+## 3. Lire la représentation du protocole
 
-![Constructed Modbus request and response for reading Cargo input register two](../assets/visuals/modbus-flow-read.svg)
+![Requête et réponse Modbus construite pour lire le registre d'entrée Cargo numéro deux](../assets/visuals/modbus-flow-read.svg)
 
-These bytes are a constructed example. Your capture may read several registers
-in one transaction and use a different transaction identifier. Locate the
-requested start address and count before deciding which returned value is flow.
+Ces octets sont un exemple construit. Ta capture peut lire plusieurs registres
+dans une seule transaction et utiliser un identifiant de transaction différent.
+Localise l'adresse de départ demandée et le nombre avant de décider quelle
+valeur retournée est le flux.
 
-Modbus does not encode the words “Cargo flow in m³/h” in that response. You obtain
-the meaning from the [generated I/O map](../08-reference/generated-io-map.md).
-An address without its object type is incomplete: input register 2 and holding
-register 2 are different objects.
+Modbus n'encode pas les mots « Cargo flow in m³/h » dans cette réponse. Tu
+obtiens le sens à partir de la [carte E/S générée](../08-reference/generated-io-map.md).
+Une adresse sans son type d'objet est incomplète : le registre d'entrée 2 et le
+registre de maintien 2 sont des objets différents.
 
-## 4. Make an investigation decision
+## 4. Prendre une décision d'enquête
 
-| Observation after transients settle | What it suggests | What to check next |
+| Observation après stabilisation des transitoires | Ce que cela suggère | Ce qu'il faut vérifier ensuite |
 |---|---|---|
-| Command ON, pump feedback OFF, no flow | Actuation, supply or feedback problem | PMS supply, pump speed and injected equipment fault |
-| Pump feedback ON, valve open, measured flow low | Hydraulic path problem or misleading measurement | Actual model flow and tank-level movement |
-| Measured flow rises without matching actual flow or level-rate change | Measurement-path bias is a candidate | Compare `flow` with `flowMeasured` and the register encoding |
-| PLC value is stale while model time advances | A communication/publication problem is a candidate | Modbus transactions, OPC UA Quality and timestamps |
+| Commande ON, retour pompe OFF, pas de flux | Problème d'actionnement, d'alimentation ou de retour | Alimentation PMS, vitesse de la pompe et panne d'équipement injectée |
+| Retour pompe ON, vanne ouverte, flux mesuré faible | Problème de chemin hydraulique ou mesure trompeuse | Flux réel du modèle et mouvement du niveau de réservoir |
+| Flux mesuré qui augmente sans correspondre au flux réel ni au changement de taux de niveau | Un biais du chemin de mesure est un candidat | Compare `flow` avec `flowMeasured` et l'encodage du registre |
+| Valeur PLC périmée alors que le temps du modèle avance | Un problème de communication/publication est un candidat | Transactions Modbus, qualité OPC UA et horodatages |
 
-These are hypotheses, not automatic diagnoses. In a real installation you do not
-have a perfect `flow` truth API. The teaching model provides that comparison so
-you can understand why independent measurements matter.
+Ce sont des hypothèses, pas des diagnostics automatiques. Dans une installation
+réelle, tu n'as pas une API de vérité `flow` parfaite. Le modèle pédagogique
+fournit cette comparaison pour que tu comprennes pourquoi les mesures
+indépendantes comptent.
 
-## Try it and explain it
+## Essaie et explique
 
-Use [safe first run](../04-build/first-run.md), then the
-[first Cargo investigation](../06-scenarios/first-cargo-investigation.md).
-Before running a fault, write your prediction for command, feedback, actual flow
-and measured flow. Afterward, explain which observation changed your diagnosis.
+Utilise le [premier lancement sûr](../04-build/first-run.md), puis la
+[première enquête Cargo](../06-scenarios/first-cargo-investigation.md). Avant de
+déclencher une panne, écris ta prédiction pour la commande, le retour, le flux
+réel et le flux mesuré. Ensuite, explique quelle observation a changé ton
+diagnostic.
 
-The next course chapter is [OT foundations](../course/03-ot-foundations.md).
-For real hardware context, inspect the HIL simulator/target separation in
-[Lee's LNG-carrier PMS study](https://www.mdpi.com/2077-1312/12/7/1236).
-That external testbed includes physical equipment; our diagrams describe this software lab.
+Le prochain chapitre du cours est les [fondations OT](../course/03-ot-foundations.md).
+Pour un contexte matériel réel, inspecte la séparation simulateur/cible HIL dans
+[l'étude PMS du méthanier de Lee](https://www.mdpi.com/2077-1312/12/7/1236).
+Ce banc de test externe inclut des équipements physiques ; nos diagrammes
+décrivent ce lab logiciel.

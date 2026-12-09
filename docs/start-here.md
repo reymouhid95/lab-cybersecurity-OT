@@ -1,26 +1,29 @@
-# Start Here
+# Commence ici
 
-This project is a **course, lab, research notebook and reproducible engineering build**.
+Ce projet est un **cours, un lab, un carnet de recherche et un build
+d'ingénierie reproductible**.
 
-> **Which stack runs today?** `docker-compose.yml` holds both stacks: the M2 OT
-> lab (OpenPLC, OPC UA, MQTT, Zeek, HMI) starts with `./scripts/start.sh`, while
-> the vessel services sit behind the `vessel` profile and start with
-> `./labctl up`. Run `docker compose config --services` to see what your
-> checkout starts by default.
+> **Quelle pile tourne aujourd'hui ?** `docker-compose.yml` contient les deux
+> piles : le lab M2 OT (OpenPLC, OPC UA, MQTT, Zeek, HMI) démarre avec
+> `./scripts/start.sh`, tandis que les services du navire sont derrière le
+> profil `vessel` et démarrent avec `./labctl up`. Lance
+> `docker compose config --services` pour voir ce que ton checkout démarre par
+> défaut.
 
-Use the [learning journey](00-learning/learning-journey.md) for prerequisites,
-practice checkpoints and a recommended next step. Use
-[safe first run](04-build/first-run.md) when you are ready to commission Docker.
+Utilise le [parcours d'apprentissage](00-learning/learning-journey.md) pour les
+prérequis, les points d'étape de pratique et une prochaine étape recommandée.
+Utilise le [premier lancement sûr](04-build/first-run.md) quand tu es prêt à
+mettre en service Docker.
 
-Do not begin with packet captures.
+Ne commence pas par les captures de paquets.
 
-Begin by understanding what the process is supposed to do.
+Commence par comprendre ce que le processus est censé faire.
 
-## The central question
+## La question centrale
 
-> If an engineer sees a network packet or an alarm, can they trace it all the way to the physical or operational meaning?
+> Si un ingénieur voit un paquet réseau ou une alarme, peut-il le tracer jusqu'à sa signification physique ou opérationnelle ?
 
-For Cargo, the trace should look like:
+Pour Cargo, le tracer devrait ressembler à :
 
 ```text
 Operator intent
@@ -44,17 +47,17 @@ historian
 security evidence
 ```
 
-## What counts as a valid data point in the software lab?
+## Qu'est-ce qui compte comme point de données valide dans le lab logiciel ?
 
-Every value must have a defined provenance.
+Chaque valeur doit avoir une provenance définie.
 
-Example:
+Exemple :
 
 ```text
 Cargo.Flow_m3h
 ```
 
-must be traceable to:
+doit être traçable jusqu'à :
 
 ```text
 OpenModelica equation
@@ -65,50 +68,57 @@ OpenModelica equation
 → historian field
 ```
 
-Nothing should appear in Grafana simply because it “looks realistic.”
+Rien ne devrait apparaître dans Grafana simplement parce que cela « a l'air
+réaliste. »
 
-## Learning order
+## Ordre d'apprentissage
 
-### 1. Vessel
-Understand Cargo, PMS, propulsion, safety, bridge, engineering and ship/shore relationships.
+### 1. Navire
+Comprends Cargo, PMS, propulsion, sécurité, passerelle, génie et relations
+navire/terre.
 
-### 2. OT fundamentals
-Understand PLC scan cycle, sensor, actuator, command, feedback, interlock, alarm and trip.
+### 2. Fondations OT
+Comprends le cycle de balayage du PLC, le capteur, l'actionneur, la commande, le
+retour, l'interverrouillage, l'alarme et le déclenchement.
 
 ### 3. Architecture
-Understand zones, conduits, interfaces and trust boundaries.
+Comprends les zones, les conduits, les interfaces et les frontières de confiance.
 
-### 4. Process physics
-Understand how the Cargo process state evolves.
+### 4. Physique du processus
+Comprends comment l'état du processus Cargo évolue.
 
 ### 5. PLC
-Write control logic and map I/O.
+Écris la logique de contrôle et mappe les E/S.
 
-### 6. Protocols
-Inspect Modbus, OPC UA and navigation data at message level.
+### 6. Protocoles
+Inspecte Modbus, OPC UA et les données de navigation au niveau des messages.
 
-### 7. Operations
-Verify the model's normal ship-unloading sequence.
+### 7. Opérations
+Vérifie la séquence normale de déchargement du navire du modèle.
 
-### 8. Cybersecurity
-Investigate inconsistencies and unauthorized control-path behavior.
+### 8. Cybersécurité
+Enquête sur les incohérences et les comportements non autorisés du chemin de
+contrôle.
 
-### 9. Marine mapping
-Compare the learning model with public marine automation references.
+### 9. Mapping maritime
+Compare le modèle d'apprentissage avec les références d'automatisation
+maritime publiques.
 
-## Definition of done for every chapter
+## Définition de « terminé » pour chaque chapitre
 
-You should be able to explain the chapter to another engineer **without reading the page**.
+Tu devrais pouvoir expliquer le chapitre à un autre ingénieur **sans lire la
+page**.
 
+## Une fois que Cargo fonctionne
 
-## After Cargo works
+Continue dans cet ordre :
 
-Continue in this order:
+1. mets en service l'HMI opérateur et la philosophie des alarmes,
+2. lance les labs de paquets,
+3. construis le module Power Management,
+4. construis le module Propulsion & Machinery,
+5. lance les cas de dépannage qui exigent des preuves multi-couches.
 
-1. commission the operator HMI and alarm philosophy,
-2. run the packet labs,
-3. build the Power Management module,
-4. build the Propulsion & Machinery module,
-5. run troubleshooting cases that require cross-layer evidence.
-
-The target skill is not “Docker started.” It is the ability to explain a state transition from model equation to packet to operator consequence.
+La compétence visée n'est pas « Docker démarré. » C'est la capacité à expliquer
+une transition d'état de l'équation du modèle au paquet jusqu'à la conséquence
+pour l'opérateur.

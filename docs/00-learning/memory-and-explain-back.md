@@ -1,18 +1,21 @@
-# Learn It, Remember It, Explain It
+# Apprends-le, retiens-le, explique-le
 
-The course is designed for **transfer**, not recognition.
+Le cours est conçu pour le **transfert**, pas pour la reconnaissance.
 
-Research on learning supports worked examples, retrieval practice, concrete examples, dual coding, spacing and progressively faded guidance. This course turns those ideas into an engineering pattern.
+La recherche sur l'apprentissage soutient les exemples détaillés, la pratique de
+récupération, les exemples concrets, le double codage, l'espacement et des
+consignes progressivement estompées. Ce cours transforme ces idées en un pattern
+d'ingénierie.
 
-## The five-line memory model
+## Le modèle de mémoire en cinq lignes
 
-For every OT concept, remember:
+Pour chaque concept OT, retiens :
 
 ```text
 PURPOSE → SIGNAL → DECISION → ACTION → EVIDENCE
 ```
 
-Example — Cargo flow:
+Exemple — flux Cargo :
 
 ```text
 PURPOSE   move cargo during the selected unloading profile
@@ -22,34 +25,36 @@ ACTION    valve/pump command
 EVIDENCE  Modbus + PLC state + process response + historian
 ```
 
-## Three-pass learning
+## Apprentissage en trois passes
 
-### Pass 1 — I show you
-Read a fully worked example with the real-system visual and the exact lab evidence chain.
+### Passe 1 — je te le montre
+Lis un exemple entièrement détaillé avec le visuel du système réel et la chaîne
+de preuves exacte du lab.
 
-### Pass 2 — we do it
-Follow the guided walkthrough, but predict the next state before revealing it.
+### Passe 2 — on le fait ensemble
+Suis le guide pas à pas, mais prédis le prochain état avant de le révéler.
 
-### Pass 3 — you explain it
-Close the page and answer:
+### Passe 3 — tu l'expliques
+Ferme la page et réponds :
 
-1. What problem does this component solve?
-2. What signal enters it?
-3. What decision is made?
-4. What physical/operational action follows?
-5. What evidence would prove that happened?
+1. Quel problème ce composant résout-il ?
+2. Quel signal entre-t-il en lui ?
+3. Quelle décision est prise ?
+4. Quelle action physique/opérationnelle suit ?
+5. Quelle preuve prouverait que c'est arrivé ?
 
-If you cannot answer those five questions, repeat the worked example rather than memorizing vocabulary.
+Si tu ne peux pas répondre à ces cinq questions, refais l'exemple détaillé plutôt
+que de mémoriser du vocabulaire.
 
-## Protocol memory model
+## Le modèle de mémoire des protocoles
 
-For every protocol remember:
+Pour chaque protocole, retiens :
 
 ```text
 WHERE → WHO TALKS → MESSAGE → MEANING → PROOF
 ```
 
-For Modbus in this lab:
+Pour Modbus dans ce lab :
 
 ```text
 WHERE    PLC ↔ remote I/O conduit
@@ -59,6 +64,8 @@ MEANING  address is mapped to an I/O/process point
 PROOF    capture packet + correlate with tag/process change
 ```
 
-## Explain-back standard
+## La norme de re-explication (explain-back)
 
-At the end of every major chapter, give a 60-second explanation to an engineer who has not read it. Avoid jargon that you cannot immediately define.
+À la fin de chaque chapitre majeur, donne une explication de 60 secondes à un
+ingénieur qui ne l'a pas lu. Évite le jargon que tu ne peux pas définir
+immédiatement.

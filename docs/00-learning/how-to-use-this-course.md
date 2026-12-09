@@ -1,35 +1,35 @@
-# How to Learn This Lab
+# Comment apprendre ce labo
 
-This course is designed around **worked examples → guided practice → explain-back → independent investigation**.
+Ce cours est structuré autour de **l'exemple résolu → la pratique guidée → la ré-explication → l'investigation autonome**.
 
-For every concept use the same memory pattern:
+Pour chaque concept, utilise le même schéma mémoriel :
 
-> **Purpose → Signal → Decision → Action → Evidence**
+> **Objectif → Signal → Décision → Action → Preuve**
 
-If you can explain those five words for a component, you understand its role.
+Si tu peux expliquer ces cinq mots pour un composant, tu comprends son rôle.
 
-## Example: valve feedback
+## Exemple : le retour d'état de la vanne
 
-**Purpose** — prove the valve actually reached the requested state.  
-**Signal** — discrete feedback.  
-**Decision** — PLC checks it as a permissive.  
-**Action** — pump start is allowed only after open feedback.  
-**Evidence** — Modbus input + PLC tag + process response + historian timestamp.
+**Objectif** — prouver que la vanne a bien atteint l'état demandé.  
+**Signal** — retour discret.  
+**Décision** — le PLC le vérifie comme condition de permission.  
+**Action** — la démarrage de la pompe n'est autorisée qu'après le retour « ouvert ».  
+**Preuve** — entrée Modbus + tag PLC + réponse du processus + horodatage du historian.
 
-## Every chapter has four passes
+## Chaque chapitre comporte quatre passages
 
-### Pass A — See it
-Study the official industry visual or a real lab screenshot.
+### Passage A — Le vois
+Étude le visuel officiel de l'industrie ou une capture d'écran réelle du labo.
 
-### Pass B — Follow one worked example
-Do not start by solving a blank problem. Follow a complete command-to-process example.
+### Passage B — Suis un exemple résolu
+Ne commence pas par résoudre un problème à blanc. Suis un exemple complet, de la commande jusqu'au processus.
 
-### Pass C — Hide the answer
-Run the same sequence and predict the next state/packet/alarm before revealing it.
+### Passage C — Cache la réponse
+Exécute la même séquence et prédit le prochain état / paquet / alarme avant de le révéler.
 
-### Pass D — Explain it to another engineer
-Use the 60-second explain-back at the end of the chapter.
+### Passage D — Explique-le à un autre ingénieur
+Utilise la ré-explication en 60 secondes à la fin du chapitre.
 
-## Retrieval questions
+## Questions de rappel
 
-Chapters intentionally repeat important ideas in different contexts. This is deliberate. Retrieval practice, concrete examples, dual coding and spaced/interleaved practice are well-supported learning strategies; engineering research on worked examples also supports progressive guidance and feedback.
+Les chapitres répètent volontairement les idées importantes dans des contextes différents. C'est délibéré. La pratique de rappel, les exemples concrets, le double codage et la pratique espacée et entremêlée sont des stratégies d'apprentissage solidement étayées ; la recherche en ingénierie sur les exemples résolus soutient aussi l'accompagnement progressif et la rétroaction.

@@ -1,71 +1,77 @@
-# Your learning journey
+# Ton parcours d'apprentissage
 
-Start with the vessel. Finish by defending an investigation with evidence.
-You do not need Docker to begin. Read the chapters and complete the paper
-exercises first; live exercises require an isolated, commissioned lab.
+Commence par le navire. Termine par la défense d'une enquête étayée par des
+preuves. Tu n'as pas besoin de Docker pour démarrer. Lis d'abord les chapitres et
+réalise les exercices papier ; les exercices live exigent un lab isolé et mis en
+service.
 
-If you already started the executable lab with `./labctl build`, open
-**http://127.0.0.1:8500** and complete **Guided start** first. It is the default
-portal view and walks through one Cargo transfer in seven connected steps:
-process, power, transfer, packet, sensor bias, supervision and explain-back.
-The portal remains readable when model telemetry is unavailable and never
-substitutes a sample value for a missing live value. Its saved notes are private
-practice, not commissioning evidence.
+Si tu as déjà démarré le lab exécutable avec `./labctl build`, ouvre
+**http://127.0.0.1:8500** et réalise d'abord **Guided start**. C'est la vue par
+défaut du portail ; elle parcourt un transfert Cargo en sept étapes enchaînées :
+processus, énergie, transfert, paquet, biais de capteur, supervision et
+re-explication (explain-back). Le portail reste lisible quand la télémétrie du
+modèle est indisponible et ne substitue jamais une valeur d'exemple à une valeur
+live manquante. Ses notes enregistrées sont un entraînement privé, pas des
+preuves de mise en service.
 
-Choose a path below. Progress stays in this browser on this device. Check a
-module only after attempting its explain-back without notes. It is a practice
-record, **not a certificate, verified evidence or a commissioned release**.
+Choisis un chemin ci-dessous. Ta progression reste dans ce navigateur sur cet
+appareil. Ne coche un module qu'après avoir tenté sa re-explication sans notes.
+C'est un registre d'entraînement, **pas un certificat, une preuve vérifiée ni une
+version mise en service**.
 
 <section id="learning-journey" aria-label="Learning journey">
-<p>Loading the learning path. If scripting or storage is unavailable, use the chapter list below; no account is required.</p>
+<p>Chargement du parcours d'apprentissage. Si le scriptage ou le stockage est indisponible, utilise la liste des chapitres ci-dessous ; aucun compte n'est nécessaire.</p>
 </section>
 
-## The course without scripting
+## Le cours sans scriptage
 
-1. [Define the project and its limits](../course/01-project-orientation.md).
-2. [Understand the connected vessel](../course/02-lng-carrier-system.md).
-3. [Separate command, feedback and process consequence](../course/03-ot-foundations.md).
-4. [Trace the architecture and trust boundaries](../course/04-architecture.md).
-5. [Build and commission on your Linux host](../course/05-build-and-commission.md).
-6. [Explain Cargo behavior with physics](../course/06-cargo.md).
-7. [Read protocols at message level](../course/07-protocol-academy.md).
-8. [Reason from alarms to operator decisions](../course/08-safety-hmi-alarms.md).
-9. [Keep navigation claims inside the evidence](../course/09-navigation.md).
-10. [Defend a cross-layer reconstruction](../course/10-detection-reconstruction.md).
+1. [Définir le projet et ses limites](../course/01-project-orientation.md).
+2. [Comprendre le navire connecté](../course/02-lng-carrier-system.md).
+3. [Séparer commande, retour et conséquence processus](../course/03-ot-foundations.md).
+4. [Tracer l'architecture et les frontières de confiance](../course/04-architecture.md).
+5. [Construire et mettre en service sur ton hôte Linux](../course/05-build-and-commission.md).
+6. [Expliquer le comportement Cargo avec la physique](../course/06-cargo.md).
+7. [Lire les protocoles au niveau des messages](../course/07-protocol-academy.md).
+8. [Raisonner des alarmes jusqu'aux décisions de l'opérateur](../course/08-safety-hmi-alarms.md).
+9. [Maintenir les affirmations de navigation à l'intérieur des preuves](../course/09-navigation.md).
+10. [Défendre une reconstruction multi-couches](../course/10-detection-reconstruction.md).
 
-The builder path focuses on the executable Cargo/PMS/Propulsion stack. The reader
-path deliberately excludes live commissioning and the assessed capstone.
-The investigator path includes all ten modules. Paths filter emphasis, not access.
-You may open any chapter at any time; prerequisites guide the next recommended step.
+Le chemin builder se concentre sur la pile Cargo/PMS/Propulsion exécutable. Le
+chemin reader exclut délibérément la mise en service live et le projet final
+évalué. Le chemin investigator inclut les dix modules. Les chemins filtrent
+l'accentuation, pas l'accès. Tu peux ouvrir n'importe quel chapitre à tout
+moment ; les prérequis guident la prochaine étape recommandée.
 
-## A repeatable study session
+## Une séance d'étude reproductible
 
-**See:** inspect the attributed real-system reference linked by the chapter.
-**Trace:** map one signal through code, I/O and protocols.
-**Do:** follow the worked example and predict the next observation.
-**Break:** change only one declared condition in the isolated lab.
-**Explain:** close the notes and defend the causal chain and one limitation.
+**Voir :** inspecte la référence du système réel liée par le chapitre.
+**Tracer :** cartographie un signal à travers le code, les E/S et les protocoles.
+**Faire :** suis l'exemple détaillé et prédit la prochaine observation.
+**Casser :** ne modifie qu'une seule condition déclarée dans le lab isolé.
+**Expliquer :** ferme les notes et défends la chaîne causale et une limitation.
 
-Revisit your explanation after approximately **1, 7 and 21 days**. This is a
-practical study schedule, not a measured optimum for this course. Mix one Cargo
-question with one PMS, propulsion or OPC UA question. The
-[memory guide](memory-and-explain-back.md) and `./labctl quiz` provide prompts.
-No background reminders or tracking are enabled by this page.
+Reprends ton explication après environ **1, 7 et 21 jours**. C'est un planning
+d'étude pratique, pas un optimum mesuré pour ce cours. Mélange une question Cargo
+avec une question PMS, propulsion ou OPC UA. Le
+[guide de la mémoire](memory-and-explain-back.md) et `./labctl quiz` fournissent
+des amorces. Aucun rappel d'arrière-plan ni aucun suivi n'est activé par cette
+page.
 
-## Readiness is not a checkbox
+## La maîtrise n'est pas une case à cocher
 
-| Milestone | What it establishes | What it does not establish |
+| Jalon | Ce qu'il établit | Ce qu'il n'établit pas |
 |---|---|---|
-| Learning checkpoint | You attempted a causal explanation | Independent competence or certification |
-| Automated source review | The tested contracts and regressions pass | Live PLC, HMI or historian operation |
-| Gates A–G dossier | Required retained acceptance evidence passes its checks | Certified safety or tamper-proof observation authenticity |
-| Repeated experiments | Comparable retained runs meet the stated checks | Generalized superiority or research novelty |
+| Point d'étape d'apprentissage | Tu as tenté une explication causale | La compétence indépendante ou la certification |
+| Revue automatique des sources | Les contrats testés et les régressions passent | L'opération live du PLC, de l'HMI ou du historian |
+| Dossier des portes A–G | Les preuves d'acceptation conservées requises passent leurs contrôles | La sécurité certifiée ou l'authenticité inviolable des observations |
+| Expériences répétées | Des exécutions conservées comparables satisfont les contrôles énoncés | La supériorité généralisée ou la nouveauté scientifique |
 
-Finish with the [investigation capstone](investigation-capstone.md). Builders
-should use the [safe setup guide](../04-build/first-run.md), then preserve the
-exact commissioning run and source commit throughout acceptance.
+Termine par le [projet final d'enquête](investigation-capstone.md). Les builders
+devraient utiliser le [guide d'installation sûr](../04-build/first-run.md), puis
+préserver l'exécution de mise en service exacte et le commit source tout au long
+de l'acceptation.
 
-## The same path in your terminal
+## Le même chemin dans ton terminal
 
 ```bash
 ./labctl learn
@@ -73,5 +79,6 @@ exact commissioning run and source commit throughout acceptance.
 ./labctl learn check
 ```
 
-The terminal and website read one versioned learning contract. Terminal commands
-above do not start Docker, change PLC state or mark progress complete.
+Le terminal et le site web lisent un contrat d'apprentissage versionné. Les
+commandes terminal ci-dessus ne démarrent pas Docker, ne changent pas l'état du
+PLC et ne marquent pas la progression comme achevée.

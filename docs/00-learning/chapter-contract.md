@@ -1,16 +1,16 @@
-# Chapter Contract
+# Contrat de chapitre
 
-A publication chapter is incomplete unless it contains:
+Un chapitre de publication est incomplet s'il ne contient pas :
 
-1. **One-sentence purpose** — what problem the system solves.
-2. **Real-world visual** — authoritative source or real lab screenshot.
-3. **Memory model** — 3–7 items maximum.
-4. **Worked example** — complete start-to-finish example.
-5. **Lab walkthrough** — commands and expected observations.
-6. **Protocol/message view** — when a network/serial interface is involved.
-7. **Failure contrast** — how normal and abnormal differ.
-8. **Evidence to save** — exact artifacts.
-9. **60-second explain-back** — test whether the reader can teach it.
-10. **Limitations/source** — what we simplified and where the real claim comes from.
+1. **Objectif en une phrase** — quel problème le système résout.
+2. **Visuel réel** — source officielle ou capture d'écran réelle du labo.
+3. **Modèle mémoriel** — 3 à 7 éléments maximum.
+4. **Exemple résolu** — un exemple complet, de bout en bout.
+5. **Parcours du labo** — commandes et observations attendues.
+6. **Vue protocole/message** — quand une interface réseau ou série est en jeu.
+7. **Contraste de panne** — ce qui distingue le fonctionnement normal de l'anormal.
+8. **Preuves à conserver** — artefacts exacts.
+9. **Ré-explication en 60 secondes** — un test pour savoir si le lecteur pourrait l'enseigner.
+10. **Limites/source** — ce qu'on a simplifié et d'où vient l'affirmation réelle.
 
-No chapter may use a large table as the primary explanation.
+Aucun chapitre ne peut utiliser un grand tableau comme explication principale.
