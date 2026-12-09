@@ -1,93 +1,93 @@
-# Network Fidelity Decision — Preserve the Baseline, Add an Auditable Dataplane Extension
+# Décision de fidélité réseau — Préserver la baseline, ajouter une extension auditable du plan de données
 
-## Decision
+## Décision
 
-The canonical runtime remains **Docker Compose v2 + systemd**.
+Le runtime canonique reste **Docker Compose v2 + systemd**.
 
-The next network-fidelity phase is an **optional extension**, not a replacement runtime:
+La prochaine phase de fidélité réseau est une **extension facultative**, pas un runtime de remplacement :
 
-- **Containerlab 0.77.0** for explicit veth/link topology when Docker bridge membership is no longer enough to teach the path;
-- **Linux kernel static routing** for routed zones;
-- **nftables** for default-deny, stateful conduit enforcement;
-- **Open vSwitch mirroring** only if an experiment genuinely requires a passive SPAN/TAP-style observation point;
-- **FRRouting is not selected** unless dynamic routing itself becomes a documented learning/research objective.
+- **Containerlab 0.77.0** pour une topologie veth/liens explicite quand l'appartenance au pont Docker ne suffit plus à enseigner le chemin ;
+- **Routage statique du noyau Linux** pour les zones routées ;
+- **nftables** pour le refus par défaut et l'application stateful des conduits ;
+- **Miroir Open vSwitch** uniquement si une expérience exige réellement un point d'observation passif de type SPAN/TAP ;
+- **FRRouting n'est pas retenu** à moins que le routage dynamique devienne lui-même un objectif d'apprentissage/recherche documenté.
 
-This decision is encoded in `network/fidelity-contract.json` and is **runtime-unvalidated** until the NF-A through NF-G acceptance gates are executed on the target server.
+Cette décision est encodée dans `network/fidelity-contract.json` et est **runtime-unvalidated** tant que les portes d'acceptation NF-A à NF-G n'ont pas été exécutées sur le serveur cible.
 
-## Why change anything?
+## Pourquoi changer quoi que ce soit ?
 
-The current Compose topology gives the project deterministic endpoint identities, isolated Docker bridges, protocol captures and stable cross-layer experiments. It does **not** prove a real routed/default-deny path between OT zones. Docker network membership is useful segmentation for a software lab, but it is not the same thing as forcing an inter-zone flow through a policy-enforcement point.
+La topologie Compose actuelle donne au projet des identités d'extrémité déterministes, des ponts Docker isolés, des captures de protocoles et des expériences inter-couches stables. Elle ne **prouve** pas un chemin réellement routé / refus par défaut entre zones OT. L'appartenance à un réseau Docker est une segmentation utile pour un lab logiciel, mais ce n'est pas la même chose que forcer un flux inter-zones à travers un point d'application de politique.
 
-The fidelity gap is therefore specific:
+L'écart de fidélité est donc spécifique :
 
-> preserve the existing process/control experiment ground truth while making selected inter-zone paths explicit, routable, deny-by-default, observable and recoverable.
+> préserver la vérité terrain des expériences processus/commande existantes tout en rendant certains chemins inter-zones explicites, routables, refusés par défaut, observables et récupérables.
 
-NIST SP 800-82 Rev. 3 describes segmentation using levels/tiers/zones, the use of DMZs as enforcement boundaries, and policy engines that permit only mapped/authorized communications. That supports the **architecture principle**, not the exact lab subnet or firewall implementation.
+NIST SP 800-82 Rev. 3 décrit la segmentation à l'aide de niveaux/tiers/zones, l'utilisation de DMZ comme limites d'application, et des moteurs de politique qui n'autorisent que les communications cartographiées/autorisées. Cela soutient le **principe d'architecture**, pas le sous-réseau exact du lab ni l'implémentation de pare-feu.
 
-IACS UR E26 is also relevant maritime context because it targets secure integration of shipboard IT and OT across design, construction, commissioning and operation. The lab uses that as a design motivation only. **Nothing in this extension is an IACS compliance claim.**
+IACS UR E26 est également un contexte maritime pertinent car il vise l'intégration sécurisée des IT et OT à bord des navires à travers la conception, la construction, la mise en service et l'exploitation. Le lab l'utilise uniquement comme motivation de conception. **Rien dans cette extension n'est une affirmation de conformité IACS.**
 
-## Why Containerlab, but only as an extension?
+## Pourquoi Containerlab, mais seulement comme extension ?
 
-Containerlab fits one requirement unusually well: its `ext-container` kind can attach links to containers that are created and owned by another orchestrator. That means Compose can remain responsible for OpenPLC, I/O, process, historian and HMI lifecycle while Containerlab is used only to add explicit dataplane interfaces.
+Containerlab coche une exigence d'une manière particulièrement bien adaptée : son type `ext-container` peut attacher des liens à des conteneurs créés et détenus par un autre orchestrateur. Cela signifie que Compose peut rester responsable du cycle de vie d'OpenPLC, des E/S, du processus, du historian et de l'HMI, tandis que Containerlab n'est utilisé que pour ajouter des interfaces de plan de données explicites.
 
-Containerlab 0.77 also introduced `apply`, which can reconcile supported topology changes against a running lab instead of always destroying and redeploying it.
+Containerlab 0.77 a aussi introduit `apply`, qui peut réconcilier les changements de topologie pris en charge avec un lab en cours d'exécution au lieu de toujours le détruire et le redéployer.
 
-That does **not** make Containerlab the daemon baseline. Additional interfaces are tied to container/network-namespace lifetime. Containerlab's own Linux-container documentation warns that non-`eth0` interfaces can be lost when a container restarts. A 24/7 research platform therefore must prove restart reconciliation before this extension is accepted.
+Cela ne fait **pas** de Containerlab la baseline du daemon. Les interfaces supplémentaires sont liées à la durée de vie du conteneur et du namespace réseau. La documentation Linux-container de Containerlab elle-même prévient que les interfaces non `eth0` peuvent être perdues quand un conteneur redémarre. Une plateforme de recherche 24/7 doit donc prouver la réconciliation après redémarrage avant que cette extension soit acceptée.
 
-This is exactly why the project keeps the existing Compose mode independently runnable.
+C'est exactement pourquoi le projet maintient le mode Compose existant exécutable indépendamment.
 
-## Why not GNS3 as the reference extension?
+## Pourquoi pas GNS3 comme extension de référence ?
 
-GNS3 is valuable when the learning target is an emulated network appliance or a topology built around QEMU/VM/network nodes. Its own Docker documentation explains that Docker containers are treated as lightweight virtual machines and that GNS3 is **not designed to control real container infrastructure**.
+GNS3 est précieux quand la cible d'apprentissage est un appareil réseau émulé ou une topologie construite autour de nœuds QEMU/VM/réseau. Sa propre documentation Docker explique que les conteneurs Docker sont traités comme des machines virtuelles légères et que GNS3 **n'est pas conçu pour contrôler une infrastructure de conteneurs réelle**.
 
-That is a poor fit for a project whose executable OT system already exists as a Compose application and whose experiment evidence depends on those exact containers.
+Cela correspond mal à un projet dont le système OT exécutable existe déjà en tant qu'application Compose et dont les preuves d'expérience dépendent de ces conteneurs-là exactement.
 
-GNS3 remains useful later if a specific network appliance or vendor behavior becomes the object of study.
+GNS3 reste utile plus tard si un appareil réseau spécifique ou un comportement de constructeur devient l'objet d'étude.
 
-## Why not EVE-NG as the reference extension?
+## Pourquoi pas EVE-NG comme extension de référence ?
 
-EVE-NG is similarly useful for appliance-centric network labs. Its documentation explicitly states that it does not provide copyrighted vendor images; users must prepare their own legally obtained images.
+EVE-NG est similairement utile pour des labs réseau centrés sur les appareils. Sa documentation indique explicitement qu'elle ne fournit pas d'images de constructeur protégées par le droit d'auteur ; les utilisateurs doivent préparer leurs propres images obtenues légalement.
 
-The core LNG lab is intended to be reproducible from public/open components. Requiring vendor firewall/router images would add a licensing and distribution burden without solving a current research requirement.
+Le lab LNG central est conçu pour être reproductible à partir de composants publics/ouverts. Exiger des images de pare-feu/routeur de constructeur ajouterait une charge de licence et de distribution sans répondre à un besoin de recherche actuel.
 
-EVE-NG can still be an optional **vendor-appliance comparison environment** when the user has a lawful image and the experiment asks a vendor-specific question.
+EVE-NG peut rester un **environnement de comparaison d'appareils de constructeur** facultatif quand l'utilisateur dispose d'une image licite et que l'expérience pose une question spécifique à un constructeur.
 
-## Policy enforcement: nftables, not a fake "industrial firewall"
+## Application des politiques : nftables, pas un « pare-feu industriel » fictif
 
-The first enforcement implementation should use Linux **nftables** because the question we need to answer is simple and testable:
+La première implémentation d'application doit utiliser **nftables** sous Linux parce que la question à laquelle nous devons répondre est simple et testable :
 
-> Did a declared flow pass, and did an undeclared flow fail, at the intended boundary?
+> Un flux déclaré est-il passé, et un flux non déclaré a-t-il échoué, à la limite prévue ?
 
-nftables supports stateful filtering through connection tracking and default-drop policies. It lets the lab implement policy semantics without pretending a generic Linux node is a FortiGate, Hirschmann, Tofino, Cisco Secure Firewall or another industrial appliance.
+nftables prend en charge le filtrage stateful via le tracking de connexions et les politiques de refus par défaut. Il permet au lab d'implémenter la sémantique de politique sans prétendre qu'un nœud Linux générique est un FortiGate, Hirschmann, Tofino, Cisco Secure Firewall ou un autre appareil industriel.
 
-The published label must therefore be **software policy-enforcement point** or **nftables firewall**, not "industrial firewall" unless a real vendor appliance is actually under test.
+L'étiquette publiée doit donc être **point d'application de politique logiciel** ou **pare-feu nftables**, pas « pare-feu industriel », sauf si un vrai appareil de constructeur est réellement sous test.
 
-## Routing: keep it boring until routing is the lesson
+## Routage : garde-le ennuyeux tant que le routage n'est pas la leçon
 
-Static Linux routing is enough for the first routed-zone experiments. Adding BGP, OSPF or FRR merely to make the topology look advanced would add failure modes and configuration state without improving the Cargo/PMS/propulsion security experiments.
+Le routage statique Linux suffit pour les premières expériences de zones routées. Ajouter BGP, OSPF ou FRR juste pour rendre la topologie plus avancée ajouterait des modes de défaillance et un état de configuration sans améliorer les expériences de sécurité Cargo/PMS/propulsion.
 
-FRR becomes justified only when a research question requires, for example:
+FRR n'est justifié que quand une question de recherche l'exige, par exemple :
 
-- route convergence/failure;
-- dynamic path changes;
-- routing-protocol attack/detection;
-- redundant routed-path behavior.
+- la convergence et les défaillances de routes ;
+- les changements dynamiques de chemin ;
+- l'attaque et la détection au niveau des protocoles de routage ;
+- le comportement de chemin routé redondant.
 
-Until then, **no FRR**.
+D'ici là, **pas de FRR**.
 
-## Passive monitoring: do not add OVS just because SPAN sounds realistic
+## Surveillance passive : n'ajoute pas OVS juste parce que SPAN a l'air réaliste
 
-The current lab can capture at known network namespaces/interfaces. That is already strong evidence for many experiments.
+Le lab actuel peut capturer dans des namespaces et interfaces réseau connus. C'est déjà une preuve solide pour beaucoup d'expériences.
 
-If a future experiment requires a sensor that is demonstrably passive and receives mirrored traffic from another path, Open vSwitch is the preferred candidate because its official configuration supports a mirror/SPAN output port. Containerlab can connect nodes to a pre-created OVS bridge.
+Si une future expérience exige un capteur démontrablement passif qui reçoit du trafic en miroir depuis un autre chemin, Open vSwitch est le candidat préféré car sa configuration officielle supporte un port de sortie miroir/SPAN. Containerlab peut connecter des nœuds à un pont OVS pré-créé.
 
-However OVS becomes another stateful host component. It is therefore admitted only when the experiment requires this property:
+Cependant OVS devient un composant hôte stateful de plus. Il n'est donc admis que si l'exigence de l'expérience le demande :
 
-> the monitoring sensor must observe a copy of traffic without being an inline forwarding dependency.
+> le capteur de surveillance doit observer une copie du trafic sans être une dépendance de transmission en ligne (inline).
 
-Until that requirement is exercised, namespace/interface capture remains the simpler baseline.
+Tant que cette exigence n'est pas éprouvée, la capture via namespace/interface reste la baseline la plus simple.
 
-## Architecture boundary
+## Limite d'architecture
 
 ```text
 CANONICAL MODE
@@ -104,28 +104,28 @@ Compose still owns the OT services
   + optional OVS mirror feeds a passive sensor
 ```
 
-The extension is allowed to add **links and enforcement**, not to create a second authoritative inventory of PLC/I/O IP addresses. `docker-compose.yml` and `security/conduits.json` remain the current endpoint/conduit ground truth.
+L'autorisation donnée à l'extension est d'ajouter **des liens et de l'application**, pas de créer un second inventaire faisant autorité des adresses IP PLC/E/S. `docker-compose.yml` et `security/conduits.json` restent la vérité terrain actuelle des extrémités et des conduits.
 
-## Acceptance is evidence, not topology rendering
+## L'acceptation est une preuve, pas un rendu de topologie
 
-A topology screenshot is not a PASS. The extension is accepted only when NF-A through NF-G in `network/fidelity-contract.json` are tested on a Docker-capable target server.
+Une capture d'écran de topologie n'est pas un PASS. L'extension n'est acceptée que quand NF-A à NF-G dans `network/fidelity-contract.json` sont testées sur un serveur cible capable de Docker.
 
-Minimum evidence includes:
+Les preuves minimales incluent :
 
-1. baseline still passes without the extension;
-2. exact interface/link inventory after attachment;
-3. allowed-flow packet capture;
-4. denied-flow policy log/counter evidence;
-5. expected Modbus and OPC UA path evidence;
-6. service-restart reconciliation evidence;
-7. gateway/policy failure and recovery evidence;
-8. if enabled, proof that the mirrored sensor is passive rather than inline.
+1. la baseline passe toujours sans l'extension ;
+2. l'inventaire exact des interfaces et liens après attachement ;
+3. la capture de paquets du flux autorisé ;
+4. les preuves de log et de compteur de politique du flux refusé ;
+5. les preuves des chemins Modbus et OPC UA attendus ;
+6. les preuves de réconciliation après redémarrage du service ;
+7. les preuves de panne et de récupération de la passerelle et de la politique ;
+8. si activé, la preuve que le capteur en miroir est passif et non en ligne (inline).
 
-## What is deliberately not implemented yet
+## Ce qui n'est volontairement pas encore implémenté
 
-This repository does **not** yet ship an active Containerlab topology or nftables ruleset as part of the reference daemon. We have no Docker-capable target in the current build environment, so adding a topology that has never been attached, restarted and failure-tested would create false confidence.
+Ce dépôt ne livre **pas** encore de topologie Containerlab active ni de jeu de règles nftables dans le daemon de référence. Nous n'avons pas de cible capable de Docker dans l'environnement de build actuel, donc ajouter une topologie qui n'a jamais été attachée, redémarrée et testée en panne créerait une fausse confiance.
 
-The next implementation step on the target server is a minimal vertical slice:
+La prochaine étape d'implémentation sur le serveur cible est une tranche verticale minimale :
 
 ```text
 one existing Compose service
@@ -139,9 +139,9 @@ one existing Compose service
 → repeat the evidence check
 ```
 
-Only after that vertical slice passes should the pattern be expanded to the full DMZ/vendor/OT topology.
+Ce n'est qu'une fois que cette tranche verticale passe que le pattern doit être étendu à la topologie complète DMZ/constructeur/OT.
 
-## Sources reviewed for this decision
+## Sources examinées pour cette décision
 
 - NIST SP 800-82 Rev. 3, *Guide to Operational Technology (OT) Security*: https://csrc.nist.gov/pubs/sp/800/82/r3/final
 - IACS UR E26, *Cyber resilience of ships*: https://iacs.org.uk/resolutions/unified-requirements/ur-e/ur-e26-new

@@ -1,39 +1,39 @@
-# Reusable Method for Future OT Projects
+# Méthode réutilisable pour de futurs projets OT
 
-The LNG carrier is one application of a reusable project method.
+Le méthanier (LNG) est une application d'une méthode de projet réutilisable.
 
-## Step 1 — choose the process
+## Étape 1 — choisir le processus
 
-Examples:
-- water treatment,
-- substation,
-- manufacturing cell,
-- offshore process,
-- district cooling,
-- building automation.
+Exemples :
+- traitement de l'eau,
+- poste électrique,
+- cellule de fabrication,
+- processus offshore,
+- froid de district,
+- automatisation de bâtiment.
 
-## Step 2 — map real functions
+## Étape 2 — cartographier les fonctions réelles
 
-Research:
-- equipment,
-- control architecture,
-- instrumentation,
-- protocols,
-- safety functions.
+Rechercher :
+- les équipements,
+- l'architecture de commande,
+- l'instrumentation,
+- les protocoles,
+- les fonctions de sécurité.
 
-## Step 3 — build a dynamic process model
+## Étape 3 — construire un modèle de processus dynamique
 
-Do not begin with fake dashboards.
+Ne commence pas par de faux tableaux de bord.
 
-Create explicit state equations or a recognized simulation model.
+Crée des équations d'état explicites ou un modèle de simulation reconnu.
 
-## Step 4 — add real controller runtime
+## Étape 4 — ajouter un runtime de contrôleur réel
 
-Use IEC 61131-3 logic where appropriate.
+Utilise la logique IEC 61131-3 là où c'est approprié.
 
-## Step 5 — add protocol-accurate I/O
+## Étape 5 — ajouter des E/S fidèles aux protocoles
 
-Examples:
+Exemples :
 - Modbus,
 - OPC UA,
 - DNP3,
@@ -43,35 +43,35 @@ Examples:
 - Profinet,
 - CAN/J1939.
 
-Only use protocols that make sense for the target system.
+N'utilise que des protocoles qui ont du sens pour le système cible.
 
-## Step 6 — add historian and HMI
+## Étape 6 — ajouter le historian et l'HMI
 
-Every point must have data provenance.
+Chaque point doit avoir une provenance de données.
 
-## Step 7 — add network/security model
+## Étape 7 — ajouter le modèle réseau/sécurité
 
-Zones, conduits, remote access, monitoring.
+Zones, conduits, accès à distance, surveillance.
 
-## Step 8 — create normal-operation walkthrough
+## Étape 8 — créer une visite de l'opération normale
 
-The learner should be able to explain the process before any fault scenario.
+L'apprenant doit pouvoir expliquer le processus avant tout scénario de panne.
 
-## Step 9 — create failure/investigation scenarios
+## Étape 9 — créer des scénarios de panne/enquête
 
-Correlate:
-- command,
-- protocol,
-- feedback,
-- process,
-- timeline.
+Corréler :
+- la commande,
+- le protocole,
+- le retour,
+- le processus,
+- la chronologie.
 
-## Step 10 — recursive review
+## Étape 10 — revue récursive
 
-Check:
-- theory ↔ code,
-- code ↔ protocol,
-- protocol ↔ process,
-- process ↔ visuals,
-- visuals ↔ sources,
-- walkthrough ↔ actual output.
+Vérifier :
+- théorie ↔ code,
+- code ↔ protocole,
+- protocole ↔ processus,
+- processus ↔ visuels,
+- visuels ↔ sources,
+- visite ↔ sortie réelle.

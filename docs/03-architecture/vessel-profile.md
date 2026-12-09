@@ -1,16 +1,16 @@
-# Vessel Profile — What Is Electrically Coupled?
+# Profil du navire — Qu'est-ce qui est couplé électriquement ?
 
-A major source of bad maritime OT diagrams is treating every LNG carrier as if it used the same propulsion architecture.
+Une grande source de mauvais diagrammes OT maritimes consiste à traiter chaque méthanier comme s'il utilisait la même architecture de propulsion.
 
-It does not.
+Ce n'est pas le cas.
 
-## Real LNG-carrier propulsion architectures vary
+## Les architectures de propulsion des méthaniers réelles varient
 
-Public Wärtsilä material documents LNG carriers with electric propulsion and also gas-carrier arrangements where a main engine mechanically drives the propeller while auxiliary generation supplies electrical consumers.
+Le matériel public de Wärtsilä documente des méthaniers à propulsion électrique et aussi des dispositions de gazier où un moteur principal entraîne mécaniquement l'hélice tandis que la génération auxiliaire alimente les consommateurs électriques.
 
-That changes the cyber-physical dependency graph.
+Cela change le graphe de dépendance cyber-physique.
 
-### Electric-propulsion concept
+### Concept de propulsion électrique
 
 ```text
 Fuel / prime movers
@@ -23,9 +23,9 @@ Main electrical bus
       └── propulsion drive / motor
 ```
 
-A severe electrical event can directly affect propulsive power.
+Un événement électrique grave peut affecter directement la puissance de propulsion.
 
-### Mechanical-propulsion concept
+### Concept de propulsion mécanique
 
 ```text
 Main engine ───────────────► shaft / propeller
@@ -38,21 +38,21 @@ Electrical bus
       └── electrically driven machinery auxiliaries
 ```
 
-Main shaft power is not simply another PMS electrical load.
+La puissance de l'arbre principal n'est pas simplement une charge électrique PMS de plus.
 
-## Default integrated teaching profile
+## Profil pédagogique intégré par défaut
 
-The repository uses:
+Le dépôt utilise :
 
-> **Mechanical main propulsion with electrically supplied Cargo and machinery auxiliary loads.**
+> **Propulsion principale mécanique avec charges Cargo et auxiliaires de machinerie alimentées électriquement.**
 
-The profile file is:
+Le fichier de profil est :
 
 ```text
 vessel/profile.json
 ```
 
-The cross-system coordinator implements only the selected dependencies:
+Le coordinateur inter-systèmes (vessel-coordinator) n'implémente que les dépendances sélectionnées :
 
 ```text
 Cargo pump model
@@ -76,23 +76,23 @@ PMS bus
 Propulsion pre-lube auxiliary power
 ```
 
-The running main engine's shaft output is **not** placed on the PMS bus.
+La sortie d'arbre du moteur principal en fonctionnement n'est **pas** placée sur le bus PMS.
 
-## Why this matters for cybersecurity
+## Pourquoi cela compte pour la cybersécurité
 
-An incident path depends on the vessel architecture.
+Un chemin d'incident dépend de l'architecture du navire.
 
-For example:
+Par exemple :
 
 ```text
 Generator trip
 ```
 
-can mean:
+peut signifier :
 
-- Cargo pump power lost,
-- HMI/historian degradation,
-- pre-lube unavailable before engine start,
-- but not necessarily immediate loss of mechanical shaft propulsion.
+- perte d'alimentation des pompes Cargo,
+- dégradation HMI/historian,
+- pré-lubrification indisponible avant le démarrage du moteur,
+- mais pas nécessairement perte immédiate de la propulsion mécanique par l'arbre.
 
-The lab teaches the dependency explicitly instead of assuming every electrical fault stops every vessel function.
+Le lab enseigne la dépendance explicitement au lieu de supposer que chaque panne électrique arrête chaque fonction du navire.

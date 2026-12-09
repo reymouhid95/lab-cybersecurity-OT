@@ -1,30 +1,30 @@
-# Deployment Decision — Always-on Single-Server Lab
+# Décision de déploiement — Laboratoire toujours actif sur serveur unique
 
-## Decision
+## Décision
 
-The reference deployment is **Docker Compose v2 managed by systemd on one Linux server**.
+Le déploiement de référence est **Docker Compose v2 géré par systemd sur un seul serveur Linux**.
 
-Kubernetes/k3s is an optional scale-out exercise, not the default runtime.
+Kubernetes/k3s est un exercice optionnel de mise à l'échelle, pas le runtime par défaut.
 
-## Why
+## Pourquoi
 
-The lab is not a stateless web application. It intentionally teaches fixed OT conduits, protocol captures, stable source/destination identities, service-side network namespaces and reproducible failure injection. A single-host Compose topology preserves those properties with less infrastructure noise.
+Le laboratoire n'est pas une application web sans état. Il enseigne volontairement des conduits OT fixes, des captures de protocoles, des identités source/destination stables, des espaces réseau côté service et une injection de pannes reproductible. Une topologie Compose sur hôte unique préserve ces propriétés avec moins de bruit d'infrastructure.
 
-Docker's production guidance explicitly supports Compose on a single server and recommends production overrides plus restart policies. K3s is a strong lightweight Kubernetes distribution for edge/homelab/IoT use, but a CNI/overlay network adds an additional networking abstraction that is unnecessary for the reference experiment and makes packet attribution harder.
+Les recommandations de production de Docker soutiennent explicitement Compose sur un seul serveur et préconisent des surcharges de production ainsi que des politiques de redémarrage. K3s est une distribution Kubernetes légère très performante pour les usages edge/homelab/IoT, mais un réseau CNI/overlay ajoute une abstraction réseau supplémentaire qui est inutile pour l'expérience de référence et rend l'attribution des paquets plus difficile.
 
-## When to choose k3s
+## Quand choisir k3s
 
-Use k3s when the research question is itself about:
+Utilise k3s lorsque la question de recherche porte elle-même sur :
 
-- orchestration resilience,
-- multi-node scheduling,
+- la résilience de l'orchestration,
+- l'ordonnancement multi-nœuds,
 - Kubernetes NetworkPolicy,
-- container runtime isolation,
-- distributed observability.
+- l'isolation des runtimes de conteneurs,
+- l'observabilité distribuée.
 
-Do not migrate merely to make the architecture look more sophisticated.
+Ne migre pas simplement pour faire paraître l'architecture plus sophistiquée.
 
-## Daemon operation
+## Fonctionnement du daemon
 
 ```bash
 ./labctl setup
@@ -32,19 +32,19 @@ Do not migrate merely to make the architecture look more sophisticated.
 sudo ./deploy/install-systemd.sh
 ```
 
-Then:
+Ensuite :
 
 ```bash
 systemctl status lng-ot-lab
 journalctl -u lng-ot-lab -f
 ```
 
-## Upgrade policy
+## Politique d'upgrade
 
-Dependencies are pinned. Upgrade only after:
+Les dépendances sont épinglées. N'upgrade qu'après :
 
-1. checking upstream release/security notes,
-2. updating `DEPENDENCIES.md`,
-3. running the entire static test suite,
-4. running a Docker commissioning suite on a test server,
-5. comparing baseline PCAP/state behavior.
+1. la consultation des notes de version/sécurité en amont,
+2. la mise à jour de `DEPENDENCIES.md`,
+3. l'exécution de l'ensemble de la suite de tests statiques,
+4. l'exécution d'une suite de mise en service Docker sur un serveur de test,
+5. la comparaison du comportement PCAP/état de référence.

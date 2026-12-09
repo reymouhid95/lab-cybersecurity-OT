@@ -1,51 +1,51 @@
-# Software-Defined Testbed
+# Banc d'essai défini par logiciel
 
-Because hardware is optional, the executable environment uses a high-fidelity software approach.
+Le matériel étant optionnel, l'environnement exécutable utilise une approche logicielle haute fidélité.
 
-## Layer 1 — Process physics
+## Couche 1 — Physique du processus
 
-OpenModelica compiles a dynamic Cargo transfer model to an FMI Co-Simulation FMU.
+OpenModelica compile un modèle dynamique de transfert Cargo vers une FMU de co-simulation FMI.
 
-The model calculates:
+Le modèle calcule :
 
-- source tank level,
-- destination tank level,
-- flow,
-- hydrostatic pressure,
-- valve/pump effect.
+- le niveau de cuve source,
+- le niveau de cuve destination,
+- le débit,
+- la pression hydrostatique,
+- l'effet vanne/pompe.
 
-## Layer 2 — I/O device
+## Couche 2 — Périphérique I/O
 
-A Modbus TCP service represents a remote-I/O station.
+Un service Modbus TCP représente une station I/O distante.
 
-It exposes:
+Il expose :
 
-- process measurements as input registers,
-- equipment feedback as discrete inputs,
-- pump/valve commands as coils.
+- les mesures de processus sous forme de registres d'entrée,
+- les retours d'équipement sous forme d'entrées discrètes,
+- les commandes pompe/vanne sous forme de bobines.
 
-The values come from the process model.
+Les valeurs proviennent du modèle de processus.
 
-## Layer 3 — PLC
+## Couche 3 — PLC
 
-OpenPLC Runtime executes IEC 61131-3 control logic.
+OpenPLC Runtime exécute la logique de contrôle IEC 61131-3.
 
-## Layer 4 — Information integration
+## Couche 4 — Intégration de l'information
 
-OpenPLC's OPC UA server exposes process/controller variables.
+Le serveur OPC UA d'OpenPLC expose les variables processus/contrôleur.
 
-## Layer 5 — Historian
+## Couche 5 — Historian
 
-Telegraf reads OPC UA and writes to InfluxDB.
+Telegraf lit OPC UA et écrit dans InfluxDB.
 
-## Layer 6 — Visualization
+## Couche 6 — Visualisation
 
-Grafana renders current and historical trends.
+Grafana affiche les tendances actuelles et historiques.
 
-## Layer 7 — Security evidence
+## Couche 7 — Preuves de sécurité
 
-Packet capture is performed on the controller/I/O and OPC-UA conduits.
+La capture de paquets est réalisée sur les conduits contrôleur/I/O et OPC-UA.
 
-## Data provenance
+## Provenance des données
 
-Every value should have an entry in `docs/08-reference/data-provenance.md`.
+Chaque valeur devrait avoir une entrée dans `docs/08-reference/data-provenance.md`.

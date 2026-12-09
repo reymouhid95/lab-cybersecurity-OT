@@ -1,31 +1,31 @@
-# System Design
+# Conception du système
 
-## Visual tour
+## Visite guidée
 
-Compare two real references before the software architecture:
+Compare deux références réelles avant l'architecture logicielle :
 
-- K-Chief distributed marine automation: https://www.kongsberg.com/globalassets/kongsberg-maritime/km-products/product-documents/k-chief-600-marine-automation-system/
-- LNGC PMS-HIL network, Figure 10 (CC BY 4.0): https://www.mdpi.com/2077-1312/12/7/1236
+- K-Chief, automatisation marine distribuée : https://www.kongsberg.com/globalassets/kongsberg-maritime/km-products/product-documents/k-chief-600-marine-automation-system/
+- réseau LNGC PMS-HIL, figure 10 (CC BY 4.0) : https://www.mdpi.com/2077-1312/12/7/1236
 
-**Notice:** distributed control, named interfaces and separation between simulator/test object/operator systems. The lab preserves these architectural ideas without claiming vendor equivalence.
+**Remarque :** contrôle distribué, interfaces nommées et séparation entre les systèmes simulateur/objet d'essai/opérateur. Le laboratoire préserve ces idées d'architecture sans prétendre à une équivalence constructeur.
 
-The architecture is organized around functions and trust boundaries.
+L'architecture est organisée autour de fonctions et de frontières de confiance.
 
 ## Zones
 
-- Engineering
+- Ingénierie
 - Cargo Control
 - Process / I/O
-- Historian / Operations
+- Historian / Opérations
 - Navigation
-- Security Monitoring
-- External / Ship-Shore reference
+- Surveillance de sécurité
+- Externe / Référence ship-shore
 
 ## Conduits
 
-A conduit exists only when there is an operational reason.
+Un conduit n'existe que s'il existe une raison opérationnelle.
 
-Example:
+Exemple :
 
 ```text
 OpenPLC → Virtual I/O
@@ -39,22 +39,22 @@ Purpose: collect process state
 Protocol: OPC UA
 ```
 
-## Why this is better than a flat lab
+## Pourquoi c'est mieux qu'un laboratoire à plat
 
-If every service can reach every other service, the learner cannot distinguish:
+Si chaque service peut joindre tous les autres services, l'apprenant ne peut pas distinguer :
 
-- operational traffic,
-- maintenance traffic,
-- monitoring traffic,
-- safety-related traffic,
-- unnecessary reachability.
+- le trafic opérationnel,
+- le trafic de maintenance,
+- le trafic de supervision,
+- le trafic relatif à la sûreté,
+- l'accessibilité inutile.
 
-Segmentation is part of the lesson, not decoration.
+La segmentation fait partie de la leçon, pas de la décoration.
 
-## Remember it
+## À retenir
 
-**Zone = assets with a reason to trust/group them. Conduit = justified communication between zones.**
+**Zone = actifs pour lesquels il existe une raison de leur faire confiance ou de les regrouper. Conduit = communication justifiée entre zones.**
 
-## Explain it in 60 seconds
+## Explique-le en 60 secondes
 
-Pick one allowed conduit and explain why it exists, what protocol crosses it and what should *not* cross it.
+Choisis un conduit autorisé et explique pourquoi il existe, quel protocole le traverse et ce qui ne devrait *pas* le traverser.
