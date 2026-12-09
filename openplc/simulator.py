@@ -133,9 +133,24 @@ def set_pump():
     return jsonify(dict(state))
 
 
+def on_mqtt_connect(client, userdata, flags, reason_code, properties):
+    """paho-mqtt 2.x (CallbackAPIVersion.VERSION2) passes five arguments."""
+    print(f"MQTT connecté ({reason_code})", flush=True)
+
+
+def on_mqtt_disconnect(client, userdata, disconnect_flags, reason_code, properties):
+    """paho-mqtt 2.x (CallbackAPIVersion.VERSION2) passes five arguments.
+
+    A four-argument callback raises TypeError inside the paho network thread,
+    which then dies silently: /health keeps answering 200 while `usine/#`
+    publications stop for good.
+    """
+    print(f"MQTT déconnecté ({reason_code})", flush=True)
+
+
 def mqtt_connect():
-    mqtt_client.on_connect = lambda client, userdata, flags, reason_code, properties: print("MQTT connecté", flush=True)
-    mqtt_client.on_disconnect = lambda client, userdata, reason_code, properties: print("MQTT déconnecté", flush=True)
+    mqtt_client.on_connect = on_mqtt_connect
+    mqtt_client.on_disconnect = on_mqtt_disconnect
 
     try:
         mqtt_client.connect(MQTT_HOST, MQTT_PORT, keepalive=60)
