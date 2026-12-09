@@ -81,7 +81,16 @@ Use ./scripts/start.sh to start the M2 lab alone.
 Commission the OpenPLC projects before calling the control path complete.
 TXT
 }
-json_state(){ local name=$1 port=$2; say "$name state"; curl --fail --silent "http://127.0.0.1:${port}/state" | python3 -m json.tool || true; }
+json_state(){
+  local name=$1 port=$2 body
+  body="$(curl --fail --silent --max-time 2 "http://127.0.0.1:${port}/state" 2>/dev/null || true)"
+  if [ -n "$body" ]; then
+    say "$name state"
+    printf '%s\n' "$body" | python3 -m json.tool || true
+  else
+    printf '%s: unavailable (vessel profile not running)\n' "$name"
+  fi
+}
 cmd_status(){
   ensure_env
   say "Compose services"; docker compose ps
@@ -93,7 +102,14 @@ cmd_status(){
   json_state PMS 8200
   json_state Propulsion 8300
   json_state "Vessel coupling" 8600
-  say "Active alarms"; curl --fail --silent http://127.0.0.1:8400/alarms | python3 -m json.tool || true
+  local alarms
+  alarms="$(curl --fail --silent --max-time 2 http://127.0.0.1:8400/alarms 2>/dev/null || true)"
+  if [ -n "$alarms" ]; then
+    say "Active alarms"
+    printf '%s\n' "$alarms" | python3 -m json.tool || true
+  else
+    printf 'Active alarms: unavailable (vessel profile not running)\n'
+  fi
 }
 cmd_capture(){
   local domain="${1:-cargo}" kind="${2:-modbus}" dest="" duration="" port sidecar filter outfile rc=0
