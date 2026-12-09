@@ -19,10 +19,35 @@ venv/
 *.log
 *.pcap
 *.pcapng
+*.db
+*.sqlite
 zeek-logs/
 openplc-data/
 mosquitto-data/
 mosquitto-log/
+
+# Évidences d'expérience : seuls les fichiers du contrat restent versionnés
+evidence/*
+!evidence/README.md
+!evidence/aggregate_runs.py
+!evidence/build_acceptance_dossier.py
+!evidence/acceptance-dossier-contract.json
+
+# Bindings OPC UA générés depuis une découverte live
+historian/generated/*.conf
+!historian/generated/.gitkeep
+
+# État applicatif FUXA : mutable, jamais dans Git
+fuxa/appdata/
+fuxa/db/
+fuxa/logs/
+fuxa/images/
+
+# Artifacts de build FMU, sauvegardes et bundles
+.fmu-build/
+plant/fmu/*.fmu
+backups/
+*.bundle
 
 # Docker
 *.pid

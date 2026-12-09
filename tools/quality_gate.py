@@ -110,7 +110,7 @@ except Exception as e:
     problems.append(f"docker-compose.yml YAML error: {e}")
 
 # Core runtime image must be pinned to the reviewed stable release.
-compose_text=(R/"docker-compose.yml").read_text()
+compose_text=(R/"docker-compose.original.yml").read_text()
 if "ghcr.io/autonomy-logic/openplc-runtime:v4.1.9" not in compose_text:
     problems.append("OpenPLC Runtime image is not pinned to v4.1.9")
 
@@ -120,7 +120,7 @@ for d in ["system-architecture.svg","vessel-domains.svg","protocol-map.svg"]:
         problems.append("missing diagram: "+d)
 
 # Key dependency drift checks.
-compose_text=(R/"docker-compose.yml").read_text()
+compose_text=(R/"docker-compose.original.yml").read_text()
 if "frangoteam/fuxa:1.3.4" not in compose_text:
     problems.append("FUXA 1.3.4 pin missing")
 if "frangoteam/fuxa:1.3.3" in compose_text:

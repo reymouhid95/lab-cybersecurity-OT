@@ -20,6 +20,6 @@ def test_coupled_model_contract_fields_exist():
     assert prop['outputs']['auxiliaryElectricalLoadKW']=='real'
 
 def test_compose_contains_coordinator_and_current_fuxa():
-    c=yaml.safe_load(Path('docker-compose.yml').read_text())
+    c=yaml.safe_load(Path('docker-compose.original.yml').read_text())
     assert 'vessel-coordinator' in c['services']
     assert c['services']['fuxa']['image']=='frangoteam/fuxa:1.3.4'

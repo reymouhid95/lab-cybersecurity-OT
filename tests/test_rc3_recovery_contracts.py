@@ -207,7 +207,7 @@ def test_runtime_health_and_service_probe_fail_closed():
 
 
 def test_compose_waits_for_healthy_models_and_io_services_have_healthchecks():
-    compose = yaml.safe_load((R / "docker-compose.yml").read_text())
+    compose = yaml.safe_load((R / "docker-compose.original.yml").read_text())
     for domain in ["cargo", "pms", "propulsion"]:
         io_service = compose["services"][f"{domain}-io"]
         assert io_service["depends_on"][f"{domain}-plant"]["condition"] == "service_healthy"

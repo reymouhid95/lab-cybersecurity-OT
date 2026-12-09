@@ -252,6 +252,8 @@ make changelog
 
 Ce dépôt héberge aussi le cours **LNG Carrier Virtual Engineering Lab** (documentation dans `docs/`, site MkDocs via `./labctl docs build`). Sa pile technique est décrite dans `docker-compose.original.yml` et `compose.production.yml` ; elle n'est pas démarrée par `./scripts/start.sh`.
 
+Le cours couvre le déchargement Cargo, la gestion électrique avec un **dynamic two-generator teaching model**, et la propulsion avec un modèle de lubrification préalable (**dynamic pre-lube**), ainsi que l'HMI, les alarmes, l'historian et l'analyse de paquets.
+
 ## Documentation associée
 
 - `ARCHITECTURE.md` : architecture détaillée ;
