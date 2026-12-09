@@ -4,7 +4,7 @@
   "purpose": "Add explicit routed and policy-enforced OT network fidelity without replacing the stable Docker Compose experiment baseline.",
   "canonical_baseline": {
     "runtime": "Docker Compose v2 + systemd",
-    "compose_source": "docker-compose.original.yml",
+    "compose_source": "docker-compose.yml",
     "conduit_ground_truth": "security/conduits.json",
     "must_remain_runnable_without_extension": true
   },

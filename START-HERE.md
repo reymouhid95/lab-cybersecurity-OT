@@ -60,11 +60,10 @@ Le cours traite le scénario étendu : déchargement Cargo, gestion électrique,
 propulsion, alarmes, historian et preuve par paquets, avec la question « une
 pompe tourne, le débit Cargo a disparé — pourquoi ? ».
 
-Cette pile est un autre ensemble de services. Elle est décrite dans
-`docker-compose.original.yml` et `compose.production.yml`, et elle **n'est pas**
-démarrée par `./scripts/start.sh` ; les commandes `./labctl build` et
-`./labctl up` la visent et attendent que ces services navire soient présents
-dans `docker-compose.yml`.
+Ce fichier porte les deux piles : le lab M2 tourne par défaut, la pile du navire
+est déclarée dans le même `docker-compose.yml` derrière le profil `vessel`. Les
+commandes `./labctl build` et `./labctl up` la visent — `./labctl up` démarre
+les deux piles, `./scripts/start.sh` ne démarre que le lab M2.
 
 Pour y travailler, lis d'abord [la page d'accueil du cours](docs/index.md),
 puis le [guide visuel du processus](docs/00-learning/visual-guide.md) et le

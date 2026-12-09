@@ -5,6 +5,11 @@ set -eu
 COMPOSE_PROJECT_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 cd "$COMPOSE_PROJECT_ROOT"
 
+if [ ! -f .env ]; then
+    echo "[INFO] Aucun fichier .env : création des identifiants locaux (valeurs aléatoires, jamais imprimées)."
+    ./labctl setup
+fi
+
 duration="${ZEEK_CAPTURE_SECONDS:-60}"
 size_mb="${ZEEK_CAPTURE_SIZE_MB:-100}"
 timestamp=$(date '+%Y%m%d_%H%M%S')

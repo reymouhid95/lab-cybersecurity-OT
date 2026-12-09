@@ -5,6 +5,11 @@ set -eu
 COMPOSE_PROJECT_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 cd "$COMPOSE_PROJECT_ROOT"
 
+if [ ! -f .env ]; then
+    echo "[INFO] Aucun fichier .env : création des identifiants locaux (valeurs aléatoires, jamais imprimées)."
+    ./labctl setup
+fi
+
 if ! docker info >/dev/null 2>&1; then
     echo "[ERREUR] Docker ne semble pas démarré." >&2
     exit 1

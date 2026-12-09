@@ -9,7 +9,7 @@ Ce projet utilise [Semantic Versioning](https://semver.org/lang/fr/).
 
 ### Added
 
-- Contrat du lab M2 dans `tests/test_m2_lab_contract.py` : cinq services, réseau `usine-net`, adresses fixes, ports en boucle locale, `cap_drop`, healthchecks, politique de redémarrage et rotation des journaux.
+- Contrat du lab M2 dans `tests/test_m2_lab_contract.py` : cinq services sans profil, pile navire derrière le profil `vessel`, réseau `usine-net`, adresses fixes, ports en boucle locale, `cap_drop`, healthchecks, politique de redémarrage et rotation des journaux.
 - Tests de non-régression des callbacks MQTT (`tests/test_openplc_mqtt_callbacks.py`), dont un test qui rejoue le dispatch réel de paho-mqtt 2.x.
 - Section « État du projet » dans `README.md` : état de départ, actions menées, résultats mesurés et sujets ouverts.
 - Section « Which stack runs today? » dans `docs/04-build/first-run.md` et avertissement en tête de `docs/start-here.md`.
@@ -17,8 +17,10 @@ Ce projet utilise [Semantic Versioning](https://semver.org/lang/fr/).
 
 ### Changed
 
-- Les contrats de la pile navire lisent `docker-compose.original.yml`, qui définit réellement ces services ; `network/fidelity-contract.json` enregistre cette source.
-- `README.md`, `START-HERE.md`, `docs/index.md` et `docs/start-here.md` décrivent le lab M2 comme environnement de démarrage et le cours du navire comme parcours étendu.
+- Fusion des deux piles : les 26 services navire sont revenus dans `docker-compose.yml` derrière le profil `vessel` ; `docker-compose.original.yml` est supprimé et les contrats lisent à nouveau le fichier unique, `network/fidelity-contract.json` compris.
+- `./scripts/start.sh`, `status.sh`, `test.sh`, `stop.sh` et `capture.sh` créent un `.env` privé au premier lancement : les variables fail-closed de la pile navire exigent une valeur explicite au chargement du fichier Compose, y compris pour démarrer le seul lab M2.
+- `./labctl up` démarre les deux piles (`--profile vessel`) et annonce les endpoints M2 puis navire ; `labctl build`, `smoke`, `commission` et `demo` ciblent à nouveau des services présents.
+- `README.md`, `START-HERE.md`, `docs/index.md`, `docs/start-here.md` et `docs/04-build/first-run.md` décrivent un fichier Compose unique à deux profils.
 - `CONTRIBUTING.md` explicite la politique de langue et l'absence de la branche `cours-m2`.
 - `requirements-ci.txt` installe `Flask`, `paho-mqtt` et `pymodbus` pour que la CI exécute les tests du simulateur.
 

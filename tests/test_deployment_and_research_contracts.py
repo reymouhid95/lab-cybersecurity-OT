@@ -3,10 +3,9 @@ import json,yaml,re
 R=Path(__file__).resolve().parents[1]
 
 def compose(): return yaml.safe_load((R/'docker-compose.yml').read_text())
-def vessel_compose(): return yaml.safe_load((R/'docker-compose.original.yml').read_text())
 
 def test_explicit_dependency_pins_and_no_latest():
-    c=vessel_compose()
+    c=compose()
     images=[svc.get('image','') for svc in c['services'].values() if svc.get('image')]
     assert images
     assert all(':latest' not in x for x in images)
@@ -27,7 +26,7 @@ def test_reference_runtime_is_daemonized_and_loopback_only():
     assert 'WantedBy=multi-user.target' in unit
 
 def test_fixed_control_conduits_match_policy():
-    c=vessel_compose(); policy=json.loads((R/'security/conduits.json').read_text())
+    c=compose(); policy=json.loads((R/'security/conduits.json').read_text())
     nets={s:cfg.get('networks',{}) for s,cfg in c['services'].items()}
     # expected fixed pairs in current reference topology
     expected={
@@ -55,7 +54,7 @@ def test_fixed_control_conduits_match_policy():
     fidelity=json.loads((R/'network/fidelity-contract.json').read_text())
     assert fidelity['status']=='design_accepted_runtime_unvalidated'
     assert fidelity['canonical_baseline']['runtime']=='Docker Compose v2 + systemd'
-    assert fidelity['canonical_baseline']['compose_source']=='docker-compose.original.yml'
+    assert fidelity['canonical_baseline']['compose_source']=='docker-compose.yml'
     assert fidelity['canonical_baseline']['conduit_ground_truth']=='security/conduits.json'
     assert fidelity['canonical_baseline']['must_remain_runnable_without_extension'] is True
     clab=fidelity['selected_extension']['topology_orchestrator']

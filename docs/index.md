@@ -12,16 +12,16 @@ and a misleading measurement.
 
 ## Which environment is running?
 
-Two stacks ship in this repository:
+Both stacks live in a single `docker-compose.yml`:
 
-| Stack | Compose files | Started with | Used for |
+| Stack | Profile | Started with | Used for |
 |---|---|---|---|
-| M2 OT lab — OpenPLC, OPC UA, MQTT, Zeek, HMI | `docker-compose.yml` | `./scripts/start.sh` | the protocol, log-analysis and architecture exercises in the root `README.md` |
-| LNG Carrier lab — cargo, power management, propulsion, historian, FUXA, alarms | `docker-compose.original.yml`, `compose.production.yml` | `./labctl build`, `./labctl up` | the chapters of this course |
+| M2 OT lab — OpenPLC, OPC UA, MQTT, Zeek, HMI | none (default) | `./scripts/start.sh` | the protocol, log-analysis and architecture exercises in the root `README.md` |
+| LNG Carrier lab — cargo, power management, propulsion, historian, FUXA, alarms | `vessel` | `./labctl build`, `./labctl up` | the chapters of this course |
 
-The `labctl` commands target the LNG Carrier stack and expect its vessel
-services to be listed in `docker-compose.yml`. Check
-`docker compose config --services` before reporting a missing service.
+`docker compose config --services` lists only the services your next
+`docker compose up` would start; add `--profile vessel` to see the vessel
+stack. Check it before reporting a missing service.
 
 Everything below describes the LNG Carrier stack.
 

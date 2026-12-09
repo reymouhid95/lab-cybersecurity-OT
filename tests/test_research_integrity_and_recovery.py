@@ -20,7 +20,7 @@ def test_unexpected_modbus_classification_is_semantic_and_metric_accounted(tmp_p
 def test_new_run_captures_repository_provenance(tmp_path,monkeypatch):
  text=(R/'experiments/new_run.py').read_text(); assert "rev-parse','HEAD" in text and 'release_manifest_sha256' in text and 'tree_dirty' in text
 def test_secrets_fail_closed_and_are_not_in_grafana_source():
- compose=(R/'docker-compose.original.yml').read_text(); assert 'INFLUX_TOKEN:?set INFLUX_TOKEN' in compose and 'GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD' in compose; assert ':-replace-this-' not in compose
+ compose=(R/'docker-compose.yml').read_text(); assert 'INFLUX_TOKEN:?set INFLUX_TOKEN' in compose and 'GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD' in compose; assert ':-replace-this-' not in compose
  g=(R/'grafana/provisioning/datasources/influx.yml').read_text(); assert 'replace-this-token' not in g and '$INFLUX_TOKEN' in g
  unit=(R/'deploy/systemd/lng-ot-lab.service').read_text(); assert 'EnvironmentFile=-' not in unit
  check=(R/'deploy/check-secrets.sh').read_text(); assert '0600 or 0400' in check and 'replace-this-' in check; assert 'secrets-check' in (R/'labctl').read_text()
@@ -28,7 +28,7 @@ def test_restore_is_checksum_gated_and_destructive_overwrite_is_explicit():
  b=(R/'deploy/backup.sh').read_text(); rs=(R/'deploy/restore.sh').read_text(); assert 'sha256sum *.tgz' in b and 'docker compose stop' in b; assert 'sha256sum -c SHA256SUMS' in rs and '--verify' in rs and '--force' in rs and 'non-empty' in rs
 def test_readiness_covers_every_compose_service_and_resource_profiler_never_sets_limits():
  import yaml
- c=yaml.safe_load((R/'docker-compose.original.yml').read_text()); rc=json.loads((R/'config/readiness-contract.json').read_text()); assert set(rc['service_coverage'])==set(c['services']); assert [x['id'] for x in rc['levels']]==['process_alive','reachable','commissioned','semantic_ready']
+ c=yaml.safe_load((R/'docker-compose.yml').read_text()); rc=json.loads((R/'config/readiness-contract.json').read_text()); assert set(rc['service_coverage'])==set(c['services']); assert [x['id'] for x in rc['levels']]==['process_alive','reachable','commissioned','semantic_ready']
  rp=(R/'tools/resource_profile.py').read_text(); assert "docker','stats','--no-stream" in rp and 'no automatic resource limits' in rp; assert 'mem_limit' not in rp
 def test_github_ci_is_read_only_sha_pinned_and_direct_dependencies_exact():
  wf=(R/'.github/workflows/quality.yml').read_text(); assert 'contents: read' in wf and 'ubuntu-24.04' in wf and 'persist-credentials: false' in wf; assert 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803' in wf; assert 'actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1' in wf

@@ -61,6 +61,7 @@ Le dépôt était dans un état intermédiaire, consécutif au commit `lab1` (8 
 | 8 | Ajout du contrat du lab M2 (`tests/test_m2_lab_contract.py`) : services, réseau, adresses fixes, ports en boucle locale, `cap_drop`, healthchecks | commit `63c8dea` |
 | 9 | Fusion fast-forward sur `main` et suppression des branches de travail | `main` = `ce50183`, seule branche distante |
 | 10 | Validation en conditions réelles, 11 étapes, dont le test de déconnexion MQTT | voir « Résultats mesurés » |
+| 11 | Fusion des deux piles : les 26 services navire sont revenus dans `docker-compose.yml` derrière le profil `vessel`, `docker-compose.original.yml` supprimé, contrats re-ciblés sur le fichier unique | `docker compose config` ne montre que les 5 services M2, `--profile vessel` en montre 22, les 9 outils restent sur le profil `tools` |
 
 ### Résultats mesurés
 
@@ -74,9 +75,9 @@ Le dépôt était dans un état intermédiaire, consécutif au commit `lab1` (8 
 
 ### Sujets ouverts
 
-1. **Langue** : ce README, `ARCHITECTURE.md`, `SECURITY.md`, `TROUBLESHOOTING.md`, `CHANGELOG.md` et `CONTRIBUTING.md` sont en français ; la documentation du cours (`docs/**`, `START-HERE.md`, `DEPENDENCIES.md`, `RELEASE-READINESS.md`) reste en anglais, langue de publication du cours.
-2. **Commandes `./labctl` de la pile navire** : `build`, `smoke`, `commission` et `demo` ciblent des services absents de `docker-compose.yml`. Elles s'arrêtent maintenant avec un message explicite ; leur réparation complète suppose de choisir entre fusionner les deux piles dans un seul fichier Compose ou maintenir deux fichiers distincts.
-3. **Branche `cours-m2`** : citée dans `CHANGELOG.md` et `CONTRIBUTING.md` mais absente du dépôt ; le travail M2 vit sur `main` depuis le commit `lab1`.
+1. **Langue** : ce README, `ARCHITECTURE.md`, `SECURITY.md`, `TROUBLESHOOTING.md`, `CHANGELOG.md` et `CONTRIBUTING.md` sont en français ; la documentation du cours (`docs/**`, `DEPENDENCIES.md`, `RELEASE-READINESS.md`) reste en anglais. **Traduction du cours en français en cours.**
+2. ~~Commandes `./labctl` de la pile navire~~ : **résolu par la fusion** — `build`, `smoke`, `commission` et `demo` ciblent à nouveau des services présents dans `docker-compose.yml`.
+3. **Branche `cours-m2`** : citée dans `CHANGELOG.md` et `CONTRIBUTING.md` mais absente du dépôt ; le travail M2 vit sur `main`. Décision : ne pas la créer.
 
 ## Architecture
 
@@ -131,6 +132,8 @@ En cas d’échec réseau : vérifier que les services utilisent `usine-net`, qu
 ./scripts/status.sh
 ./scripts/test.sh
 ```
+
+Au premier lancement, un fichier `.env` est créé automatiquement (identifiants locaux aléatoires, mode `0600`, valeurs jamais imprimées). La pile navire, présente dans le même fichier Compose derrière le profil `vessel`, exige en effet des valeurs explicites pour ses services d'historian.
 
 L’interface HMI/SCADA est disponible sur [http://127.0.0.1:8090](http://127.0.0.1:8090). Elle affiche le niveau de la cuve simulée, l’état de la pompe, la disponibilité des services et les journaux OpenPLC, OPC UA, Mosquitto, HMI et Zeek. La commande de pompe agit uniquement sur le simulateur local. Le volume de logs partagé est monté en lecture seule dans la HMI. Les journaux Docker restent consultables avec `docker compose logs -f SERVICE`.
 
@@ -297,7 +300,7 @@ make changelog
 
 ## Lab étendu
 
-Ce dépôt héberge aussi le cours **LNG Carrier Virtual Engineering Lab** (documentation dans `docs/`, site MkDocs via `./labctl docs build`). Sa pile technique est décrite dans `docker-compose.original.yml` et `compose.production.yml` ; elle n'est pas démarrée par `./scripts/start.sh`.
+Ce dépôt héberge aussi le cours **LNG Carrier Virtual Engineering Lab** (documentation dans `docs/`, site MkDocs via `./labctl docs build`). Ses services vivent dans le même `docker-compose.yml`, derrière le profil `vessel` : `./scripts/start.sh` démarre le seul lab M2, `./labctl up` démarre tout.
 
 Le cours couvre le déchargement Cargo, la gestion électrique avec un **dynamic two-generator teaching model**, et la propulsion avec un modèle de lubrification préalable (**dynamic pre-lube**), ainsi que l'HMI, les alarmes, l'historian et l'analyse de paquets.
 

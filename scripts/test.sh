@@ -5,6 +5,11 @@ set -eu
 COMPOSE_PROJECT_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 cd "$COMPOSE_PROJECT_ROOT"
 
+if [ ! -f .env ]; then
+    echo "[INFO] Aucun fichier .env : création des identifiants locaux (valeurs aléatoires, jamais imprimées)."
+    ./labctl setup
+fi
+
 failures=0
 warnings=0
 

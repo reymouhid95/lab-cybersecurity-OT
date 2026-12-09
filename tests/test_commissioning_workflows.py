@@ -2,9 +2,9 @@ import json, ast
 from pathlib import Path
 import yaml
 
-# The vessel stack (commissioning tools, historian, coordinator, PLC domains)
-# is defined in docker-compose.original.yml; docker-compose.yml runs the M2 lab.
-VESSEL_COMPOSE = Path('docker-compose.original.yml')
+# One Compose file holds both stacks: the M2 lab without profile, the vessel
+# stack behind profile "vessel". These contracts assert the vessel services.
+STACK_COMPOSE = Path('docker-compose.yml')
 
 
 def test_opcua_discovery_tool_is_live_browse_not_static_map():
@@ -46,7 +46,7 @@ def test_integrated_commissioning_uses_all_three_domains_and_evidence():
 
 
 def test_commissioning_tools_have_required_networks_and_mounts():
-    d=yaml.safe_load(VESSEL_COMPOSE.read_text())
+    d=yaml.safe_load(STACK_COMPOSE.read_text())
     sc=d['services']['commissioning-client']
     assert 'operations' in sc['networks']
     assert './evidence:/evidence' in sc['volumes']
@@ -93,7 +93,7 @@ def test_hist_install_is_verified_live_binding_workflow():
 
 
 def test_telegraf_loads_generated_binding_directory():
-    d=yaml.safe_load(VESSEL_COMPOSE.read_text())
+    d=yaml.safe_load(STACK_COMPOSE.read_text())
     svc=d['services']['telegraf']
     assert './historian/generated:/etc/telegraf/telegraf.d:ro' in svc['volumes']
     assert '--config-directory' in svc['command']

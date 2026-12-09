@@ -123,6 +123,26 @@
     "commissioning-tools": {
       "covered": true,
       "profiles": "tools"
+    },
+    "openplc": {
+      "covered": true,
+      "profiles": "baseline"
+    },
+    "opcua": {
+      "covered": true,
+      "profiles": "baseline"
+    },
+    "mqtt": {
+      "covered": true,
+      "profiles": "baseline"
+    },
+    "zeek": {
+      "covered": true,
+      "profiles": "baseline"
+    },
+    "hmi": {
+      "covered": true,
+      "profiles": "baseline"
     }
   },
   "runtime_validation": "pending_target_server"
