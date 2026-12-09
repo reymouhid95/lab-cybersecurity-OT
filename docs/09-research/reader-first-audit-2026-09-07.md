@@ -1,115 +1,130 @@
-# Reader-first audit — 7 September 2026
+# Audit lecteur d'abord — 7 septembre 2026
 
-## Decision and scope
+## Décision et périmètre
 
-Publish and teach from the existing GitHub repository. Do not build another
-website or duplicate the Notion course. Optional local documentation rendering
-is retained for existing users, but is not a prerequisite for learning or running
-the lab.
+Publier et enseigner à partir du dépôt GitHub existant. Ne pas construire un autre
+site ni dupliquer le cours Notion. Un rendu local de la documentation est conservé
+pour les utilisateurs existants, mais il n'est pas un prérequis pour apprendre ou
+exécuter le lab.
 
-Baseline: `e991c37d27d20a5c8732de0502d8419354d8c70f` (PR #15).
-The baseline's 134 Python tests pass in this review environment. That did not
-prevent the defects below. Test count and document presence are not equivalent
-to correct behavior, teaching clarity or a working target deployment.
+Référence de base : `e991c37d27d20a5c8732de0502d8419354d8c70f` (PR #15).
+Les 134 tests Python de cette base passent dans l'environnement de revue. Cela n'a
+pas empêché les défauts ci-dessous. Le nombre de tests et la présence de documents
+n'équivalent pas à un comportement correct, à une clarté pédagogique ni à un
+déploiement cible fonctionnel.
 
-This is a **source/setup/evidence repair pass**, not a completed whole-project
-certification. No Docker executable/daemon is available in the review environment.
-No target dossier or runtime screenshots were supplied for this pass.
+Il s'agit d'une **passe de réparation source/configuration/preuve**, pas d'une
+certification complète du projet. Aucun exécutable/daemon Docker n'est disponible
+dans l'environnement de revue. Aucun dossier cible ni captures d'écran d'exécution
+n'ont été fournis pour cette passe.
 
-## Findings and implemented repairs
+## Constatations et réparations appliquées
 
-| Finding | Consequence | Repair / regression coverage |
+| Constatation | Conséquence | Réparation / couverture de non-régression |
 |---|---|---|
-| README leads with research and optional course hosting | Reader meets unfamiliar names before understanding the process | Introduce unloading, power dependency, five terms and command/feedback/flow first; mark hosting optional |
-| Learning Portal opens as nine equally weighted reference panels | A first-time learner sees data but no connected task, sequence or stopping point | Open on a seven-step Guided start; move reference panels behind progressive disclosure; test default route, navigation and offline fallback |
-| Missing model telemetry is formatted as zero or OFF | A transport/service failure can look like a real process state | Preserve `UNKNOWN`, `unavailable` and em-dash states; clear stale live-dashboard values after a failed snapshot |
-| Competing start documents say loading/unloading and give different build orders | Reader cannot tell which physical direction or dependency is intended | Correct root START-HERE to unloading and align acceptance order |
-| Doctor/preflight check Docker installation but not daemon access | Setup appears valid although build cannot contact Docker | Check `docker info`; test unreachable daemon with a fake CLI |
-| Build starts services without a bounded health wait | Immediate smoke can race startup | Request Compose health wait with a 180-second timeout |
-| Modbus exception reads become empty lists; writes are unchecked | A failed protocol operation can exit as a successful demo | Checked client rejects exception responses; short reads fail; behavioral protocol fixtures |
-| Cargo demo does not require flow or feedback | Printed values can be mistaken for demonstrated transfer | Require positive measured flow plus valve/pump feedback; attempt neutral commands on failure |
-| Gate B runs Cargo before PMS and continues after failures | A cold-start Cargo test lacks its power prerequisite | Establish PMS first; verify energized bus; stop at first failed Gate B step |
-| Retry commands overwrite earlier run artifacts/logs | The initiating failure can be lost | CLI preserves a complete independent pre-mutation copy before run/resume/record/finalize |
-| Finalize does not check current source | Stored evidence can be accepted from a changed checkout | Check clean frozen source before any finalization write; regression refuses dirty source |
-| Gate G resume tests resource file existence, not validity | A failed profile can become a permanent manual-evidence pause | Retry invalid resource artifact; report invalid recorded artifacts |
-| Daemon instructions say after full commissioning | Circular dependency: Gate G needs daemon reboot proof before completion | Install after healthy runtime and before Gate G reboot test |
+| Le README commence par la recherche et l'hébergement facultatif du cours | Le lecteur rencontre des noms inconnus avant de comprendre le processus | Présenter d'abord le déchargement, la dépendance énergétique, les cinq termes et commande/retour/flux ; indiquer que l'hébergement est facultatif |
+| Le portail d'apprentissage s'ouvre sur neuf panneaux de référence de même poids | Un apprenant qui découvre le sujet voit des données mais aucune tâche, aucune séquence et aucun point d'arrêt reliés | S'ouvrir sur un démarrage guidé en sept étapes ; placer les panneaux de référence derrière une divulgation progressive ; tester la route par défaut, la navigation et le repli hors ligne |
+| La télémétrie absente du modèle est formatée comme zéro ou OFF | Une panne de transport/service peut ressembler à un état de processus réel | Préserver les états `UNKNOWN`, `unavailable` et tiret cadratin ; effacer les valeurs obsolètes du tableau de bord live après un instantané échoué |
+| Des documents de démarrage concurrents parlent de chargement/déchargement et donnent des ordres de construction différents | Le lecteur ne peut pas savoir quelle direction physique ou quelle dépendance est visée | Corriger le START-HERE racine vers le déchargement et aligner l'ordre d'acceptation |
+| Les contrôles Doctor/preflight vérifient l'installation de Docker mais pas l'accès au daemon | La configuration semble valide alors que la construction ne peut pas contacter Docker | Vérifier `docker info` ; tester un daemon injoignable avec une CLI factice |
+| Le build démarre des services sans attente de santé bornée | Un test de fumée immédiat peut entrer en course avec le démarrage | Demander l'attente de santé de Compose avec un délai d'attente de 180 secondes |
+| Les lectures d'exception Modbus deviennent des listes vides ; les écritures ne sont pas vérifiées | Une opération de protocole échouée peut se terminer comme une démonstration réussie | Le client vérifié rejette les réponses d'exception ; les lectures courtes échouent ; des fixtures de protocole comportementales |
+| La démo Cargo n'exige ni flux ni retour | Les valeurs imprimées peuvent être prises pour un transfert démontré | Exiger un flux mesuré positif plus le retour vanne/pompe ; tenter des commandes neutres en cas d'échec |
+| La Gate B exécute Cargo avant PMS et continue après des échecs | Un test Cargo à froid manque de sa précondition énergétique | Établir d'abord le PMS ; vérifier le bus sous tension ; s'arrêter à la première étape de Gate B échouée |
+| Les commandes de nouvelle tentative écrasent les artefacts/logs d'une exécution précédente | La panne à l'origine peut être perdue | Le CLI conserve une copie indépendante et complète avant toute mutation, avant run/resume/record/finalize |
+| Finalize ne vérifie pas la source actuelle | Des preuves stockées peuvent être acceptées à partir d'une copie modifiée | Vérifier une source figée et propre avant toute écriture de finalisation ; la non-régression refuse une source sale |
+| La reprise de la Gate G teste l'existence du fichier de ressource, pas sa validité | Un profil échoué peut devenir une pause manuelle de preuve permanente | Réessayer l'artefact de ressource invalide ; signaler les artefacts enregistrés invalides |
+| Les instructions du daemon disent après la mise en service complète | Dépendance circulaire : la Gate G a besoin de la preuve du redémarrage du daemon avant d'être terminée | Installer après un runtime sain et avant le test de redémarrage de la Gate G |
 
-Regression fixtures live in `tests/test_reader_first_audit.py`. They simulate
-failures; they are not collected evidence from a PLC or vessel.
+Les fixtures de non-régression se trouvent dans `tests/test_reader_first_audit.py`.
+Elles simulent des échecs ; ce ne sont pas des preuves collectées auprès d'un PLC
+ou d'un navire.
 
-Local verification after repairs: **148 Python test cases passed**, all
-`./labctl review` source gates passed, strict MkDocs build passed, fifteen JavaScript
-behavior tests passed, changed shell scripts passed `bash -n`, and
-`git diff --check` passed. The manifest counts **146 test functions**; two
-parameterized functions produce the additional cases. The manifest regression
-now derives that count rather than asserting a stale hard-coded total.
+Vérification locale après réparations : **148 cas de test Python passés**, toutes
+les gates source de `./labctl review` passées, construction MkDocs stricte passée,
+quinze tests de comportement JavaScript passés, scripts shell modifiés validés par
+`bash -n`, et `git diff --check` passé. Le manifeste compte **146 fonctions de
+test** ; deux fonctions paramétrées produisent les cas supplémentaires. La
+non-régression du manifeste dérive désormais ce nombre au lieu d'asserter un total
+codé en dur obsolète.
 
-## Follow-up: alarm display contract — 9 September 2026
+## Suite : contrat d'affichage des alarmes — 9 septembre 2026
 
-Reviewing PR #16's merged baseline (`3482bb8`) found a regression missed by the
-offline container smoke test: `alarms/service.py` returns lists from `/alarms`,
-`/history` and `/catalog`, but the portal adapter accepted only objects. Valid
-alarm records therefore became unavailable responses. The dashboard then
-treated those responses as empty lists and could display **No active alarms**.
+La revue de la base fusionnée de la PR #16 (`3482bb8`) a révélé une non-régression
+manquée par le test de fumée du conteneur hors ligne : `alarms/service.py` renvoie
+des listes depuis `/alarms`, `/history` et `/catalog`, mais l'adaptateur du portail
+n'acceptait que des objets. Des enregistrements d'alarme valides sont donc devenus
+des réponses indisponibles. Le tableau de bord traitait alors ces réponses comme
+des listes vides et pouvait afficher **No active alarms** (« aucune alarme active »).
 
-The repair accepts a list of objects only for those three sources, keeps
-unavailable results distinct from valid empty lists, and exercises the actual
-FastAPI snapshot route with in-memory HTTP response fixtures. Other changes
-clear stale dashboard values after transport failure, preserve unknown values
-instead of manufacturing zeros, and render upstream strings through text nodes
-instead of HTML interpolation. Polling waits for each response before scheduling
-the next request, with a bounded browser timeout.
+La réparation n'accepte une liste d'objets que pour ces trois sources, garde les
+résultats indisponibles distincts des listes vides valides, et exerce la vraie
+route d'instantané FastAPI avec des fixtures de réponse HTTP en mémoire. Les autres
+changements effacent les valeurs obsolètes du tableau de bord après une panne de
+transport, préservent les valeurs inconnues au lieu de fabriquer des zéros, et
+rendent les chaînes amont via des nœuds de texte au lieu d'une interpolation HTML.
+L'interrogation attend chaque réponse avant de planifier la requête suivante, avec
+un délai d'attente navigateur borné.
 
-The [operator alarm workflow](../04-build/operator-alarm-workflow.md) now explains
-what each unavailable/empty/active state means and what a reader should verify.
-Browser receipt time is not upstream freshness proof. Alarm Chronicle records
-are not equivalent to FUXA operator alarms or commissioned control behavior.
+Le [workflow d'alarme opérateur](../04-build/operator-alarm-workflow.md) explique
+désormais ce que signifie chaque état indisponible/valide/actif et ce qu'un lecteur
+doit vérifier. L'heure de réception dans le navigateur n'est pas une preuve de
+fraîcheur amont. Les enregistrements d'Alarm Chronicle ne sont pas équivalents aux
+alarmes opérateur FUXA ni au comportement de commande mis en service.
 
-Local verification: **153 Python cases and 20 JavaScript tests passed**;
-traceability, generated I/O, quality, deep-review, research, pedagogy, release and
-learning-contract checks passed; strict MkDocs build and diff whitespace checks
-passed. The manifest counts 151 Python test functions (153 parameterized cases).
-One third-party Starlette/AnyIO deprecation warning remains in the test client.
-These are adapter/rendering fixtures, not a browser usability study, a whole-
-project security certification or evidence from the target Docker/PLC stack.
-The full runtime acceptance boundary below is unchanged.
+Vérification locale : **153 cas Python et 20 tests JavaScript passés** ; les
+contrôles de traçabilité, d'E/S générées, de qualité, de relecture approfondie, de
+recherche, de pédagogie, de version et de contrat d'apprentissage passés ;
+construction MkDocs stricte et contrôles d'espaces de diff passés. Le manifeste
+compte 151 fonctions de test Python (153 cas paramétrés). Un avertissement de
+dépréciation tiers Starlette/AnyIO subsiste dans le client de test. Ce sont des
+fixtures d'adaptateur/rendu, pas une étude d'utilisabilité navigateur, ni une
+certification de sécurité du projet entier, ni des preuves de la pile Docker/PLC
+cible. La limite complète d'acceptation du runtime ci-dessous reste inchangée.
 
-## What was reviewed, and what remains open
+## Ce qui a été revu, et ce qui reste ouvert
 
-| Area | Coverage in this pass | Still required |
+| Domaine | Couverture dans cette passe | Encore requis |
 |---|---|---|
-| Reader entry/setup | README, START-HERE, first-run, seven-step portal guide, Cargo exercise, gate guide, acceptance checklist | Independent learner follows the revised path and explains the first observation without help |
-| Runtime launch | labctl, preflight, secrets entry, Compose process health/dependency definitions | Fresh Docker-host build, FMU execution and state sanity |
-| Protocol demos | Connection/read/write error handling, Cargo observation, PMS prerequisite, Gate B sequencing | Actual device behavior, timing and all fault cleanup paths |
-| Acceptance evidence | Resume/finalize, prior-attempt retention, resource retry, dossier command order | Complete Gates A–G; independent verification of manual observations |
-| Research teaching | Existing paper-to-code matrix, residual implementation, claim boundary; one worked mass-balance example | Independent review of every source attribution and measured three-condition comparison |
-| Notion | Root, canonical handoff and build entry compared with GitHub | Full chapter-by-chapter rewrite/review remains open; no claim that all pages were re-audited |
-| Security/deployment | Relevant startup/credential/evidence paths inspected | Threat-model review of every service, dependency advisories, restore/reboot/network-fidelity tests |
+| Entrée/configuration du lecteur | README, START-HERE, première exécution, guide du portail en sept étapes, exercice Cargo, guide des gates, checklist d'acceptation | Un apprenant indépendant suit le chemin révisé et explique la première observation sans aide |
+| Lancement du runtime | labctl, preflight, saisie des secrets, définitions de santé/dépendance des processus Compose | Construction sur un hôte Docker neuf, exécution FMU et cohérence d'état |
+| Démonstrations de protocole | Gestion des erreurs de connexion/lecture/écriture, observation Cargo, précondition PMS, séquençage Gate B | Comportement réel des appareils, chronométrage et toutes les voies de nettoyage des pannes |
+| Preuves d'acceptation | Reprise/finalisation, conservation des tentatives précédentes, nouvelle tentative de ressource, ordre des commandes du dossier | Gates A–G complètes ; vérification indépendante des observations manuelles |
+| Enseignement de la recherche | Matrice existante paper-to-code, implémentation résiduelle, limite des revendications ; un exemple de bilan de masse résolu | Revue indépendante de chaque attribution de source et comparaison mesurée à trois conditions |
+| Notion | Racine, handoff canonique et entrée de construction comparés avec GitHub | La réécriture/revue chapitre par chapitre reste ouverte ; aucune revendication selon laquelle toutes les pages ont été ré-auditées |
+| Sécurité/déploiement | Chemins de démarrage/d'identifiants/de preuve pertinents examinés | Revue du modèle de menaces de chaque service, avis de dépendances, tests de restauration/redémarrage/fidélité réseau |
 
-## Research, explained as a calculation
+## La recherche, expliquée par un calcul
 
-The residual implementation uses `tank_area × level_drop / elapsed_model_time`
-to estimate flow. The README's 1250 m² × 0.004 m / 10 s = 0.5 m³/s example
-explains why a 0.6 m³/s transmitter value deserves investigation. These are
-constructed teaching numbers, not new experimental results.
+L'implémentation résiduelle utilise `tank_area × level_drop / elapsed_model_time`
+pour estimer le flux. L'exemple du README, 1250 m² × 0.004 m / 10 s = 0.5 m³/s,
+explique pourquoi une valeur de transmetteur de 0.6 m³/s mérite une investigation.
+Ce sont des nombres pédagogiques construits, pas de nouveaux résultats
+expérimentaux.
 
-The network/process comparison is motivated by
-[Müller, Ziras and Heussen](https://arxiv.org/abs/2202.09352), who evaluated
-combined data on their dataset. This project does not inherit their performance
-result. Comparing learner investigations also does not reproduce their trained
-classifier evaluation. A three-repeat minimum is an acceptance floor, not a
-statistical power calculation or proof of novelty.
+La comparaison réseau/processus est motivée par
+[Müller, Ziras et Heussen](https://arxiv.org/abs/2202.09352), qui ont évalué des
+données combinées sur leur jeu de données. Ce projet n'hérite pas de leur résultat
+de performance. Comparer les investigations d'apprenants ne reproduit pas non plus
+l'évaluation de leur classifieur entraîné. Un minimum de trois répétitions est un
+plancher d'acceptation, pas un calcul de puissance statistique ni une preuve de
+nouveauté.
 
-## Next execution boundary
+## Prochaine limite d'exécution
 
-1. Review this repair branch and its checks before adopting it. Do not change
-   the source of an in-progress target commissioning run.
-2. On a clean checkout, follow [first run](../04-build/first-run.md), using PMS
-   before Cargo. Preserve errors and state; do not remove volumes to retry.
-3. Complete live PLC maps, OPC UA identity, historian freshness and HMI bindings.
-4. Retain 21 verified experiment runs and reboot/restore/resource evidence.
-5. Finalize the dossier. Keep claims at release-candidate level until it passes.
+1. Revoir cette branche de réparation et ses contrôles avant de l'adopter. Ne pas
+   changer la source d'une mise en service cible en cours.
+2. Sur un checkout propre, suivre la [première exécution](../04-build/first-run.md),
+   en utilisant PMS avant Cargo. Conserver les erreurs et les états ; ne pas
+   supprimer les volumes pour réessayer.
+3. Compléter les cartes PLC live, l'identité OPC UA, la fraîcheur du historian et
+   les liaisons HMI.
+4. Conserver 21 exécutions d'expérience vérifiées et les preuves de
+   redémarrage/restauration/ressource.
+5. Finaliser le dossier. Garder les revendications au niveau de la release candidate
+   jusqu'à ce qu'il passe.
 
-Compose wait behavior is based on the
-[official CLI reference](https://docs.docker.com/reference/cli/docker/compose/up/).
-Healthy containers establish availability, not process fidelity or a safe PLC program.
+Le comportement d'attente de Compose est basé sur la
+[référence CLI officielle](https://docs.docker.com/reference/cli/docker/compose/up/).
+Des conteneurs sains établissent la disponibilité, pas la fidélité de processus ni
+un programme PLC sûr.

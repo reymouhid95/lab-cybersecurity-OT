@@ -1,63 +1,63 @@
-# Component Inventory and Validation Level
+# Inventaire des composants et niveau de validation
 
-This page answers a simple question: **what exists in the project, what role does it play, and what has actually been validated?**
+Cette page répond à une question simple : **qu'est-ce qui existe dans le projet, quel rôle joue-t-il, et qu'est-ce qui a réellement été validé ?**
 
-Machine-readable boundaries are maintained in `config/project-scope.json`, `config/architecture-contract.json`, `vessel/coverage-contract.json`, and `config/data-semantics-contract.json`.
+Les frontières lisibles par machine sont maintenues dans `config/project-scope.json`, `config/architecture-contract.json`, `vessel/coverage-contract.json`, et `config/data-semantics-contract.json`.
 
-Validation labels:
+Étiquettes de validation :
 
-- **Static PASS** — source/configuration/contract is covered by automated local gates.
-- **Target runtime required** — must be exercised on the Docker-capable server before publication evidence is complete.
-- **Reference only** — taught from real maritime/standards sources; not claimed as an executable conformant implementation.
+- **Static PASS** — la source/la configuration/le contrat est couverte par des gates locales automatisées.
+- **Target runtime required** — doit être exercé sur le serveur capable de Docker avant que les preuves de publication ne soient complètes.
+- **Reference only** — enseigné à partir de sources maritimes/normatives réelles ; pas revendiqué comme une implémentation conforme exécutable.
 
-## Cyber-physical core
+## Cœur cyber-physique
 
-| Component | Role | Representation | Validation now | Target-server acceptance |
+| Composant | Rôle | Représentation | Validation actuelle | Acceptation sur le serveur cible |
 |---|---|---|---|---|
-| Cargo process | ship-unloading teaching profile | Modelica/FMI dynamic simulation | Static PASS | run causal baseline + blockage + bias experiments |
-| PMS process | two-generator teaching plant | Modelica/FMI dynamic simulation | Static PASS | run load-step, trip, reserve/shedding tests |
-| Propulsion process | engine/shaft/auxiliary teaching plant | Modelica/FMI dynamic simulation | Static PASS | run pre-lube/start/cooling-fault tests |
-| Vessel coordinator | cross-domain electrical/operational coupling | real software service | Static PASS | verify coupled event ordering |
-| Cargo/PMS/Propulsion I/O | protocol-facing remote I/O abstraction | Modbus TCP emulation | Static PASS | capture packets and compare with tag map |
-| Cargo/PMS/Propulsion PLC | control logic | IEC 61131-3 Structured Text on OpenPLC Runtime | source/mapping PASS | deploy three Editor projects and verify online state |
+| Processus Cargo | profil pédagogique de déchargement de navire | simulation dynamique Modelica/FMI | Static PASS | exécuter les expériences de base causale + blocage + biais |
+| Processus PMS | installation pédagogique à deux générateurs | simulation dynamique Modelica/FMI | Static PASS | exécuter les tests de pas de charge, de trip, de réserve/délestage |
+| Processus Propulsion | installation pédagogique moteur/arbre/auxiliaires | simulation dynamique Modelica/FMI | Static PASS | exécuter les tests de pré-lubrification, de démarrage et de défaut de refroidissement |
+| Vessel Coordinator | couplage électrique/opérationnel inter-domaines | vrai service logiciel | Static PASS | vérifier l'ordonnancement des événements couplés |
+| Cargo/PMS/Propulsion I/O | abstraction d'I/O distant face au protocole | émulation Modbus TCP | Static PASS | capturer les paquets et les comparer avec la carte des tags |
+| Cargo/PMS/Propulsion PLC | logique de contrôle | IEC 61131-3 Structured Text sur OpenPLC Runtime | source/mapping PASS | déployer les trois projets Editor et vérifier l'état en ligne |
 
-The Vessel Coordinator exchanges dependency values through the three process HTTP APIs. It is intentionally separate from the OpenPLC ↔ Modbus Remote I/O control path; its events must not be described as Modbus traffic unless a capture actually shows a separate Modbus action.
+Le Vessel Coordinator échange les valeurs de dépendance à travers les trois API HTTP de processus. Il est volontairement séparé du chemin de contrôle OpenPLC ↔ Modbus Remote I/O ; ses événements ne doivent pas être décrits comme du trafic Modbus sauf si une capture montre réellement une action Modbus distincte.
 
-## Operations and evidence
+## Opérations et preuves
 
-| Component | Role | Representation | Validation now | Target-server acceptance |
+| Composant | Rôle | Représentation | Validation actuelle | Acceptation sur le serveur cible |
 |---|---|---|---|---|
-| OPC UA | structured supervisory interface | real OpenPLC OPC UA service | discovery/binding tooling PASS | discover exact live NodeIds; reject missing/ambiguous bindings |
-| Telegraf | OPC UA ingestion | real software | config contract PASS | ingest verified live nodes only |
-| InfluxDB | historian store | real software | explicit dependency pin | verify fresh samples and outage gaps |
-| Grafana | historical visualization | real software | explicit dependency pin | compare plots with PLC/process values |
-| FUXA | operator/HMI surface | real software | project lifecycle tooling PASS | bind live tags; validate/export commissioned project |
-| Alarm Chronicle | teaching event/alarm timeline | real software teaching service | logic tests PASS | compare chronology with process/PLC evidence |
-| Learning Portal | explain-back/data-provenance surface | real software | static/read-only contract PASS | verify live state without control authority |
-| Namespace capture | PCAP evidence | tcpdump sidecars sharing target namespace | architecture tests PASS | capture Modbus/OPC UA traffic |
-| Zeek | offline protocol/connection analysis | real evidence tool | explicit LTS pin + classifier tests | generate logs from captured PCAP |
-| Historian freshness checker | supervisory data-loss evidence | real analysis tool | tests PASS | prove OPC UA/historian outage separately from process-source loss |
-| Process residual analyzer | cyber-physical integrity evidence | real analysis tool | tests PASS | compare measured vs inferred Cargo flow |
-| Conduit classifier | expected/unexpected network source evidence | real analysis tool | tests PASS | classify Zeek flows against fixed conduit ground truth |
-| Commissioning orchestrator | resumable Gates A–G execution and evidence integrity | real host-side state machine | unit/static PASS | execute on the clean target commit; finalize the hashed dossier |
+| OPC UA | interface de supervision structurée | vrai service OpenPLC OPC UA | discovery/binding tooling PASS | découvrir les NodeIds live exacts ; rejeter les liaisons manquantes/ambiguës |
+| Telegraf | ingestion OPC UA | vrai logiciel | config contract PASS | ingérer uniquement les nœuds live vérifiés |
+| InfluxDB | magasin historian | vrai logiciel | explicit dependency pin | vérifier les échantillons frais et les lacunes de panne |
+| Grafana | visualisation historique | vrai logiciel | explicit dependency pin | comparer les graphiques avec les valeurs PLC/processus |
+| FUXA | surface opérateur/HMI | vrai logiciel | project lifecycle tooling PASS | lier les tags live ; valider/exporter le projet mis en service |
+| Alarm Chronicle | chronologie pédagogique des événements/alarms | vrai service logiciel pédagogique | logic tests PASS | comparer la chronologie avec les preuves processus/PLC |
+| Learning Portal | surface d'explication-réponse et de provenance des données | vrai logiciel | static/read-only contract PASS | vérifier l'état live sans autorité de contrôle |
+| Capture par namespace | preuves PCAP | sidecars tcpdump partageant le namespace cible | architecture tests PASS | capturer le trafic Modbus/OPC UA |
+| Zeek | analyse hors-ligne protocole/connexion | vrai outil de preuve | explicit LTS pin + classifier tests | générer des journaux à partir des PCAP capturés |
+| Vérificateur de fraîcheur du historian | preuves de perte de données de supervision | vrai outil d'analyse | tests PASS | prouver séparément la panne OPC UA/historian et la perte de la source processus |
+| Analyseur de résidus de processus | preuves d'intégrité cyber-physique | vrai outil d'analyse | tests PASS | comparer le débit Cargo mesuré et le débit inféré |
+| Classifieur de conduits | preuve de source réseau attendue/inattendue | vrai outil d'analyse | tests PASS | classifier les flux Zeek par rapport à la vérité terrain de conduit fixe |
+| Orchestrateur de mise en service | exécution reprenable des Gates A–G et intégrité des preuves | vraie machine à états côté hôte | unit/static PASS | exécuter sur le commit cible propre ; finaliser le dossier haché |
 
-## Navigation and maritime-reference layer
+## Navigation et couche de référence maritime
 
-| Component | Role | Status |
+| Composant | Rôle | Statut |
 |---|---|---|
-| NMEA 0183 | legacy serial navigation teaching | recorded-data replay without GNSS hardware; real protocol concepts |
-| NMEA 2000 | CAN-based marine network teaching | reference/optional extension; licensed PGN database not redistributed |
-| CAN/J1939 | machinery network concepts | scoped software/CAN teaching extension, equipment-specific use stated explicitly |
-| IEC 61162-450/-460 | marine navigation Ethernet | standards/reference layer only; no conformity claim |
-| Ship/shore ESD | gas-carrier transfer safety context | SIGTTO-backed reference + teaching permissive; not a certified SSL |
-| K-Chief/K-Safe/K-Gauge, ABB PEMS, Wärtsilä gas/engine systems | real-vessel architecture anchors | official vendor/industry reference; not cloned or vendor-equivalent |
+| NMEA 0183 | enseignement de la navigation série héritage | rejeu de données enregistrées sans matériel GNSS ; vrais concepts de protocole |
+| NMEA 2000 | enseignement du réseau marine basé sur CAN | extension de référence/optionnelle ; base de données PGN sous licence non redistribuée |
+| CAN/J1939 | concepts de réseau machine | extension pédagogique logicielle/CAN à portée limitée, usage spécifique à l'équipement explicitement indiqué |
+| IEC 61162-450/-460 | Ethernet de navigation marine | couche normative/référence uniquement ; aucune revendication de conformité |
+| Ship/shore ESD | contexte de sécurité du transfert de gaz-carrier | référence appuyée par SIGTTO + permissive pédagogique ; pas un SSL certifié |
+| K-Chief/K-Safe/K-Gauge, ABB PEMS, Wärtsilä gas/engine systems | ancrages d'architecture de navire réel | référence officielle constructeur/industrie ; non clonée ni équivalente constructeur |
 
-## Deployment
+## Déploiement
 
-The reference always-on deployment is **Docker Compose v2 + systemd on one Linux server**. k3s/Kubernetes is intentionally an optional research extension because the default laboratory depends on stable OT identities and easy namespace-level packet attribution.
+Le déploiement de référence toujours actif est **Docker Compose v2 + systemd sur un serveur Linux unique**. k3s/Kubernetes est volontairement une extension de recherche optionnelle parce que le laboratoire par défaut dépend d'identités OT stables et d'une attribution de paquets par namespace facile.
 
-All externally exposed application ports in the reference Compose file bind to `127.0.0.1`. Remote access should be provided through an explicitly designed secure administration path rather than opening the laboratory directly to the Internet.
+Tous les ports d'application exposés dans le fichier Compose de référence se lient à `127.0.0.1`. L'accès distant doit être fourni via un chemin d'administration sécurisé explicitement conçu plutôt que d'ouvrir le laboratoire directement à Internet.
 
-## What “complete” means
+## Ce que « complet » signifie
 
-The repository can be called **source-complete** when all static/research/pedagogy/traceability gates pass. It can be called **runtime-commissioned** only after the target server completes Gates A–G in `docs/04-build/server-acceptance-test.md` and retains the evidence.
+Le dépôt peut être dit **source-complete** lorsque toutes les gates statiques/recherche/pédagogie/traçabilité passent. Il ne peut être dit **runtime-commissioned** qu'après que le serveur cible a terminé les Gates A–G dans `docs/04-build/server-acceptance-test.md` et conserve les preuves.

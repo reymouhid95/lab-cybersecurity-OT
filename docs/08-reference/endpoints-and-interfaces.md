@@ -1,42 +1,42 @@
-# Endpoints and Interfaces
+# Points de terminaison et interfaces
 
-This page answers a simple commissioning question: **what talks to what, and why?**
+Cette page répond à une question simple de mise en service : **qui parle à qui, et pourquoi ?**
 
-## Host-facing services
+## Services exposés à l'hôte
 
-| Service | Host endpoint | Purpose |
+| Service | Point de terminaison hôte | But |
 |---|---|---|
-| Learning Portal | `http://127.0.0.1:8500` | read-only teaching/explainability |
-| FUXA | `http://127.0.0.1:1881` | operator HMI engineering/runtime |
-| Alarm API | `http://127.0.0.1:8400` | teaching alarm chronicle |
-| Cargo process | `http://127.0.0.1:8100` | plant state/contract |
-| PMS process | `http://127.0.0.1:8200` | plant state/contract |
-| Propulsion process | `http://127.0.0.1:8300` | plant state/contract |
-| Vessel Coordinator | `http://127.0.0.1:8600` | cross-system dependency state |
-| Grafana | `http://127.0.0.1:3000` | historical visualization |
-| InfluxDB | `http://127.0.0.1:8086` | time-series database |
-| Cargo OpenPLC | `https://127.0.0.1:8443` | engineering/deployment API |
-| PMS OpenPLC | `https://127.0.0.1:8444` | engineering/deployment API |
-| Propulsion OpenPLC | `https://127.0.0.1:8445` | engineering/deployment API |
+| Learning Portal | `http://127.0.0.1:8500` | pédagogie/explicabilité en lecture seule |
+| FUXA | `http://127.0.0.1:1881` | ingénierie/runtime HMI opérateur |
+| Alarm API | `http://127.0.0.1:8400` | chronique d'alarmes pédagogique |
+| Processus Cargo | `http://127.0.0.1:8100` | état/contrat du processus |
+| Processus PMS | `http://127.0.0.1:8200` | état/contrat du processus |
+| Processus Propulsion | `http://127.0.0.1:8300` | état/contrat du processus |
+| Vessel Coordinator | `http://127.0.0.1:8600` | état des dépendances inter-systèmes |
+| Grafana | `http://127.0.0.1:3000` | visualisation historique |
+| InfluxDB | `http://127.0.0.1:8086` | base de données de séries temporelles |
+| Cargo OpenPLC | `https://127.0.0.1:8443` | API d'ingénierie/déploiement |
+| PMS OpenPLC | `https://127.0.0.1:8444` | API d'ingénierie/déploiement |
+| Propulsion OpenPLC | `https://127.0.0.1:8445` | API d'ingénierie/déploiement |
 
-## Modbus I/O interfaces
+## Interfaces I/O Modbus
 
-| Domain | Host port | Compose endpoint | Purpose |
+| Domaine | Port hôte | Point de terminaison Compose | But |
 |---|---:|---|---|
 | Cargo | `5020` | `cargo-io:5020` | PLC ↔ Cargo I/O |
 | PMS | `5021` | `pms-io:5021` | PLC ↔ PMS I/O |
 | Propulsion | `5022` | `propulsion-io:5022` | PLC ↔ machinery I/O |
 
-## OPC UA interfaces
+## Interfaces OPC UA
 
-| Domain | Host port | Operations-network endpoint |
+| Domaine | Port hôte | Point de terminaison du réseau opérationnel |
 |---|---:|---|
 | Cargo | `4840` | `openplc-cargo:4840` |
 | PMS | `4841` | `openplc-pms:4840` |
 | Propulsion | `4842` | `openplc-propulsion:4840` |
 
-## Important distinction
+## Distinction importante
 
-The exposed host ports exist for the learning environment.
+Les ports hôte exposés existent pour l'environnement d'apprentissage.
 
-They are **not** a recommendation to expose OT services broadly on a real vessel. The production design lesson remains segmentation and justified conduits.
+Ils ne sont **pas** une recommandation d'exposer largement des services OT sur un vrai navire. La leçon de conception de production reste la segmentation et les conduits justifiés.

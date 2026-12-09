@@ -1,79 +1,79 @@
-# Glossary
+# Glossaire
 
-## Actuator
-Device that changes a physical process.
+## Actuateur
+Dispositif qui modifie un processus physique.
 
-## Alarm
-Condition requiring operator awareness. An alarm is not automatically a trip.
+## Alarme
+Condition qui requiert l'attention de l'opérateur. Une alarme n'est pas automatiquement un trip.
 
 ## BOG
-Boil-Off Gas.
+Boil-Off Gas (gaz d'évaporation).
 
 ## CAN
-Controller Area Network.
+Controller Area Network (réseau de bus de contrôle).
 
-## Command
-Requested control action.
+## Commande
+Action de contrôle demandée.
 
 ## Conduit
-Defined communication path between zones.
+Chemin de communication défini entre zones.
 
 ## ESD
-Emergency Shutdown.
+Emergency Shutdown (arrêt d'urgence).
 
 ## Feedback
-Independent indication of equipment state.
+Indication indépendante de l'état de l'équipement.
 
 ## F&G
-Fire & Gas detection.
+Fire & Gas detection (détection incendie & gaz).
 
 ## Historian
-Time-series store for process/operational data.
+Magasin de séries temporelles pour les données processus/opérationnelles.
 
 ## HMI
-Human-Machine Interface.
+Human-Machine Interface (interface homme-machine).
 
 ## I/O
-Inputs and outputs connecting control logic to process state.
+Entrées et sorties qui relient la logique de contrôle à l'état du processus.
 
 ## IAS
-Integrated Automation System.
+Integrated Automation System (système d'automatisation intégré).
 
 ## Interlock
-Logic that permits or prevents an action based on conditions.
+Logique qui autorise ou empêche une action selon des conditions.
 
 ## Modbus TCP
-Modbus application protocol over TCP/IP.
+Protocole applicatif Modbus sur TCP/IP.
 
 ## NMEA 0183
-One-way serial marine data interface standard.
+Standard d'interface de données marines série unidirectionnelle.
 
 ## NMEA 2000
-CAN-based multi-device marine network standard.
+Standard de réseau marine multi-périphériques basé sur CAN.
 
 ## OPC UA
-Industrial interoperability architecture and protocol family.
+Architecture et famille de protocoles d'interopérabilité industrielle.
 
 ## Permissive
-Condition that must be true before an operation is allowed.
+Condition qui doit être vraie avant qu'une opération soit autorisée.
 
 ## PLC
-Programmable Logic Controller.
+Programmable Logic Controller (automate programmable).
 
 ## PMS
 Power Management System.
 
 ## Process
-The physical/operational system being controlled or observed.
+Le système physique/opérationnel qui est contrôlé ou observé.
 
 ## Remote I/O
-I/O equipment located away from the controller CPU and accessed via a network/fieldbus.
+Équipement I/O situé à distance du CPU du contrôleur et accessible via un réseau/bus de terrain.
 
 ## SIS
-Safety Instrumented System.
+Safety Instrumented System (système de sécurité instrumenté).
 
 ## Trip
-Protective action intended to stop or isolate a process/equipment state.
+Action protectrice destinée à arrêter ou isoler un état processus/équipement.
 
 ## Zone
-Group of assets with similar function/trust/security characteristics.
+Groupe d'actifs ayant des caractéristiques fonction/confiance/sécurité similaires.

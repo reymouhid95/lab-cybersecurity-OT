@@ -1,121 +1,129 @@
-# Research Question and Test Method
+# Question de recherche et méthode d'essai
 
-## Plain-language version
+## Version en langage clair
 
-This project tests one main idea:
+Ce projet teste une seule idée principale :
 
-> When a shipboard OT event is ambiguous, does looking at the physical process,
-> controller state and network evidence together help a learner reconstruct what
-> happened better than looking at network traffic alone?
+> Quand un événement OT à bord de navire est ambigu, le fait de regarder
+> ensemble le processus physique, l'état du contrôleur et les preuves réseau
+> aide-t-il un apprenant à reconstituer ce qui s'est passé mieux que le simple
+> examen du trafic réseau ?
 
-The project does **not** yet say the answer is yes. That would require repeated
-runs and a declared comparison. The repository currently provides the testbed,
-ground-truth interventions, evidence format and scoring method needed to test it.
+Le projet **ne** dit **pas** encore que la réponse est oui. Cela demanderait des
+exécutions répétées et une comparaison déclarée. Le dépôt fournit
+actuellement le banc d'essai, les interventions de vérité terrain, le format de
+preuve et la méthode de notation nécessaires pour le tester.
 
-The motivating case is deliberately simple to say and difficult to diagnose:
+Le cas motivant est volontairement simple à énoncer et difficile à diagnostiquer :
 
-> **The Cargo pump reports running, but flow is zero. Why?**
+> **La pompe Cargo indique qu'elle tourne, mais le débit est nul. Pourquoi ?**
 
-Possible explanations include a blocked transfer path, biased flow measurement,
-loss of electrical power, a command failure or an evidence gap. The learner must
-separate those explanations using observations that can contradict one another.
+Les explications possibles incluent un chemin de transfert bloqué, une mesure de
+débit biaisée, une perte d'alimentation électrique, une panne de commande ou un
+trou dans les preuves. L'apprenant doit séparer ces explications à l'aide
+d'observations qui peuvent se contredire.
 
-## Why the project is built this way
+## Pourquoi le projet est construit ainsi
 
-The exact paper-to-design translation is documented in
-[What the Research Changed](research-to-model-matrix.md). In summary:
+La traduction exacte de l'article vers la conception est documentée dans
+[Ce que la recherche a changé](research-to-model-matrix.md). En résumé :
 
-| Research result | Project choice it caused |
+| Résultat de recherche | Choix de projet qu'il a entraîné |
 |---|---|
-| Connected maritime systems must be studied as a system of systems | Couple Cargo and machinery availability to PMS state |
-| Cyber-range scenarios should start from assets, functions and dependencies | Begin the integrated case with electrical supply, not a fictional attacker |
-| Virtual maritime testbeds can be modular and protocol-visible | Use replaceable services and retain real Modbus evidence |
-| LNG-carrier PMS validation exercises named operating functions | Make load sharing, generator start, blackout and shedding observable |
-| Cyber-physical features may add information beyond network features | Compare network-only, process-only and cross-layer conditions |
-| Expected process behavior can expose sensor inconsistency | Compare reported Cargo flow with tank mass balance |
+| Les systèmes maritimes connectés doivent être étudiés comme un système de systèmes | Coupler la disponibilité du Cargo et de la machinerie à l'état du PMS |
+| Les scénarios de cyber-range doivent partir des actifs, des fonctions et des dépendances | Commencer le cas intégré par l'alimentation électrique, pas par un attaquant fictif |
+| Les bancs d'essai maritimes virtuels peuvent être modulaires et visibles au niveau protocole | Utiliser des services remplaçables et conserver de vraies preuves Modbus |
+| Les exercices de validation du PMS d'une mécanique LNG nomment des fonctions opérationnelles | Rendre observable le partage de charge, le démarrage du générateur, le blackout et le shedding |
+| Les caractéristiques cyber-physiques peuvent ajouter des informations au-delà des caractéristiques réseau | Comparer les conditions réseau seul, processus seul et inter-couches |
+| Le comportement attendu du processus peut révéler une incohérence de capteur | Comparer le débit Cargo rapporté au bilan de masse des cuves |
 
-These choices are enforced by
-[`research-translation.json`](research-translation.json), not left as a citation
-list.
+Ces choix sont imposés par
+[`research-translation.json`](research-translation.json), pas laissés sous
+forme de liste de citations.
 
-## Research questions
+## Questions de recherche
 
-### RQ1 — Can the software model produce a real causal dependency?
+### RQ1 — Le modèle logiciel peut-il produire une dépendance causale réelle ?
 
-If generation is lost, does the PMS state change first and dependent Cargo or
-machinery availability change afterward? A passing answer needs an ordered,
-retained timeline—not a screenshot of two low values.
+Si la production d'énergie est perdue, l'état du PMS change-t-il en premier,
+puis la disponibilité du Cargo ou de la machinerie dépendante change-t-elle
+ensuite ? Une réponse satisfaisante exige une chronologie ordonnée et conservée
+— pas une capture d'écran de deux valeurs basses.
 
-### RQ2 — Does the evidence condition change reconstruction quality?
+### RQ2 — La condition de preuve change-t-elle la qualité de la reconstitution ?
 
-Give the same event to a learner under three conditions:
+Donne le même événement à un apprenant dans trois conditions :
 
-1. network evidence only;
-2. process/controller evidence only;
-3. both evidence sets together.
+1. preuves réseau seulement ;
+2. preuves processus/contrôleur seulement ;
+3. les deux jeux de preuves ensemble.
 
-Score correct event order, conclusions supported by evidence and uncertainty
-identified. Do not score confidence, vocabulary or how polished the answer
-sounds.
+Note l'ordre correct des événements, les conclusions étayées par les preuves et
+l'incertitude identifiée. Ne note pas la confiance, le vocabulaire ni le soin
+mis à rédiger la réponse.
 
-### RQ3 — Can an independent physical check expose a bad measurement?
+### RQ3 — Un contrôle physique indépendant peut-il révéler une mauvaise mesure ?
 
-For Cargo transfer, estimate flow from the source tank's level change:
+Pour le transfert du Cargo, estime le débit à partir de l'évolution du niveau de
+la cuve source :
 
 \[
 \hat{Q}_k = A\frac{h_{k-1}-h_k}{t_k-t_{k-1}}
 \]
 
-Compare that estimate with measured flow:
+Compare cette estimation au débit mesuré :
 
 \[
 r_k(\%) = 100\frac{Q_k-\hat{Q}_k}{\max(|\hat{Q}_k|,\epsilon)}
 \]
 
-The current 20% threshold is a teaching choice. It must not be described as a
-validated vessel alarm limit.
+Le seuil actuel de 20 % est un choix pédagogique. Il ne doit pas être décrit
+comme une limite d'alarme validée pour le navire.
 
-### RQ4 — Can another person reproduce the conclusion?
+### RQ4 — Une autre personne peut-elle reproduire la conclusion ?
 
-A result is reproducible only when the run records its source commit, dirty-tree
-state, intervention, required artifacts, timestamps, metric calculation and
-artifact hashes. `run.json` flags and screenshots alone are not evidence.
+Un résultat n'est reproductible que si l'exécution enregistre son commit source,
+l'état de l'arbre sale, l'intervention, les artefacts requis, les horodatages,
+le calcul de la métrique et les empreintes des artefacts. Les seuls indicateurs
+de `run.json` et les captures d'écran ne constituent pas une preuve.
 
-## What each registered experiment tests
+## Ce que teste chaque expérience enregistrée
 
-| Experiment | Question answered | Required causal observation | What would make the run fail |
+| Expérience | Question à laquelle elle répond | Observation causale requise | Ce qui ferait échouer l'exécution |
 |---|---|---|---|
-| `EXP-CARGO-NORMAL` | Does a valid transfer produce a coherent baseline? | valve/pump feedback, flow rise, source-level fall and demand in the expected order | missing process or packet evidence; inconsistent order |
-| `EXP-CARGO-BLOCKED-FLOW` | Can healthy command/feedback coexist with no flow? | running pump and open path command with collapsed physical flow | evaluator accepts only a command or packet |
-| `EXP-CARGO-SENSOR-BIAS` | Can mass balance contradict a biased flow signal? | declared bias and a residual crossing the teaching threshold | no independent level-derived estimate |
-| `EXP-PMS-GEN-TRIP` | Does a generation event propagate across domains? | trip → breaker loss → excursion → downstream consequence | any required step is absent or out of order |
-| `EXP-PROP-COOLING-FAULT` | Does cooling impairment reach protective action? | high coolant temperature followed by PLC-visible engine inhibit | high temperature without later inhibit |
-| `EXP-UNEXPECTED-MODBUS-SOURCE` | Can a connection be judged against declared policy? | observed endpoint tuple compared with `security/conduits.json` | classification has no retained network record |
-| `EXP-OPCUA-STALE-CARGO` | Can supervisory loss be separated from control loss? | stale historian path while verified Cargo Modbus traffic continues | outage scope or control continuity is unproven |
+| `EXP-CARGO-NORMAL` | Un transfert valide produit-il une ligne de base cohérente ? | retour de valve/pompe, montée du débit, descente du niveau source et demande dans l'ordre attendu | preuves de processus ou de paquets manquantes ; ordre incohérent |
+| `EXP-CARGO-BLOCKED-FLOW` | Une commande et un retour sains peuvent-ils coexister avec un débit nul ? | pompe en marche et commande de chemin ouvert avec effondrement du débit physique | l'évaluateur n'accepte qu'une commande ou un paquet |
+| `EXP-CARGO-SENSOR-BIAS` | Le bilan de masse peut-il contredire un signal de débit biaisé ? | biais déclaré et un résidu franchissant le seuil pédagogique | aucune estimation indépendante dérivée du niveau |
+| `EXP-PMS-GEN-TRIP` | Un événement de production se propage-t-il à travers les domaines ? | trip → perte de disjoncteur → excursion → conséquence en aval | toute étape requise est absente ou hors ordre |
+| `EXP-PROP-COOLING-FAULT` | Une détérioration du refroidissement atteint-elle l'action de protection ? | température du fluide de refroidissement élevée, suivie d'un inhibit moteur visible au PLC | haute température sans inhibit ultérieur |
+| `EXP-UNEXPECTED-MODBUS-SOURCE` | Une connexion peut-elle être jugée vis-à-vis de la politique déclarée ? | tuple d'extrémité observé comparé à `security/conduits.json` | la classification n'a pas d'enregistrement réseau conservé |
+| `EXP-OPCUA-STALE-CARGO` | La perte de supervision peut-elle être séparée de la perte de contrôle ? | chemin historian périmé alors que le trafic Modbus du Cargo vérifié continue | étendue de la panne ou continuité du contrôle non prouvée |
 
-## The comparison protocol
+## Le protocole de comparaison
 
-Use the same prepared run, task wording, time allowance and scoring rubric for
-all evidence conditions. Randomize or counterbalance condition order when the
-same learner performs more than one condition. Record prior OT experience.
+Utilise la même exécution préparée, la même formulation de tâche, le même temps
+imparti et la même grille de notation pour toutes les conditions de preuve.
+Aléatorise ou équilibre l'ordre des conditions quand le même apprenant réalise
+plus d'une condition. Conserve l'expérience OT préalable.
 
-For each response, score:
+Pour chaque réponse, note :
 
-- initiating event identified;
-- event order correct;
-- each conclusion tied to an artifact;
-- competing explanations eliminated with evidence;
-- remaining uncertainty stated;
-- time to a defensible conclusion.
+- événement initiateur identifié ;
+- ordre des événements correct ;
+- chaque conclusion liée à un artefact ;
+- explications concurrentes éliminées par les preuves ;
+- incertitude restante exprimée ;
+- temps écoulé jusqu'à une conclusion défendable.
 
-At least three repeated runtime runs per experiment are required by the current
-commissioning plan. That is enough to test repeatability of the apparatus; it is
-not automatically a sufficient learner-study sample. Any public effectiveness
-claim needs a separately justified sample and analysis plan.
+Le plan de mise en service actuel exige au moins trois exécutions runtime
+répétées par expérience. C'est suffisant pour tester la répétabilité de
+l'appareil ; ce n'est pas automatiquement un échantillon d'étude sur apprenants
+suffisant. Toute revendication publique d'efficacité exige un échantillon et un
+plan d'analyse justifiés séparément.
 
-## Run and preserve one experiment
+## Exécuter et conserver une expérimentation
 
-Create the run before collecting evidence:
+Crée l'exécution avant de collecter les preuves :
 
 ```bash
 ./labctl new-run EXP-CARGO-BLOCKED-FLOW
@@ -127,13 +135,13 @@ Create the run before collecting evidence:
 ./labctl verify-run evidence/runs/<run-dir>
 ```
 
-For the Cargo sensor-bias test:
+Pour le test de biais de capteur du Cargo :
 
 ```bash
 ./labctl cargo-residual evidence/runs/<run-dir>/cargo-state.jsonl
 ```
 
-For the Cargo supervisory-path test:
+Pour le test de chemin de supervision du Cargo :
 
 ```bash
 ./labctl hist-fresh cargo --threshold 5 --out evidence/runs/<run-dir>/freshness-before.json
@@ -145,32 +153,36 @@ For the Cargo supervisory-path test:
 ./labctl verify-run evidence/runs/<run-dir>
 ```
 
-## Evidence and timestamp rules
+## Règles de preuve et d'horodatage
 
-`./labctl new-run` records the Git commit, origin, dirty-tree state and hash of
-the release manifest. The observer records when it received each state while
-preserving the model's `time_s` or source timestamp separately. The evaluator
-resolves real files, validates their formats and hashes required artifacts.
-`./labctl verify-run` detects missing or modified evidence.
+`./labctl new-run` enregistre le commit Git, l'origine, l'état de l'arbre sale
+et l'empreinte du manifeste de livraison. L'observateur enregistre le moment où
+il a reçu chaque état, tout en conservant séparément le `time_s` du modèle ou
+l'horodatage source. L'évaluateur résout les vrais fichiers, valide leurs
+formats et calcule les empreintes des artefacts requis.
+`./labctl verify-run` détecte les preuves manquantes ou modifiées.
 
-Do not silently treat observer time as PLC time, model time as packet time, or a
-boolean in `run.json` as proof that an event occurred.
+Ne traite pas silencieusement le temps de l'observateur comme le temps du PLC,
+le temps du modèle comme le temps des paquets, ou un booléen dans `run.json`
+comme la preuve qu'un événement s'est produit.
 
-## Current claim boundary
+## Frontière de revendication actuelle
 
-The project may currently say:
+Le projet peut actuellement dire :
 
-- it implements a reproducible method for collecting process, controller and
-  network evidence;
-- it tests whether cross-layer evidence improves reconstruction;
-- its source code and static checks pass when CI is green.
+- il implémente une méthode reproductible pour collecter les preuves de
+  processus, de contrôleur et de réseau ;
+- il teste si les preuves inter-couches améliorent la reconstitution ;
+- son code source et ses contrôles statiques passent quand la CI est verte.
 
-It may not yet say:
+Il ne peut pas encore dire :
 
-- cross-layer analysis improves or outperforms network-only monitoring;
-- the lab proves root cause or prevents attacks;
-- its detector has operational performance;
-- it reproduces a specific LNG carrier, HIL facility or class-approved design.
+- l'analyse inter-couches améliore ou surpasse la surveillance réseau seule ;
+- le lab prouve la cause racine ou empêche les attaques ;
+- son détecteur a des performances opérationnelles ;
+- il reproduit une mécanique LNG, une installation HIL ou une conception
+  approuvée par un classe.
 
-Those statements remain blocked until target-machine commissioning, repeated
-experiment evidence and the comparison study support them.
+Ces affirmations restent bloquées tant que la mise en service de la machine
+cible, les preuves d'expérimentation répétées et l'étude de comparaison ne les
+étayent pas.

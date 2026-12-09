@@ -1,8 +1,8 @@
-# Detection Engineering
+# Génie de la détection
 
-Detection should combine protocol evidence with process context.
+La détection doit combiner les preuves de protocole avec le contexte de processus.
 
-## Example 1
+## Exemple 1
 
 ```text
 PLC writes pump ON
@@ -10,36 +10,36 @@ AND
 pump feedback remains OFF
 ```
 
-Possible causes:
-- process/equipment failure,
-- I/O mapping failure,
-- communication failure,
-- unauthorized or unexpected command.
+Causes possibles :
+- défaillance processus/équipement,
+- défaillance du mapping I/O,
+- défaillance de communication,
+- commande non autorisée ou inattendue.
 
-## Example 2
+## Exemple 2
 
 ```text
 Modbus write occurs
 FROM unexpected source
 ```
 
-This is more directly cyber-relevant because the source violates the expected conduit.
+C'est plus directement pertinent du point de vue cyber parce que la source viole le conduit attendu.
 
-## Detection layers
+## Couches de détection
 
-- network source/destination
-- protocol operation
-- controller variable
-- equipment feedback
-- process response
-- historian sequence
+- source/destination réseau
+- opération de protocole
+- variable du contrôleur
+- retour de l'équipement
+- réponse du processus
+- séquence du historian
 
-A strong detection explains **why the event matters operationally**.
+Une bonne détection explique **pourquoi l'événement compte sur le plan opérationnel**.
 
-## Remember it
+## Retiens-le
 
-**Network tells you who/what communicated. Process tells you whether the operation made physical sense. Cross-layer evidence tells the story.**
+**Le réseau te dit qui/quoi a communiqué. Le processus te dit si l'opération avait un sens physique. Les preuves inter-couches racontent l'histoire.**
 
-## Explain it in 60 seconds
+## Explique-le en 60 secondes
 
-Explain why an unexpected Modbus source and a no-flow process residual answer different investigative questions.
+Explique pourquoi une source Modbus inattendue et un résidu de processus sans débit répondent à des questions d'investigation différentes.

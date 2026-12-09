@@ -1,34 +1,34 @@
-# Standards and Guidance Mapping
+# Cartographie des normes et guides
 
-The project uses standards as design/reference constraints; it does not claim certification or compliance.
+Le projet utilise les normes comme contraintes de conception/référence ; il ne revendique ni certification ni conformité.
 
-## IMO maritime cyber-risk guidance
+## Guide IMO sur les risques cyber maritimes
 
-Used to structure risk-management and recovery thinking around shipboard operational technology.
+Utilisé pour structurer la réflexion sur la gestion et la reprise des risques autour de la technologie opérationnelle à bord.
 
 ## IACS UR E26 / E27
 
-- **E26:** ship-level cyber resilience reference.
-- **E27:** onboard systems/equipment cyber resilience reference.
+- **E26 :** référence de cyber-résilience au niveau du navire.
+- **E27 :** référence de cyber-résilience des systèmes/équipements à bord.
 
-Project use: zoning, controlled interfaces, asset/configuration thinking, recovery and component-level security requirements.
+Usage dans le projet : zonation, interfaces contrôlées, réflexion sur les actifs/configurations, reprise et exigences de sécurité au niveau des composants.
 
 ## IEC 62443
 
-Project use: zones/conduits, least privilege, security levels as a teaching concept, secure remote access and lifecycle thinking.
+Usage dans le projet : zones/conduits, moindre privilège, niveaux de sécurité comme concept pédagogique, accès à distance sûr et réflexion sur le cycle de vie.
 
 ## IEC 61162-460:2024
 
-Current maritime-navigation Ethernet safety/security add-on to IEC 61162-450. The project teaches its architectural purpose but does not implement or claim a conformant 460 network.
+Add-on de sûreté/sécurité Ethernet pour la navigation maritime actuel, ajouté à IEC 61162-450. Le projet enseigne son objectif architectural mais n'implémente et ne revendique pas un réseau 460 conforme.
 
 ## SIGTTO
 
-Used for gas-carrier Cargo HMI, alarm-management and ESD/ship-shore safety context.
+Utilisé pour le contexte HMI Cargo des gaziers, la gestion des alarmes et la sécurité ESD/ship-shore.
 
-## Status labels
+## Libellés de statut
 
-Every standards-related claim should be classified as one of:
+Chaque revendication liée aux normes doit être classée comme l'une des suivantes :
 
-- **Implemented concept** — e.g. explicit zone/conduit policy.
-- **Teaching reference** — e.g. IEC 61162-460 secure marine network architecture.
-- **Not claimed** — compliance, SIL, class/type approval, certified ship-shore link.
+- **Concept implémenté** — p. ex. politique explicite zone/conduit.
+- **Référence pédagogique** — p. ex. architecture réseau maritime sûre IEC 61162-460.
+- **Non revendiqué** — conformité, SIL, approbation classe/type, lien ship-shore certifié.

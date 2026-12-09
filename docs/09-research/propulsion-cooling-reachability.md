@@ -1,19 +1,20 @@
-# Propulsion Cooling-Fault Reachability Record
+# Registre d'atteignabilité de la panne de refroidissement de propulsion
 
-## Decision
+## Décision
 
-The registered `EXP-PROP-COOLING-FAULT` experiment must be physically reachable
-in the executable teaching model. A declared alarm or evaluator branch is not
-enough.
+L'expérience enregistrée `EXP-PROP-COOLING-FAULT` doit être physiquement atteignable
+dans le modèle pédagogique exécutable. Une alarme déclarée ou une branche
+d'évaluateur ne suffit pas.
 
-The earlier cooling-fault gain was `0.90 °C/% load`. At full fuel and full pitch,
-the model's steady shaft equation settles near `58.5%` load. Its impaired
-coolant target was therefore only about `87.7 °C`, below the `92 °C` trip. The
-experiment could not reach its own protective condition during sustained
-operation.
+Le gain de panne de refroidissement antérieur était de `0.90 °C/% load`. À plein
+carburant et plein pas, l'équation d'arbre en régime permanent du modèle se
+stabilise autour de `58.5%` de charge. Sa cible de liquide de refroidissement
+dégradée n'était donc que d'environ `87.7 °C`, sous le déclenchement à `92 °C`.
+L'expérience ne pouvait pas atteindre sa propre condition de protection lors d'une
+exploitation prolongée.
 
-The corrected teaching gain is `1.20 °C/% load`. With the same executable
-steady-state load:
+Le gain pédagogique corrigé est de `1.20 °C/% load`. Avec la même charge
+permanente exécutable :
 
 ```text
 healthy target  = 35 + 0.48 × 58.5 ≈ 63.1 °C
@@ -21,43 +22,44 @@ impaired target = 35 + 1.20 × 58.5 ≈ 105.2 °C
 trip threshold  = 92 °C
 ```
 
-Healthy maximum operation remains below the threshold, while deterministic
-cooling impairment now crosses it with margin. `tests/test_model_sanity.py`
-derives the equilibrium from the actual torque, drag and speed parameters and
-fails if a later parameter change breaks either boundary.
+L'exploitation maximale saine reste sous le seuil, tandis que la dégradation
+déterministe du refroidissement le franchit désormais avec marge.
+`tests/test_model_sanity.py` dérive l'équilibre à partir des paramètres réels de
+couple, de traînée et de vitesse et échoue si une modification ultérieure d'un
+paramètre casse l'une ou l'autre limite.
 
-## Reproducible pre-PLC exercise
+## Exercice reproductible avant PLC
 
-Run a packet capture and the controlled scenario in separate terminals:
+Lance une capture de paquets et le scénario contrôlé dans des terminaux séparés :
 
 ```bash
 ./labctl capture propulsion modbus
 ./labctl demo propulsion-cooling
 ```
 
-The scenario:
+Le scénario :
 
-1. clears both propulsion instructor faults;
-2. establishes pre-lube and sustained maximum teaching load;
-3. verifies that `highCoolantTemp` is false before intervention;
-4. asserts `faultCoolingFail` at Modbus coil 21;
-5. records the temperature and discrete-state timeline;
-6. exits nonzero unless the high-coolant input becomes true;
-7. clears the fault and commands even after failure.
+1. efface les deux pannes d'instructeur de propulsion ;
+2. établit le pré-lubrification et la charge pédagogique maximale prolongée ;
+3. vérifie que `highCoolantTemp` est faux avant l'intervention ;
+4. asserte `faultCoolingFail` sur la bobine Modbus 21 ;
+5. enregistre la chronologie de température et d'états discrets ;
+6. sort avec un code non nul sauf si l'entrée haute température devient vraie ;
+7. efface la panne et passe des commandes, même après un échec.
 
-The timeline is saved as
-`evidence/live/propulsion/pre-plc-cooling-timeline.jsonl`. It is explicitly
-labelled `pre_plc_commissioning_not_experiment_evidence` so it cannot be mistaken
-for an accepted research run.
+La chronologie est enregistrée dans
+`evidence/live/propulsion/pre-plc-cooling-timeline.jsonl`. Elle est explicitement
+libellée `pre_plc_commissioning_not_experiment_evidence` afin de ne pas être confondue
+avec une exécution de recherche acceptée.
 
-## Evidence boundary
+## Limite des preuves
 
-`./labctl demo` deliberately bypasses OpenPLC. It proves the plant, Modbus I/O,
-fault intervention and alarm-input reachability. It does **not** prove the final
-controller action.
+`./labctl demo` contourne délibérément OpenPLC. Elle prouve l'usine, les E/S Modbus,
+l'intervention de panne et l'atteignabilité de l'entrée d'alarme. Elle ne prouve
+**pas** l'action finale du contrôleur.
 
-An accepted `EXP-PROP-COOLING-FAULT` run still requires the commissioned PLC to
-own `engineEnable` and must retain the ordered sequence:
+Une exécution `EXP-PROP-COOLING-FAULT` acceptée exige encore que le PLC mis en
+service possède `engineEnable` et doit conserver la séquence ordonnée :
 
 ```text
 faultCoolingFail
@@ -66,12 +68,13 @@ faultCoolingFail
 → later engineEnable false
 ```
 
-The experiment evaluator, PCAP, normalized propulsion state timeline and alarm
-timeline remain authoritative for that claim.
+L'évaluateur d'expérience, le PCAP, la chronologie d'état de propulsion normalisée
+et la chronologie d'alarme restent autoritaires pour cette revendication.
 
-## Model boundary
+## Limite du modèle
 
-The gain is a transparent low-order teaching calibration. It is not fitted to a
-specific MAN, WinGD or Wärtsilä engine and does not validate real cooling-system
-thermal mass, trip setpoints or shutdown timing. Target-server repetitions are
-still required before reporting measured latency or variance.
+Le gain est une calibration pédagogique transparente de faible ordre. Il n'est pas
+ajusté à un moteur MAN, WinGD ou Wärtsilä spécifique et ne valide ni la masse
+thermique réelle du système de refroidissement, ni les points de consigne de
+déclenchement, ni le chronométrage de l'arrêt. Des répétitions sur le serveur cible
+sont encore requises avant de rapporter une latence ou une variance mesurées.

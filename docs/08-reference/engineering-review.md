@@ -1,97 +1,97 @@
-# Engineering Review
+# Revue d'ingénierie
 
-This page records the current technical audit of the repository.
+Cette page consigne l'audit technique actuel du dépôt.
 
-## What is executable
+## Ce qui est exécutable
 
-- dynamic Cargo transfer equations in Modelica,
-- dynamic two-generator Power Management model,
-- dynamic propulsion/machinery model,
-- FMU Co-Simulation build path for all three domains,
-- generic process runtime using FMPy,
-- three Modbus TCP software I/O services,
-- IEC 61131-3 Structured Text for Cargo, PMS and Propulsion,
-- three OpenPLC Runtime containers,
-- cross-system Vessel Coordinator coupling electrical dependencies,
-- rationalized teaching alarm chronicle,
-- FUXA operator-HMI runtime,
-- live OPC UA discovery tooling,
-- OPC UA historian architecture,
+- les équations de transfert Cargo dynamiques en Modelica,
+- le modèle Power Management dynamique à deux générateurs,
+- le modèle dynamique propulsion/machine,
+- la chaîne de construction FMU Co-Simulation pour les trois domaines,
+- un runtime de processus générique utilisant FMPy,
+- trois services logiciels I/O Modbus TCP,
+- le Structured Text IEC 61131-3 pour Cargo, PMS et Propulsion,
+- trois conteneurs OpenPLC Runtime,
+- le couplage inter-systèmes du Vessel Coordinator des dépendances électriques,
+- la chronique d'alarmes pédagogique rationalisée,
+- le runtime HMI opérateur FUXA,
+- les outils de découverte OPC UA en direct,
+- l'architecture historian OPC UA,
 - InfluxDB / Grafana,
-- namespace packet-capture sidecars,
-- Zeek offline analysis,
-- integrated three-domain commissioning scenario with structured evidence timeline,
-- guided Learning Portal.
+- les sidecars de capture de paquets par namespace,
+- l'analyse hors-ligne Zeek,
+- un scénario de mise en service intégré à trois domaines avec chronologie de preuves structurée,
+- le Learning Portal guidé.
 
-## What requires user commissioning
+## Ce qui requiert une mise en service par l'utilisateur
 
-### OpenPLC Editor project
-The repository provides Structured Text and the intended I/O map. The current OpenPLC Runtime architecture expects the Editor project to generate/deploy Remote-I/O and OPC-UA plugin configuration.
+### Projet OpenPLC Editor
+Le dépôt fournit le Structured Text et la carte I/O prévue. L'architecture OpenPLC Runtime actuelle attend que le projet Editor génère/déploie la configuration des plugins Remote-I/O et OPC-UA.
 
-Therefore the learner must still:
-1. create/import the project in OpenPLC Editor,
-2. configure the Modbus Remote I/O device,
-3. map the I/O groups,
-4. enable/configure OPC UA,
-5. deploy to Runtime.
+Par conséquent, l'apprenant doit toujours :
+1. créer/importer le projet dans OpenPLC Editor,
+2. configurer le périphérique Modbus Remote I/O,
+3. mapper les groupes I/O,
+4. activer/configurer OPC UA,
+5. déployer vers le Runtime.
 
-This is documented rather than hidden.
+C'est documenté plutôt que caché.
 
 ### OPC UA NodeIds
-The Telegraf configuration contains example names. The learner must browse the deployed OpenPLC OPC UA server and verify the actual namespace/NodeIds before treating historian ingestion as commissioned.
+La configuration Telegraf contient des noms d'exemple. L'apprenant doit parcourir le serveur OpenPLC OPC UA déployé et vérifier les namespace/NodeIds réels avant de considérer l'ingestion par le historian comme mise en service.
 
-The repository now includes `./labctl opcua <domain>` which browses the **live** server and saves NodeId/namespace/type/status/timestamp evidence under `evidence/opcua/`.
+Le dépôt inclut désormais `./labctl opcua <domain>` qui parcourt le serveur **en direct** et enregistre les preuves NodeId/namespace/type/status/timestamp sous `evidence/opcua/`.
 
 ## Process-model boundary
 
-The Cargo process model is a simplified dynamic transfer model.
+Le modèle de processus Cargo est un modèle de transfert dynamique simplifié.
 
-It is suitable for teaching:
-- causal state changes,
-- pump/valve sequencing,
-- tank-level evolution,
-- pressure/head concepts,
-- control/feedback relationships.
+Il convient à l'enseignement de :
+- les changements d'état causaux,
+- le séquencement pompe/vanne,
+- l'évolution du niveau des cuves,
+- les concepts de pression/charge hydraulique,
+- les relations contrôle/feedback.
 
-It does not attempt:
-- cryogenic thermodynamic fidelity,
-- membrane containment mechanics,
-- real LNG pump curves,
-- BOG/reliquefaction dynamics,
-- class-approved safety calculations.
+Il ne prétend pas à :
+- la fidélité thermodynamique cryogénique,
+- la mécanique de confinement à membrane,
+- les vraies courbes de pompe LNG,
+- la dynamique BOG/reliquéfaction,
+- les calculs de sécurité approuvés par la classification.
 
-Those belong to the marine reference/research layer unless a dedicated validated model is added.
+Celles-ci relèvent de la couche de référence/recherche marine sauf si un modèle validé dédié est ajouté.
 
-## Navigation boundary
+## Frontière de navigation
 
-Without GNSS hardware, NMEA 0183 is taught through recorded-data replay using GPSD tooling.
+Sans matériel GNSS, NMEA 0183 est enseigné par rejeu de données enregistrées à l'aide des outils GPSD.
 
-Replay is useful for:
-- sentence parsing,
-- transport/client behavior,
-- evidence analysis.
+Le rejeu est utile pour :
+- l'analyse des phrases,
+- le comportement transport/client,
+- l'analyse des preuves.
 
-Replay is not presented as a live sensor.
+Le rejeu n'est pas présenté comme un capteur en direct.
 
-## PMS and propulsion model boundary
+## Frontière des modèles PMS et propulsion
 
-PMS and propulsion now have dedicated dynamic Modelica models and IEC 61131-3 control programs. Their outputs are calculated from documented equations and explicit commands/fault inputs; they are not dashboard-only numbers.
+PMS et propulsion ont désormais des modèles Modelica dynamiques dédiés et des programmes de contrôle IEC 61131-3. Leurs sorties sont calculées à partir d'équations documentées et d'entrées de commande/défaut explicites ; ce ne sont pas de simples nombres de tableau de bord.
 
-They remain **teaching models**, not manufacturer digital twins.
+Ce sont des **modèles pédagogiques**, pas des jumeaux numériques de constructeur.
 
-The PMS model does not claim detailed generator electromagnetic transients, AVR/protection relay studies or proprietary marine load-management algorithms.
+Le modèle PMS ne prétend pas détailler les transitoires électromagnétiques des générateurs, les études de protection/AVR ni les algorithmes propriétaires de gestion de charge marine.
 
-The propulsion model does not claim a WinGD/MAN/Wärtsilä engine model, combustion/turbocharger fidelity, torsional analysis or a validated hull/propeller design model.
+Le modèle de propulsion ne prétend pas être un modèle de moteur WinGD/MAN/Wärtsilä, ni reproduire la fidélité combustion/turbocompresseur, l'analyse torsionnelle, ni un modèle de coque/hélice validé.
 
-See `model-assumptions.md` for the current modelling contract.
+Voir `model-assumptions.md` pour le contrat de modélisation actuel.
 
 ## Runtime validation still required
 
-The repository passes static checks in this build environment, but this environment does not provide a Docker daemon. A contributor should perform the documented end-to-end runtime commissioning on a Docker-capable host and preserve evidence.
+Le dépôt passe les vérifications statiques dans cet environnement de build, mais cet environnement ne fournit pas de daemon Docker. Un contributeur doit réaliser la mise en service runtime de bout en bout documentée sur un hôte capable de Docker et conserver les preuves.
 
-## Recursive review rule
+## Règle de revue récursive
 
-Before extending the lab:
+Avant d'étendre le lab :
 
 ```text
 process equation
@@ -104,4 +104,4 @@ process equation
 ↔ source/reference
 ```
 
-A change is incomplete if one of these layers drifts from the others.
+Un changement est incomplet si l'une de ces couches dérive des autres.

@@ -1,31 +1,31 @@
-# Experimental Claim Boundaries
+# Frontières de revendication expérimentales
 
-## Why this matters
+## Pourquoi c'est important
 
-A plausible trace is not a research result. This project tests whether cross-layer evidence improves reconstruction; it does not assume that conclusion.
+Une trace plausible n'est pas un résultat de recherche. Ce projet teste si les preuves inter-couches améliorent la reconstitution ; il ne suppose pas cette conclusion.
 
-## Required comparison
+## Comparaison requise
 
-Each controlled event is reconstructed from three views:
+Chaque événement contrôlé est reconstitué à partir de trois vues :
 
-1. network-only evidence;
-2. process/controller evidence without network metadata;
-3. combined network, controller, process, alarm, historian and dependency evidence.
+1. preuves réseau seulement ;
+2. preuves processus/contrôleur sans métadonnées réseau ;
+3. preuves combinées réseau, contrôleur, processus, alarmes, historian et dépendances.
 
-Event-order accuracy and reconstruction completeness must be defined before analysis. Each metric records its evidence source, unit and timestamp semantics. An unavailable measurement stays unavailable.
+La précision de l'ordre des événements et l'exhaustivité de la reconstitution doivent être définies avant l'analyse. Chaque métrique enregistre sa source de preuve, son unité et la sémantique de son horodatage. Une mesure indisponible reste indisponible.
 
-## Repetition and provenance
+## Répétition et provenance
 
-Use `./labctl aggregate-runs` on evaluated runs from the same experiment and clean Git commit. The aggregator reports mixed commits, dirty runs and insufficient repetitions instead of combining them silently. Three repetitions are the default minimum for a candidate comparison; the research design may require more after variance is observed.
+Utilise `./labctl aggregate-runs` sur les évaluations issues de la même expérimentation et du même commit Git propre. L'agrégateur signale les commits mixtes, les exécutions sales et les répétitions insuffisantes au lieu de les combiner silencieusement. Trois répétions sont le minimum par défaut pour une comparaison candidate ; la conception de recherche peut en exiger davantage après observation de la variance.
 
-## OPC UA observation boundary
+## Frontière d'observation OPC UA
 
-The executable experiment isolates the PLC operations-network attachment, preserves the Modbus control conduit and observes publication/historian freshness loss. It does not validate production PKI, certificate lifecycle, user authorization, every security policy/mode, formal conformance or exploit resistance. `config/opcua-security-boundary.json` is authoritative.
+L'expérimentation exécutable isole l'attachement du réseau de commande du PLC, préserve le conduit de contrôle Modbus et observe la perte de fraîcheur de publication/historian. Elle ne valide pas le PKI de production, le cycle de vie des certificats, l'autorisation des utilisateurs, chaque politique/mode de sécurité, la conformité formelle ni la résistance aux exploits. `config/opcua-security-boundary.json` fait foi.
 
-## Detection language
+## Langage de détection
 
-Before repeated evidence exists, say “the project tests whether” or “the prospective contribution is.” Do not say the platform improves detection, proves root cause or outperforms network-only monitoring. The machine-readable gate is `config/detection-claims.json`.
+Tant que des preuves répétées n'existent pas, dis « le projet teste si » ou « la contribution prospective est ». Ne dis pas que la plateforme améliore la détection, prouve la cause racine ou surpasse la surveillance réseau seule. La gate lisible par machine est `config/detection-claims.json`.
 
-## Acceptance dossier
+## Dossier d'acceptation
 
-Target-server acceptance requires retained artifacts for Gates A–G. `./labctl acceptance-dossier` hashes each required artifact and fails while anything is missing. A manually checked box or healthy-container screenshot is not a substitute.
+L'acceptation du serveur cible exige des artefacts conservés pour les Gates A–G. `./labctl acceptance-dossier` calcule l'empreinte de chaque artefact requis et échoue tant que quelque chose manque. Une case cochée à la main ou une capture d'écran d'un conteneur en bonne santé ne remplace pas ces artefacts.

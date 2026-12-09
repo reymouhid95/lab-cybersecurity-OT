@@ -1,116 +1,116 @@
-# Tag and Register Reference
+# Référence des tags et registres
 
-This page is the cross-layer I/O contract for the executable software lab.
+Cette page est le contrat I/O inter-couches pour le lab logiciel exécutable.
 
-A Modbus address is not meaningful by itself. The meaning comes from this documented contract.
+Une adresse Modbus n'a pas de sens par elle-même. Le sens vient de ce contrat documenté.
 
 ## Cargo
 
-### Commands
+### Commandes
 
-| Modbus object | Address | Meaning | Raw → model |
+| Objet Modbus | Adresse | Sens | Brut → modèle |
 |---|---:|---|---|
-| Coil | 0 | cargo pump-bank command | `0/1 → false/true` |
-| Holding Register | 0 | aggregate transfer-valve command | `0…1000 → 0.0…1.0` |
-| Coil | 20 | instructor pump-failure fault | Boolean |
-| Coil | 21 | instructor valve-stuck fault | Boolean |
-| Holding Register | 20 | instructor flow-sensor positive bias | `raw × 0.1 %` |
+| Coil | 0 | commande de la banque de pompes Cargo | `0/1 → false/true` |
+| Holding Register | 0 | commande agrégée de vanne de transfert | `0…1000 → 0.0…1.0` |
+| Coil | 20 | défaut de panne de pompe de l'instructeur | Boolean |
+| Coil | 21 | défaut de vanne bloquée de l'instructeur | Boolean |
+| Holding Register | 20 | biais positif du capteur de débit de l'instructeur | `raw × 0.1 %` |
 
-`powerAvailable` is not a normal Modbus operator point. In the integrated vessel profile it is supplied directly by the Vessel Coordinator from PMS bus/shedding state.
+`powerAvailable` n'est pas un point d'opérateur Modbus normal. Dans le profil de navire intégré, il est fourni directement par le Vessel Coordinator à partir de l'état bus/délestage du PMS.
 
-### Measurements and feedback
+### Mesures et retours
 
-| Object | Address | Meaning | Raw representation |
+| Objet | Adresse | Sens | Représentation brute |
 |---|---:|---|---|
-| Input Register | 0 | aggregate source-tank level | mm |
-| Input Register | 1 | aggregate destination level | mm |
-| Input Register | 2 | measured cargo flow | m³/h |
-| Input Register | 3 | source hydrostatic pressure | kPa × 10 |
-| Input Register | 4 | valve position | fraction × 1000 |
-| Input Register | 5 | pump-bank speed | fraction × 1000 |
-| Input Register | 6 | calculated pump-bank electrical demand | kW |
-| Discrete Input | 0 | valve-open feedback | Boolean |
-| Discrete Input | 1 | pump-running feedback | Boolean |
-| Discrete Input | 2 | destination high-high | Boolean |
-| Discrete Input | 3 | source low-low | Boolean |
+| Input Register | 0 | niveau agrégé de la cuve source | mm |
+| Input Register | 1 | niveau agrégé de destination | mm |
+| Input Register | 2 | débit Cargo mesuré | m³/h |
+| Input Register | 3 | pression hydrostatique source | kPa × 10 |
+| Input Register | 4 | position de vanne | fraction × 1000 |
+| Input Register | 5 | vitesse de la banque de pompes | fraction × 1000 |
+| Input Register | 6 | demande électrique calculée de la banque de pompes | kW |
+| Discrete Input | 0 | retour vanne ouverte | Boolean |
+| Discrete Input | 1 | retour pompe en marche | Boolean |
+| Discrete Input | 2 | high-high de destination | Boolean |
+| Discrete Input | 3 | low-low de source | Boolean |
 
 ## Power Management
 
-### Commands and standalone load demands
+### Commandes et demandes de charge autonomes
 
-| Object | Address | Meaning |
+| Objet | Adresse | Sens |
 |---|---:|---|
-| Coil | 0 | Generator 1 start |
-| Coil | 1 | Generator 2 start |
-| Coil | 2 | Generator 1 breaker command |
-| Coil | 3 | Generator 2 breaker command |
-| Coil | 4 | shed hotel/auxiliary teaching load |
-| Coil | 5 | shed Cargo electrical load |
-| Coil | 20 | instructor Gen 1 trip |
-| Coil | 21 | instructor Gen 2 trip |
-| Holding Register | 0 | standalone hotel load demand (`0/1`) |
-| Holding Register | 1 | standalone Cargo load demand (`0/1`) |
-| Holding Register | 2 | optional electric-propulsion exercise demand (`0/1`) |
+| Coil | 0 | démarrage du générateur 1 |
+| Coil | 1 | démarrage du générateur 2 |
+| Coil | 2 | commande du disjoncteur du générateur 1 |
+| Coil | 3 | commande du disjoncteur du générateur 2 |
+| Coil | 4 | délestage de charge pédagogique hôtel/auxiliaire |
+| Coil | 5 | délestage de la charge électrique Cargo |
+| Coil | 20 | trip Gen 1 de l'instructeur |
+| Coil | 21 | trip Gen 2 de l'instructeur |
+| Holding Register | 0 | demande de charge hôtel autonome (`0/1`) |
+| Holding Register | 1 | demande de charge Cargo autonome (`0/1`) |
+| Holding Register | 2 | demande d'exercice de propulsion électrique optionnelle (`0/1`) |
 
-The integrated Vessel Coordinator also supplies real-valued `externalCargoLoadKW` and `externalAuxLoadKW` directly to the PMS process model. Those values come from the Cargo and propulsion process models rather than from arbitrary registers.
+Le Vessel Coordinator intégré fournit aussi les valeurs réelles `externalCargoLoadKW` et `externalAuxLoadKW` directement au modèle de processus PMS. Ces valeurs proviennent des modèles de processus Cargo et propulsion plutôt que de registres arbitraires.
 
-### Measurements and feedback
+### Mesures et retours
 
-| Object | Address | Meaning | Raw representation |
+| Objet | Adresse | Sens | Représentation brute |
 |---|---:|---|---|
-| Input Register | 0 | bus frequency | Hz × 100 |
-| Input Register | 1 | bus voltage | p.u. × 1000 |
-| Input Register | 2 | Gen 1 active power | kW |
-| Input Register | 3 | Gen 2 active power | kW |
-| Input Register | 4 | total electrical load | kW |
-| Input Register | 5 | spinning reserve | kW |
-| Input Register | 6 | Gen 1 speed | p.u. × 1000 |
-| Input Register | 7 | Gen 2 speed | p.u. × 1000 |
-| Input Register | 8 | actual Cargo load contribution | kW |
-| Input Register | 9 | actual propulsion-auxiliary load contribution | kW |
-| Discrete Input | 0 | Gen 1 ready |
-| Discrete Input | 1 | Gen 2 ready |
-| Discrete Input | 2 | Gen 1 breaker feedback |
-| Discrete Input | 3 | Gen 2 breaker feedback |
-| Discrete Input | 4 | under-frequency |
+| Input Register | 0 | fréquence du bus | Hz × 100 |
+| Input Register | 1 | tension du bus | p.u. × 1000 |
+| Input Register | 2 | puissance active Gen 1 | kW |
+| Input Register | 3 | puissance active Gen 2 | kW |
+| Input Register | 4 | charge électrique totale | kW |
+| Input Register | 5 | réserve tournante | kW |
+| Input Register | 6 | vitesse Gen 1 | p.u. × 1000 |
+| Input Register | 7 | vitesse Gen 2 | p.u. × 1000 |
+| Input Register | 8 | contribution réelle de la charge Cargo | kW |
+| Input Register | 9 | contribution réelle de la charge auxiliaire de propulsion | kW |
+| Discrete Input | 0 | Gen 1 prêt |
+| Discrete Input | 1 | Gen 2 prêt |
+| Discrete Input | 2 | retour du disjoncteur Gen 1 |
+| Discrete Input | 3 | retour du disjoncteur Gen 2 |
+| Discrete Input | 4 | sous-fréquence |
 | Discrete Input | 5 | blackout |
-| Discrete Input | 6 | Gen 1 sync permissive |
-| Discrete Input | 7 | Gen 2 sync permissive |
-| Discrete Input | 8 | bus energized |
+| Discrete Input | 6 | permissive de synchronisation Gen 1 |
+| Discrete Input | 7 | permissive de synchronisation Gen 2 |
+| Discrete Input | 8 | bus sous tension |
 
-## Propulsion and machinery
+## Propulsion et machines
 
-### Commands
+### Commandes
 
-| Object | Address | Meaning | Raw representation |
+| Objet | Adresse | Sens | Représentation brute |
 |---|---:|---|---|
-| Coil | 0 | pre-lube command | Boolean |
-| Coil | 1 | engine enable | Boolean |
-| Coil | 20 | instructor lube-pump failure | Boolean |
-| Holding Register | 0 | fuel command | `0…1000 → 0.0…1.0` |
-| Holding Register | 1 | propeller-pitch command | `0…1000 → 0.0…1.0` |
+| Coil | 0 | commande de pré-lubrification | Boolean |
+| Coil | 1 | activation du moteur | Boolean |
+| Coil | 20 | panne de pompe de lubrification de l'instructeur | Boolean |
+| Holding Register | 0 | commande de carburant | `0…1000 → 0.0…1.0` |
+| Holding Register | 1 | commande de pas de l'hélice | `0…1000 → 0.0…1.0` |
 
-`auxPowerAvailable` is provided by the Vessel Coordinator in the integrated profile. It controls the electrically dependent pre-lube path; once the engine is turning the teaching model represents an engine-driven main lube-pump contribution.
+`auxPowerAvailable` est fourni par le Vessel Coordinator dans le profil intégré. Il contrôle le chemin de pré-lubrification qui dépend électriquement de l'alimentation ; une fois le moteur en rotation, le modèle pédagogique représente la contribution de la pompe de lubrification principale entraînée par le moteur.
 
-### Measurements and feedback
+### Mesures et retours
 
-| Object | Address | Meaning | Raw representation |
+| Objet | Adresse | Sens | Représentation brute |
 |---|---:|---|---|
-| Input Register | 0 | engine speed | RPM × 10 |
-| Input Register | 1 | lube-oil pressure | bar × 100 |
-| Input Register | 2 | coolant temperature | °C × 10 |
-| Input Register | 3 | vessel speed response | kn × 100 |
-| Input Register | 4 | engine load | % × 10 |
-| Input Register | 5 | propeller load torque | 10 N·m per count |
-| Input Register | 6 | propulsion auxiliary electrical load | kW |
-| Discrete Input | 0 | engine running |
-| Discrete Input | 1 | low lube pressure |
-| Discrete Input | 2 | high coolant temperature |
-| Discrete Input | 3 | overspeed |
+| Input Register | 0 | vitesse du moteur | RPM × 10 |
+| Input Register | 1 | pression d'huile de lubrification | bar × 100 |
+| Input Register | 2 | température du fluide de refroidissement | °C × 10 |
+| Input Register | 3 | réponse de vitesse du navire | kn × 100 |
+| Input Register | 4 | charge du moteur | % × 10 |
+| Input Register | 5 | couple de charge de l'hélice | 10 N·m per count |
+| Input Register | 6 | charge électrique auxiliaire de propulsion | kW |
+| Discrete Input | 0 | moteur en marche |
+| Discrete Input | 1 | pression de lubrification basse |
+| Discrete Input | 2 | température de refroidissement élevée |
+| Discrete Input | 3 | survitesse |
 
-## Change-control rule
+## Règle de gestion des changements
 
-When adding or changing a tag, update every affected layer:
+Lorsque tu ajoutes ou modifies un tag, mets à jour chaque couche affectée :
 
 ```text
 Modelica variable
@@ -125,4 +125,4 @@ Modelica variable
 → detection / evidence logic
 ```
 
-A successful `pytest` run checks several of these mappings automatically.
+Une exécution `pytest` réussie vérifie automatiquement plusieurs de ces correspondances.

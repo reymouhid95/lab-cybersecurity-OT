@@ -1,15 +1,15 @@
-# GitHub Publication Control
+# Contrôle de publication GitHub
 
-Canonical remote: `https://github.com/Alqaly/lng-carrier-ot-cybersecurity-lab`
+Remote canonique : `https://github.com/Alqaly/lng-carrier-ot-cybersecurity-lab`
 
-GitHub is a publication and reproducibility boundary, not a substitute for runtime acceptance. The repository ships read-only CI permissions, immutable SHA-pinned GitHub Actions, exact direct Python documentation/test dependencies, Dependabot and CODEOWNERS.
+GitHub est une frontière de publication et de reproductibilité, pas un substitut à l'acceptation runtime. Le dépôt livre des permissions CI en lecture seule, des GitHub Actions immuables épinglés par SHA, des dépendances Python directes exactes pour la documentation/les tests, Dependabot et CODEOWNERS.
 
-A GitHub commit is publication-ready only when:
+Un commit GitHub est prêt à publier seulement quand :
 
-1. local recursive gates pass;
-2. the GitHub `quality` workflow passes, including `mkdocs build --strict`;
-3. no `.env`, real credential, private vessel data or runtime secret is committed;
-4. `release-manifest.json` matches the current source tree;
-5. runtime claims remain `pending_target_server` until Gates A–G are preserved as evidence.
+1. les gates récursives locales passent ;
+2. le workflow GitHub `quality` passe, y compris `mkdocs build --strict` ;
+3. aucun `.env`, aucune credential réelle, aucune donnée de navire privée ni secret runtime n'est commité ;
+4. `release-manifest.json` correspond à l'arbre de source actuel ;
+5. les revendications runtime restent `pending_target_server` tant que les Gates A–G ne sont pas conservées comme preuves.
 
-Every experiment run should record the repository commit so evidence can be traced back to exact source. `./labctl commission start` freezes that source identity for a Gates A–G run; `commission record` copies and hashes live evidence; and `commission finalize` refuses mixed commits, missing semantic PASS fields or mismatched retained hashes.
+Chaque exécution d'expérimentation doit enregistrer le commit du dépôt afin que la preuve puisse être retracée jusqu'à la source exacte. `./labctl commission start` fige cette identité de source pour une exécution Gates A–G ; `commission record` copie et calcule l'empreinte des preuves en direct ; et `commission finalize` refuse les commits mixtes, les champs PASS sémantiques manquants et les empreintes conservées incohérentes.

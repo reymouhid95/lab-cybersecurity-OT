@@ -1,57 +1,57 @@
-# Technology Selection and Version Policy
+# Sélection des technologies et politique de versions
 
-The project does not choose a technology because it is newest. It chooses the best fit for a specific engineering role.
+Le projet ne choisit pas une technologie parce qu'elle est la plus récente. Il choisit la meilleure adéquation pour un rôle d'ingénierie précis.
 
-## Runtime/orchestration
+## Runtime et orchestration
 
-**Docker Compose v2 + systemd** — reference single-server deployment. It keeps network identities and namespace-level packet capture simple and reproducible.
+**Docker Compose v2 + systemd** — déploiement de référence sur serveur unique. Il garde les identités réseau et la capture de paquets au niveau du namespace simples et reproductibles.
 
-**k3s/Kubernetes** — optional research extension. Kubernetes 1.37 was released on 26 August 2026; k3s is a lightweight conformant distribution. It is intentionally not the default because the CNI layer is not required for this lab's core OT learning goals.
+**k3s/Kubernetes** — extension de recherche optionnelle. Kubernetes 1.37 a été publié le 26 août 2026 ; k3s est une distribution légère conforme. Il n'est volontairement pas le défaut parce que la couche CNI n'est pas nécessaire pour les objectifs d'apprentissage OT centraux de ce lab.
 
-## Process simulation
+## Simulation de processus
 
-**OpenModelica 1.27.0** — current official stable release and an appropriate open-source Modelica/FMI toolchain.
+**OpenModelica 1.27.0** — version stable officielle actuelle et chaîne d'outils Modelica/FMI open-source appropriée.
 
-## Controller runtime
+## Runtime de contrôleur
 
-**OpenPLC Runtime 4.1.9 + OpenPLC Editor 4.2.10** — chosen because the project needs an IEC 61131-3 educational PLC runtime with Modbus and OPC UA integration.
+**OpenPLC Runtime 4.1.9 + OpenPLC Editor 4.2.10** — choisi parce que le projet a besoin d'un runtime PLC éducatif IEC 61131-3 avec intégration Modbus et OPC UA.
 
-## Operator HMI
+## HMI opérateur
 
-**FUXA 1.3.4** — current project release selected for open-source SCADA/HMI teaching. It must stay bound to loopback/reverse proxy in a shared server and is not exposed directly to the Internet.
+**FUXA 1.3.4** — version actuelle du projet sélectionnée pour l'enseignement SCADA/HMI open-source. Elle doit rester restreinte à la boucle de rétroaction/proxy inverse sur un serveur partagé et n'est pas exposée directement à Internet.
 
 ## Historian
 
-**Telegraf 1.39.3 + InfluxDB 2.9.1 + Grafana 13.2** — explicit pins avoid silent major-version drift. InfluxDB 2.9.1 is the reviewed 2.x patch used here; 2.9 enables API-token hashing by default, so an existing persistent deployment must preserve any plaintext client token it still needs and pass backup/restore validation before the upgrade is accepted. InfluxDB's Docker documentation warns that the `latest` tag will switch to InfluxDB 3 Core in September 2026, so the project never uses `influxdb:latest`.
+**Telegraf 1.39.3 + InfluxDB 2.9.1 + Grafana 13.2** — des épinglages explicites évitent la dérive silencieuse de version majeure. InfluxDB 2.9.1 est le patch 2.x revu utilisé ici ; 2.9 active par défaut le hachage des tokens API, donc un déploiement persistant existant doit conserver tout token client en clair dont il a encore besoin et passer la validation sauvegarde/restauration avant que la mise à jour ne soit acceptée. La documentation Docker d'InfluxDB avertit que le tag `latest` passera à InfluxDB 3 Core en septembre 2026, donc le projet n'utilise jamais `influxdb:latest`.
 
-## Network evidence
+## Preuves réseau
 
-**Zeek 8.0.10 LTS** — selected over the newer feature branch because evidence tooling benefits from LTS stability. Zeek 8.2 is available, while 9.0 is still release-candidate at the time of this review.
+**Zeek 8.0.10 LTS** — sélectionné plutôt que la branche de fonctionnalités plus récente parce que les outils de preuve bénéficient de la stabilité LTS. Zeek 8.2 est disponible, tandis que 9.0 est encore en release candidate au moment de cette revue.
 
-**Suricata 8** — optional signature/IDS extension. Zeek remains the primary protocol/evidence analyzer because the core exercises emphasize connection and Modbus transaction evidence rather than signature-only alerts.
+**Suricata 8** — extension de signatures/IDS optionnelle. Zeek reste l'analyseur principal de protocole/preuve parce que les exercices centraux mettent l'accent sur les preuves de connexion et de transactions Modbus plutôt que sur des alertes de signatures uniquement.
 
-## Network-fidelity extension
+## Extension de fidélité réseau
 
-**Containerlab 0.77.0** — selected only as the optional explicit-dataplane extension. Its `ext-container` kind can attach links to Compose-owned containers without taking over their lifecycle, and 0.77 adds `apply` reconciliation. It is not the canonical daemon because restart/interface restoration must first be proven on the target server.
+**Containerlab 0.77.0** — sélectionné uniquement comme extension optionnelle de plan de données explicite. Son type `ext-container` peut attacher des liens aux conteneurs détenus par Compose sans reprendre leur cycle de vie, et 0.77 ajoute la réconciliation `apply`. Ce n'est pas le daemon canonique parce que la restauration au redémarrage des interfaces doit d'abord être prouvée sur le serveur cible.
 
-**Linux static routing + nftables** — first-choice routed/default-deny enforcement. The goal is auditable conduit policy, not imitation of a specific industrial firewall product.
+**Routage statique Linux + nftables** — application routée/refus par défaut en premier choix. L'objectif est une politique de conduit auditable, pas l'imitation d'un produit de pare-feu industriel spécifique.
 
-**Open vSwitch** — candidate only when a passive SPAN/mirror observation point is required by an experiment. Namespace/interface capture remains simpler for the reference lab.
+**Open vSwitch** — candidat uniquement quand un point d'observation SPAN/miroir passif est requis par une expérience. La capture par namespace/interface reste plus simple pour le lab de référence.
 
-**GNS3 / EVE-NG** — optional appliance-centric comparison environments, not reference dependencies. GNS3 explicitly does not position its Docker support as real container-infrastructure management, while EVE-NG requires users to supply their own vendor images.
+**GNS3 / EVE-NG** — environnements de comparaison optionnels centrés sur l'appliance, pas des dépendances de référence. GNS3 ne présente pas explicitement son support Docker comme une gestion réelle d'infrastructure conteneurs, tandis qu'EVE-NG exige que les utilisateurs fournissent leurs propres images constructeur.
 
-**FRRouting** — not selected for Phase 3A. Linux static routing is enough until dynamic-routing behavior is itself a research or teaching objective.
+**FRRouting** — non sélectionné pour la Phase 3A. Le routage statique Linux suffit tant que le comportement de routage dynamique n'est pas lui-même un objectif de recherche ou d'enseignement.
 
-The detailed decision and runtime acceptance gates live in `docs/03-architecture/network-fidelity-decision.md` and `network/fidelity-contract.json`.
+La décision détaillée et les gates d'acceptation runtime se trouvent dans `docs/03-architecture/network-fidelity-decision.md` et `network/fidelity-contract.json`.
 
-## Protocol selection
+## Sélection des protocoles
 
-Protocols are chosen by system role, not recency:
+Les protocoles sont choisis par rôle système, pas par récence :
 
-- **Modbus TCP** — simple legacy-style process I/O teaching and packet inspection.
-- **OPC UA** — modern structured supervisory/historian integration with discovery, information modeling and security mechanisms.
-- **NMEA 0183** — recorded-data replay for legacy serial navigation learning.
-- **NMEA 2000/CAN** — scoped architecture/CAN extension; no licensed PGN database is redistributed.
-- **IEC 61162-450/460** — current marine Ethernet safety/security reference. IEC 61162-460:2024 is an add-on to 61162-450 for higher safety/security requirements; the lab does not claim compliance.
+- **Modbus TCP** — enseignement simple du I/O de processus de style héritage et inspection des paquets.
+- **OPC UA** — intégration moderne structurée de supervision/historian avec découverte, modélisation d'information et mécanismes de sécurité.
+- **NMEA 0183** — rejeu de données enregistrées pour l'apprentissage de la navigation série héritage.
+- **NMEA 2000/CAN** — extension d'architecture/CAN à portée limitée ; aucune base de données PGN sous licence n'est redistribuée.
+- **IEC 61162-450/460** — référence actuelle de sécurité/sûreté Ethernet marine. IEC 61162-460:2024 est un add-on à 61162-450 pour des exigences de sécurité/sûreté plus élevées ; le lab ne revendique pas la conformité.
 
-A newer protocol is not automatically a better fit.
+Un protocole plus récent n'est pas automatiquement mieux adapté.

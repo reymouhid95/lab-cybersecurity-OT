@@ -1,55 +1,55 @@
-# Incident Walkthrough
+# Visite guidée d'un incident
 
-## 1. Establish operational state
+## 1. Établis l'état opérationnel
 
-Record:
-- transfer mode,
-- pump/valve commands,
-- feedback,
-- flow,
-- tank levels,
-- safety state.
+Note :
+- le mode de transfert,
+- les commandes pompe/vanne,
+- les retours,
+- le débit,
+- les niveaux des cuves,
+- l'état de sécurité.
 
-## 2. Preserve evidence
+## 2. Préserve les preuves
 
-Save:
-- PCAP,
-- OpenPLC logs,
-- virtual-I/O logs,
-- process-runtime state,
-- historian timeline.
+Enregistre :
+- le PCAP,
+- les journaux OpenPLC,
+- les journaux des I/O virtuels,
+- l'état du runtime de processus,
+- la chronologie du historian.
 
-## 3. Identify the failure layer
+## 3. Identifie la couche défaillante
 
-Is the problem:
-- operator intent,
-- PLC logic,
-- Modbus transport,
-- I/O mapping,
-- process model,
-- feedback,
+Le problème vient-il de :
+- l'intention de l'opérateur,
+- la logique PLC,
+- le transport Modbus,
+- le mapping I/O,
+- le modèle de processus,
+- le retour (feedback),
 - OPC UA,
-- historian?
+- le historian ?
 
-## 4. Contain carefully
+## 4. Contiens avec précaution
 
-Do not confuse a cybersecurity containment step with a safe process shutdown procedure.
+Ne confonds pas une étape de confinement en cybersécurité avec une procédure d'arrêt sûr du processus.
 
-## 5. Recover
+## 5. Rétablis
 
-Re-establish:
-- known PLC program,
-- expected network path,
-- correct I/O map,
-- consistent process state.
+Rétablis :
+- le programme PLC connu,
+- le chemin réseau attendu,
+- la carte I/O correcte,
+- l'état de processus cohérent.
 
-## 6. Explain the event
+## 6. Explique l'événement
 
-A good final report contains:
-- what changed,
-- when,
-- where,
-- protocol evidence,
-- process consequence,
-- root cause,
-- corrective action.
+Un bon rapport final contient :
+- ce qui a changé,
+- quand,
+- où,
+- les preuves de protocole,
+- la conséquence sur le processus,
+- la cause racine,
+- l'action corrective.

@@ -1,52 +1,60 @@
-# Visual Evidence Registry
+# Registre des preuves visuelles
 
-The public course does **not** use generic homemade block diagrams as its primary teaching visuals.
+Le cours public **n'utilise pas** de schémas blocs génériques maison comme visuels
+pédagogiques principaux.
 
-The source of truth is `visual-manifest.json`, which assigns real visual references to Chapters 1–10.
+La source de vérité est `visual-manifest.json`, qui assigne de vraies références
+visuelles aux chapitres 1–10.
 
-## Publication order
+## Ordre de publication
 
-Prefer:
+Privilégier :
 
-1. official manufacturer / industry visual,
-2. open-license academic figure,
-3. screenshot from the running lab,
-4. packet capture / Wireshark / Zeek output,
-5. OPC UA browser evidence,
-6. HMI / historian trend,
-7. custom explanatory figure only when none of the above can teach the concept.
+1. visuel officiel du fabricant / de l'industrie,
+2. figure académique sous licence ouverte,
+3. capture d'écran du lab en cours d'exécution,
+4. sortie de capture de paquets / Wireshark / Zeek,
+5. preuve de navigateur OPC UA,
+6. tendance HMI / historian,
+7. figure explicative personnalisée uniquement si aucun des éléments ci-dessus ne
+   peut enseigner le concept.
 
-Every external visual must be accompanied by four annotations:
+Chaque visuel externe doit être accompagné de quatre annotations :
 
-**Source** — where the figure came from.  
-**What to notice** — the two or three details the learner should inspect.  
-**Lab mapping** — which executable component teaches the same concept.  
-**Limitation** — what the lab does not reproduce.
+**Source** — d'où vient la figure.  
+**Ce qu'il faut remarquer** — les deux ou trois détails que l'apprenant doit
+inspecter.  
+**Mapping vers le lab** — quel composant exécutable enseigne le même concept.  
+**Limitation** — ce que le lab ne reproduit pas.
 
-## Open-license LNGC visual set
+## Jeu de visuels LNGC sous licence ouverte
 
-K. Lee, *Development of Hardware-in-the-Loop Simulation Test Bed to Verify and Validate Power Management System for LNG Carriers*, JMSE 2024, is CC BY 4.0.
+K. Lee, *Development of Hardware-in-the-Loop Simulation Test Bed to Verify and
+Validate Power Management System for LNG Carriers*, JMSE 2024, est sous licence
+CC BY 4.0.
 
-Use these figures where they improve the lesson:
+Utiliser ces figures là où elles améliorent la leçon :
 
-- Figure 3 — HIL simulator and target-system concept.
-- Figure 9 — integrated PMS-HIL test bed.
-- Figure 10 — network configuration.
-- Figure 11 — condition-monitoring GUI.
+- Figure 3 — simulateur HIL et concept du système cible.
+- Figure 9 — banc d'essai PMS-HIL intégré.
+- Figure 10 — configuration réseau.
+- Figure 11 — interface graphique de surveillance d'état.
 
-Official article: https://www.mdpi.com/2077-1312/12/7/1236
+Article officiel : https://www.mdpi.com/2077-1312/12/7/1236
 
-## Runtime visual evidence
+## Preuves visuelles du runtime
 
-The repository must not ship invented screenshots. During commissioning, capture:
+Le dépôt ne doit pas livrer de captures d'écran inventées. Pendant la mise en
+service, capturer :
 
-- OpenPLC online values for each domain,
-- FUXA operator display,
-- OPC UA browser with exact NodeIds and Quality,
-- Grafana trends from the current experiment,
-- Wireshark Modbus transaction decode,
-- Zeek `conn.log` / Modbus evidence,
-- alarm chronology,
-- cross-domain event timeline.
+- les valeurs en ligne OpenPLC pour chaque domaine,
+- l'affichage opérateur FUXA,
+- le navigateur OPC UA avec les NodeIds et la Quality exacts,
+- les tendances Grafana de l'expérience en cours,
+- le décodage de transaction Modbus Wireshark,
+- la preuve `conn.log` / Modbus de Zeek,
+- la chronologie des alarmes,
+- la chronologie des événements inter-domaines.
 
-Store them in the experiment run directory and use those screenshots in the final website/Notion publication.
+Les stocker dans le répertoire d'exécution de l'expérience et utiliser ces
+captures d'écran dans la publication finale du site/Notion.
