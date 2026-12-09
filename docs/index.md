@@ -10,6 +10,21 @@ and a misleading measurement.
 
 *Teaching schematic of this lab's aggregate model. It is not a vessel piping design or a captured operator screen.*
 
+## Which environment is running?
+
+Two stacks ship in this repository:
+
+| Stack | Compose files | Started with | Used for |
+|---|---|---|---|
+| M2 OT lab — OpenPLC, OPC UA, MQTT, Zeek, HMI | `docker-compose.yml` | `./scripts/start.sh` | the protocol, log-analysis and architecture exercises in the root `README.md` |
+| LNG Carrier lab — cargo, power management, propulsion, historian, FUXA, alarms | `docker-compose.original.yml`, `compose.production.yml` | `./labctl build`, `./labctl up` | the chapters of this course |
+
+The `labctl` commands target the LNG Carrier stack and expect its vessel
+services to be listed in `docker-compose.yml`. Check
+`docker compose config --services` before reporting a missing service.
+
+Everything below describes the LNG Carrier stack.
+
 ## Get oriented
 
 Start with the [visual guide](00-learning/visual-guide.md). It walks through one

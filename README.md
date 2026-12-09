@@ -248,6 +248,10 @@ Afficher le changelog :
 make changelog
 ```
 
+## Lab étendu
+
+Ce dépôt héberge aussi le cours **LNG Carrier Virtual Engineering Lab** (documentation dans `docs/`, site MkDocs via `./labctl docs build`). Sa pile technique est décrite dans `docker-compose.original.yml` et `compose.production.yml` ; elle n'est pas démarrée par `./scripts/start.sh`.
+
 ## Documentation associée
 
 - `ARCHITECTURE.md` : architecture détaillée ;

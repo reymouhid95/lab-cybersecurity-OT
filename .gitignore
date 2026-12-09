@@ -54,3 +54,6 @@ dist/
 htmlcov/
 coverage.xml
 .coverage
+
+# Sorties MkDocs
+site/
