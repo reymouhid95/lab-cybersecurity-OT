@@ -1,2 +1,2 @@
 pymodbus==3.13.0
-httpx==0.28.1
+httpx==0.29.0
