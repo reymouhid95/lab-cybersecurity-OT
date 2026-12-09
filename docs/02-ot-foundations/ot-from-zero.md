@@ -1,6 +1,6 @@
-# OT From Zero
+# OT à partir de zéro
 
-## The smallest useful OT model
+## Le plus petit modèle OT utile
 
 ```text
 Human
@@ -16,36 +16,36 @@ Physical process
 Measurement / feedback
 ```
 
-## PLC scan cycle
+## Cycle de balayage du PLC
 
-A PLC repeatedly performs a scan:
+Un PLC réalise répétitivement un balayage :
 
-1. read inputs,
-2. execute logic,
-3. write outputs,
-4. repeat.
+1. lire les entrées,
+2. exécuter la logique,
+3. écrire les sorties,
+4. recommencer.
 
-The cycle matters because OT logic is stateful and timing-dependent.
+Le cycle est important car la logique OT dépend de l'état et du temps.
 
-## Command
+## Commande
 
-What the controller or operator requests.
+Ce que l'automate ou l'opérateur demande.
 
-## Output
+## Sortie
 
-What the controller drives toward the field.
+Ce que l'automate pilote vers le terrain.
 
-## Feedback
+## Retour
 
-Independent confirmation of equipment state.
+Confirmation indépendante de l'état de l'équipement.
 
-## Measurement
+## Mesure
 
-A value representing the process itself.
+Une valeur qui représente le processus lui-même.
 
-These are not interchangeable.
+Ces grandeurs ne sont pas interchangeables.
 
-Example:
+Exemple :
 
 ```text
 Pump command = ON
@@ -54,19 +54,19 @@ Pump feedback = OFF
 Flow = 0
 ```
 
-Possible causes include:
-- failed motor/drive,
-- failed feedback,
-- wiring/configuration error,
-- blocked process,
-- incorrect command mapping.
+Les causes possibles incluent :
+- moteur/variateur en panne,
+- retour défaillant,
+- erreur de câblage ou de configuration,
+- processus bloqué,
+- mappage de commande incorrect.
 
-A cyberattack is only one possible explanation.
+Une cyberattaque n'est qu'une explication parmi d'autres.
 
-## Remember it
+## À retenir
 
-**Command is intent. Output is drive. Feedback is equipment state. Measurement is process state.** Do not collapse them into one tag.
+**La commande est une intention. La sortie est la mise en action. Le retour est l'état de l'équipement. La mesure est l'état du processus.** Ne les réduis pas à un seul tag.
 
-## Explain it in 60 seconds
+## Explique-le en 60 secondes
 
-Use a pump example to explain command vs output vs feedback vs flow measurement.
+Utilise l'exemple d'une pompe pour expliquer la différence entre commande, sortie, retour et mesure de débit.

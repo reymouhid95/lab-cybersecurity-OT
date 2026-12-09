@@ -1,94 +1,94 @@
-# LNG Carrier 101
+# Porteur LNG 101
 
-An LNG carrier is a floating industrial system whose mission depends on several interacting domains.
+Un porteur LNG est un système industriel flottant dont la mission dépend de plusieurs domaines qui interagissent.
 
-## Visual tour
+## Visite visuelle
 
-Use the official Kongsberg K-Chief 600 material to inspect a real distributed marine automation reference: https://www.kongsberg.com/globalassets/kongsberg-maritime/km-products/product-documents/k-chief-600-marine-automation-system/
+Utilise le matériel officiel Kongsberg K-Chief 600 pour inspecter une référence réelle d'automatisation marine distribuée : https://www.kongsberg.com/globalassets/kongsberg-maritime/km-products/product-documents/k-chief-600-marine-automation-system/
 
-**Notice:** Operator Stations, Distributed Processing Units, remote I/O, process/network separation and alarm handling. **Lab mapping:** our domains are separate teaching models connected through explicit conduits. **Limitation:** actual vessel/vendor topology varies.
+**À remarquer :** Operator Stations, Distributed Processing Units, I/O distantes, séparation process/réseau et gestion des alarmes. **Correspondance lab :** nos domaines sont des modèles pédagogiques séparés reliés par des conduits explicites. **Limite :** la topologie réelle du navire/du fournisseur varie.
 
 ## Cargo
 
-The cargo system handles LNG transfer and monitors containment-related conditions.
+Le système de Cargo gère le transfert LNG et surveille les conditions liées au confinement.
 
-Teaching concerns:
-- tank level,
-- pressure,
-- temperature,
-- cargo pumps,
-- valves,
-- boil-off gas,
-- loading/unloading sequence,
-- emergency shutdown.
+Points pédagogiques :
+- le niveau des réservoirs,
+- la pression,
+- la température,
+- les pompes de cargo,
+- les vannes,
+- le gaz de sillage,
+- la séquence de chargement/déchargement,
+- l'arrêt d'urgence.
 
-## Power
+## Énergie électrique
 
-The vessel generates and distributes its own electrical power.
+Le navire produit et distribue sa propre énergie électrique.
 
-Teaching concerns:
-- generators,
-- switchboards,
-- bus state,
-- protection,
-- load shedding,
-- blackout recovery.
+Points pédagogiques :
+- les générateurs,
+- les tableaux électriques,
+- l'état du bus,
+- la protection,
+- le délestage,
+- la récupération après blackout.
 
-## Machinery and propulsion
+## Machinerie et propulsion
 
-The main engine or propulsion system depends on supporting machinery.
+Le moteur principal ou le système de propulsion dépend de la machinerie de support.
 
-Teaching concerns:
-- lube oil,
-- cooling,
-- fuel-gas supply,
-- RPM,
-- availability,
-- permissives.
+Points pédagogiques :
+- l'huile de lubrification,
+- le refroidissement,
+- l'alimentation en gaz de carburant,
+- le RPM,
+- la disponibilité,
+- les permissifs.
 
-## Safety
+## Sécurité
 
-Safety functions react to hazardous conditions and should not be confused with ordinary process control.
+Les fonctions de sécurité réagissent à des conditions dangereuses et ne doivent pas être confondues avec le contrôle de process ordinaire.
 
-Teaching concerns:
+Points pédagogiques :
 - Fire & Gas,
-- emergency shutdown,
-- independent protective paths,
-- trip reset conditions.
+- l'arrêt d'urgence,
+- les chemins de protection indépendants,
+- les conditions de réarmement après trip.
 
-## Bridge and navigation
+## Pont et navigation
 
-Navigation systems produce position, heading, speed, course, depth and other data.
+Les systèmes de navigation produisent la position, le cap, la vitesse, le route, la profondeur et d'autres données.
 
-Teaching concerns:
+Points pédagogiques :
 - NMEA 0183,
 - NMEA 2000,
-- IEC 61162 Ethernet interfaces,
-- data plausibility,
-- trusted time.
+- les interfaces Ethernet IEC 61162,
+- la plausibilité des données,
+- le temps de confiance.
 
-## Ship/shore
+## Navire/terminal
 
-Cargo transfer depends on coordination between the vessel and the terminal.
+Le transfert de cargo dépend de la coordination entre le navire et le terminal.
 
-SIGTTO guidance describes linked ESD systems and ship-shore link testing for liquefied-gas transfer.
+Les recommandations SIGTTO décrivent des systèmes ESD reliés et les essais de liaison navire-terminal pour le transfert de gaz liquéfié.
 
-## Cybersecurity consequence
+## Conséquence cybersécurité
 
-A network event matters because of the operational function behind it.
+Un événement réseau compte à cause de la fonction opérationnelle qu'il y a derrière.
 
-The correct question is not only:
+La bonne question n'est pas seulement :
 
-> Which IP address changed?
+> Quelle adresse IP a changé ?
 
-It is also:
+Elle est aussi :
 
-> Which vessel function can this data or command influence?
+> Quelle fonction du navire cette donnée ou cette commande peut-elle influencer ?
 
-## Remember it
+## À retenir
 
-**SHIP = Cargo + Power + Machinery + Safety + Navigation + Human/Engineering interfaces.** A cyber event matters only when you can say which operational function it can influence.
+**SHIP = Cargo + Power + Machinery + Safety + Navigation + Human/Engineering interfaces.** Un événement cyber ne compte que si tu peux dire quelle fonction opérationnelle il peut influencer.
 
-## Explain it in 60 seconds
+## Explique-le en 60 secondes
 
-Explain why an LNG carrier should be treated as a system of systems rather than one “OT network”.
+Explique pourquoi un porteur LNG doit être traité comme un système de systèmes plutôt que comme un seul « OT network ».

@@ -1,33 +1,33 @@
-# Marine Automation Reference
+# Référence d'automatisation marine
 
-The project does not invent its vessel architecture from a generic factory diagram.
+Le projet n'invente pas son architecture de navire à partir d'un diagramme d'usine générique.
 
 ## Kongsberg K-Chief
 
-Public Kongsberg material describes K-Chief 600 as a distributed marine automation system supporting functions including:
+Le matériel public de Kongsberg décrit K-Chief 600 comme un système d'automatisation marine distribué prenant en charge des fonctions notamment :
 
-- alarm and monitoring,
-- auxiliary control,
-- power management,
-- propulsion control,
-- ballast automation,
-- cargo control and monitoring,
-- HVAC,
-- fire systems.
+- l'alarme et la surveillance,
+- le contrôle auxiliaire,
+- la gestion de l'énergie,
+- le contrôle de propulsion,
+- l'automatisation de ballast,
+- le contrôle et la surveillance du cargo,
+- le HVAC,
+- les systèmes incendie.
 
-Kongsberg also describes standard modules communicating through dual redundant process buses/networks. Public hardware lists include operator panels, segment controllers, remote analog/digital I/O and CAN/Ethernet gateways.
+Kongsberg décrit aussi des modules standard communiquant par des bus/réseaux de process doublement redondants. Les listes publiques de matériel incluent des panneaux opérateur, des contrôleurs de segment, des I/O analogiques/numériques distants et des passerelles CAN/Ethernet.
 
-This tells us several useful truths:
+Cela nous apprend plusieurs vérités utiles :
 
-1. marine automation is distributed,
-2. remote I/O is normal,
-3. Ethernet is not the only communication medium,
-4. CAN and serial/vendor interfaces can coexist with IP networks,
-5. operator stations are separate from field acquisition,
-6. type approval and class requirements matter.
+1. l'automatisation marine est distribuée,
+2. les I/O distantes sont normales,
+3. Ethernet n'est pas le seul support de communication,
+4. CAN et les interfaces série/fournisseur peuvent coexister avec les réseaux IP,
+5. les stations opérateur sont séparées de l'acquisition terrain,
+6. l'homologation de type et les exigences de classe comptent.
 
-## Current cyber-resilience evidence
+## Preuves actuelles de cyber-résilience
 
-Kongsberg has current class certificates listing K-Chief/K-Safe/AutoChief systems with IACS UR E27.
+Kongsberg possède des certificats de classe actuels listant les systèmes K-Chief/K-Safe/AutoChief avec IACS UR E27.
 
-The lab uses this as a reference point for architecture thinking, not as a claim that our software stack is equivalent.
+Le lab utilise cela comme point de réflexion sur l'architecture, pas comme une affirmation selon laquelle notre pile logicielle est équivalente.

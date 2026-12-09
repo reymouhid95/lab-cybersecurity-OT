@@ -1,84 +1,91 @@
-# Signals and I/O: follow one value all the way through
+# Signaux et E/S : suis une valeur du début à la fin
 
-A **command** is what the controller requests. **Feedback** describes equipment
-state. A **measurement** describes a process quantity. Confusing those three
-makes both commissioning and incident investigation harder.
+Une **commande** est ce que l'automate demande. Un **retour** décrit l'état de
+l'équipement. Une **mesure** décrit une grandeur du processus. Confondre ces trois
+rend la mise en service et l'investigation d'incident plus difficiles.
 
-## Start with the Cargo valve
+## Commençons par la valve Cargo
 
-| Quantity | Lab object | Meaning |
+| Grandeur | Objet du lab | Signification |
 |---|---|---|
-| Requested opening | Holding register 0 → `valveCommand` | Raw 1000 requests a normalized opening of 1.0 |
-| Actual opening | Input register 4 ← `valvePosition` | Physical teaching-model response; it takes time to move |
-| Fully-open indication | Discrete input 0 ← `valveFeedback` | A Boolean feedback condition |
-| Pump run request | Coil 0 → `pumpCmd` | A command, not proof of rotation or liquid movement |
-| Pump running indication | Discrete input 1 ← `pumpFeedback` | Equipment feedback, not an independent flow measurement |
+| Ouverture demandée | Holding register 0 → `valveCommand` | La valeur brute 1000 demande une ouverture normalisée de 1.0 |
+| Ouverture réelle | Input register 4 ← `valvePosition` | Réponse physique du modèle pédagogique ; le déplacement prend du temps |
+| Indication totalement ouverte | Discrete input 0 ← `valveFeedback` | Une condition de retour booléenne |
+| Demande de marche de la pompe | Coil 0 → `pumpCmd` | Une commande, pas une preuve de rotation ni de mouvement de liquide |
+| Indication pompe en marche | Discrete input 1 ← `pumpFeedback` | Retour d'équipement, pas une mesure de débit indépendante |
 
-Input and output are named relative to the controller: it reads measurements and
-feedback, and writes commands. The software I/O service exposes those objects to
-the Modbus client. Its HTTP connection exchanges commands/state with the FMU runtime.
+Les entrées et les sorties sont nommées par rapport à l'automate : il lit les
+mesures et les retours, et écrit les commandes. Le service E/S logiciel expose ces
+objets au client Modbus. Sa connexion HTTP échange les commandes et l'état avec le
+runtime FMU.
 
-In the commissioned Cargo program, `DO_Pump` requires `Permit_Transfer` and
-`DI_ValveOpenFB`. The direct commissioning demo uses timed actions and bypasses
-that logic. A successful demo therefore does not establish that the PLC permissive works.
+Dans le programme Cargo mis en service, `DO_Pump` requiert `Permit_Transfer` et
+`DI_ValveOpenFB`. La démo de mise en service directe utilise des actions
+chronométrées et contourne cette logique. Une démo réussie n'établit donc pas que
+la condition (permissive) de l'automate fonctionne.
 
-## Worked signal: 0.5 m³/s becomes register value 1800
+## Signal détaillé : 0.5 m³/s devient la valeur de registre 1800
 
-![Cargo flow unit conversion through software I/O, PLC and supervision](../assets/visuals/flow-signal.svg)
+![Conversion d'unité du débit Cargo à travers les E/S logicielles, le PLC et la supervision](../assets/visuals/flow-signal.svg)
 
-This is a worked numeric example, not a runtime sample.
+Ceci est un exemple numérique détaillé, pas un échantillon d'exécution.
 
-1. The Cargo FMU exposes `flowMeasured` in **m³/s**.
-2. The I/O configuration maps it to **input register 2**, with scale **1/3600**.
-3. The emulator encodes `raw = round(model_value / scale)`: 0.5 × 3600 = **1800**.
-4. The PLC reads `AI_Flow_m3h = 1800` and applies `INT_TO_REAL`.
-5. `Flow_m3h = 1800.0` is published through the commissioned OPC UA identity.
+1. Le FMU Cargo expose `flowMeasured` en **m³/s**.
+2. La configuration E/S la mappe sur **input register 2**, avec l'échelle **1/3600**.
+3. L'émulateur encode `raw = round(model_value / scale)` : 0.5 × 3600 = **1800**.
+4. Le PLC lit `AI_Flow_m3h = 1800` et applique `INT_TO_REAL`.
+5. `Flow_m3h = 1800.0` est publié via l'identité OPC UA mise en service.
 
-The PLC does **not** multiply by 3600 again. Its input is already in whole m³/h.
-The model-to-register conversion rounds to an integer, so small differences below
-one register step can be quantization rather than a faulty sensor.
-Do not expect samples obtained at different times to agree during a transient.
+Le PLC ne multiplie **pas** à nouveau par 3600. Son entrée est déjà en m³/h
+entiers. La conversion du modèle vers le registre arrondit à un entier : de
+petites différences inférieures à un pas de registre peuvent être de la
+quantification plutôt qu'un capteur défaillant. N'attends pas que des
+échantillons obtenus à des moments différents soient identiques pendant un
+transitoire.
 
-**Source check:** the implementation is in
-[Cargo I/O configuration](https://github.com/Alqaly/lng-carrier-ot-cybersecurity-lab/blob/main/io_emulator/configs/cargo.json),
-the [I/O encoder](https://github.com/Alqaly/lng-carrier-ot-cybersecurity-lab/blob/main/io_emulator/server.py)
-and [CargoControl.st](https://github.com/Alqaly/lng-carrier-ot-cybersecurity-lab/blob/main/openplc/cargo/CargoControl.st).
-Use the [generated map](../08-reference/generated-io-map.md) when configuring addresses.
+**Vérification de la source :** l'implémentation est dans
+[configuration E/S Cargo](https://github.com/Alqaly/lng-carrier-ot-cybersecurity-lab/blob/main/io_emulator/configs/cargo.json),
+l'[encodeur E/S](https://github.com/Alqaly/lng-carrier-ot-cybersecurity-lab/blob/main/io_emulator/server.py)
+et [CargoControl.st](https://github.com/Alqaly/lng-carrier-ot-cybersecurity-lab/blob/main/openplc/cargo/CargoControl.st).
+Utilise la [carte générée](../08-reference/generated-io-map.md) lors de la
+configuration des adresses.
 
-## Do not confuse the four Modbus object spaces
+## Ne confonds pas les quatre espaces d'objets Modbus
 
-| Object | This lab's use | Example function |
+| Objet | Utilisation dans ce lab | Fonction exemple |
 |---|---|---|
-| Coil | Boolean command/fault input | FC05 writes one coil |
-| Discrete input | Boolean feedback/condition | FC02 reads discrete inputs |
-| Holding register | Numeric command/fault input | FC06 writes one register |
-| Input register | Numeric measurement | FC04 reads input registers |
+| Coil | Commande booléenne / entrée de défaut | FC05 écrit une bobine |
+| Discrete input | Retour / condition booléenne | FC02 lit les entrées discrètes |
+| Holding register | Commande numérique / entrée de défaut | FC06 écrit un registre |
+| Input register | Mesure numérique | FC04 lit les registres d'entrée |
 
-Address zero can exist in all four spaces with different meanings. This repository
-uses **zero-based protocol addresses**. Some engineering tools display one-based
-references such as 30001/40001; confirm the tool's convention before entering a map.
-Do not put a display reference into a field expecting the raw protocol offset.
+L'adresse zéro peut exister dans les quatre espaces avec des significations
+différentes. Ce dépôt utilise **des adresses de protocole à base zéro**. Certains
+outils d'ingénierie affichent des références à base un comme 30001/40001 ; vérifie
+la convention de l'outil avant de saisir une carte. Ne mets pas une référence
+d'affichage dans un champ qui attend l'offset brut du protocole.
 
-![Constructed Modbus FC04 read of input register 2](../assets/visuals/modbus-flow-read.svg)
+![Lecture Modbus FC04 construite du registre d'entrée 2](../assets/visuals/modbus-flow-read.svg)
 
-The Modbus response contains a numeric value, not its engineering units.
-`07 08` is hexadecimal 0x0708 = 1800. In this Cargo mapping it represents m³/h.
-In another installation that same raw integer might mean something completely different.
+La réponse Modbus contient une valeur numérique, pas ses unités d'ingénierie.
+`07 08` est l'hexadécimal 0x0708 = 1800. Dans ce mappage Cargo, il représente
+m³/h. Dans une autre installation, ce même entier brut pourrait signifier quelque
+chose de complètement différent.
 
-## Where does 4–20 mA fit?
+## Où se place le 4–20 mA ?
 
-A physical analog transmitter can convert a measured quantity into current.
-An analog input module converts that current into a digital value. This software
-lab does not generate an electrical current loop; it models the process value
-and its digital encoding.
+Un émetteur analogique physique peut convertir une grandeur mesurée en courant.
+Un module d'entrée analogique convertit ce courant en valeur numérique. Ce lab
+logiciel ne génère pas de boucle de courant électrique ; il modélise la valeur de
+processus et son encodage numérique.
 
-For a hypothetical linear 0–2000 m³/h transmitter:
+Pour un émetteur linéaire hypothétique 0–2000 m³/h :
 
 ```text
 flow = (current_mA - 4) / 16 × 2000 m³/h
 ```
 
-| Current | Fraction of span | Flow |
+| Courant | Fraction de la plage | Débit |
 |---|---:|---:|
 | 4 mA | 0% | 0 m³/h |
 | 8 mA | 25% | 500 m³/h |
@@ -86,34 +93,38 @@ flow = (current_mA - 4) / 16 × 2000 m³/h
 | 16 mA | 75% | 1500 m³/h |
 | 20 mA | 100% | 2000 m³/h |
 
-That illustrative transmitter span is **not** the Cargo register's configured
-full-scale range. The two examples teach different conversions: physical current
-scaling versus this project's digital unit mapping.
+La plage de cet émetteur illustratif **n'est** pas la plage pleine échelle
+configurée du registre Cargo. Les deux exemples enseignent des conversions
+différentes : la mise à l'échelle physique du courant versus le mappage d'unités
+numérique de ce projet.
 
-## Diagnose a disagreement
+## Diagnostique un désaccord
 
-Suppose the process API shows `flowMeasured=0.5`, the PLC shows
-`Flow_m3h=1800`, and the HMI shows zero.
+Suppose que l'API processus affiche `flowMeasured=0.5`, que le PLC affiche
+`Flow_m3h=1800` et que l'HMI affiche zéro.
 
-The first two agree after conversion. Next inspect the HMI's live-discovered OPC UA
-NodeId, Quality, timestamp and displayed units. Do not change the process equation
-to make an incorrectly bound display look right.
+Les deux premiers s'accordent après conversion. Ensuite, inspecte le NodeId OPC UA
+découvert en direct par l'HMI, la Quality, l'horodatage et les unités affichées.
+Ne change pas l'équation du processus pour faire paraître correct un affichage
+lié incorrectement.
 
-If the model's `flow` and `flowMeasured` disagree, inspect measurement lag and
-sensor bias. The former is the teaching model's actual-flow reference; the latter
-is the measured channel passed to the register. In a real plant, independent flow
-truth is not automatically available.
+Si `flow` et `flowMeasured` du modèle divergent, inspecte le retard de mesure et
+le biais du capteur. Le premier est la référence de débit réel du modèle
+pédagogique ; le second est le canal mesuré transmis au registre. Dans une vraie
+installation, une vérité de débit indépendante n'est pas automatiquement
+disponible.
 
-## Practise before proceeding
+## Entraîne-toi avant de continuer
 
-- A Cargo flow register reads 900. What should you compare with the model API?
-- Valve command is 1000 but position is 300. What is requested and what is observed?
-- Why can pump feedback be true while flow remains low?
+- Un registre de débit Cargo lit 900. Que devrais-tu comparer avec l'API du modèle ?
+- La commande de valve est 1000 mais la position est 300. Qu'est-ce qui est demandé et qu'est-ce qui est observé ?
+- Pourquoi le retour de la pompe peut-il être vrai alors que le débit reste faible ?
 
-**Answers:** 900 m³/h = 0.25 m³/s. The valve is requested fully open but is currently
-at 0.3 normalized opening; travel, a fault or stale data needs investigation.
-Pump feedback alone does not establish an open hydraulic path or a truthful flow
-measurement. Compare independent process evidence.
+**Réponses :** 900 m³/h = 0.25 m³/s. La valve est demandée totalement ouverte
+mais est actuellement à une ouverture normalisée de 0.3 ; le déplacement, un
+défaut ou des données périmées nécessitent une investigation. Le retour de la
+pompe seul n'établit ni un chemin hydraulique ouvert ni une mesure de débit
+fidèle. Compare des preuves de processus indépendantes.
 
-Next, collect those observations in the
-[first Cargo investigation](../06-scenarios/first-cargo-investigation.md).
+Ensuite, rassemble ces observations dans la
+[première investigation Cargo](../06-scenarios/first-cargo-investigation.md).

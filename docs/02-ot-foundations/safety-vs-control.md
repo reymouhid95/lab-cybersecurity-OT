@@ -1,16 +1,16 @@
-# Safety vs Control
+# Sécurité vs contrôle
 
-## Visual tour
+## Visite guidée
 
-Read SIGTTO's ESD Systems guidance alongside this chapter: https://www.sigtto.org/publications/esd-systems/
+Lis les guides SIGTTO sur les systèmes ESD en parallèle de ce chapitre : https://www.sigtto.org/publications/esd-systems/
 
-**Notice:** emergency shutdown exists to move transfer toward a safe state and is not the same thing as ordinary sequence control. **Lab mapping:** the teaching safety state removes transfer permission. **Limitation:** the lab is not a certified ESD/SIS.
+**Remarque :** l'arrêt d'urgence (emergency shutdown) existe pour amener le transfert vers un état sûr et n'est pas la même chose que le contrôle de séquence ordinaire. **Correspondance dans le lab :** l'état de sécurité pédagogique retire l'autorisation de transfert. **Limite :** le lab n'est pas un ESD/SIS certifié.
 
-Normal control tries to operate the process.
+Le contrôle normal cherche à faire fonctionner le processus.
 
-Safety logic tries to move the process toward a safe condition when a hazardous condition exists.
+La logique de sécurité cherche à amener le processus vers une condition sûre lorsqu'il existe une condition dangereuse.
 
-## Ordinary control
+## Contrôle ordinaire
 
 ```text
 Operator requests transfer
@@ -19,7 +19,7 @@ Operator requests transfer
 → pump starts
 ```
 
-## Protective action
+## Action protectrice
 
 ```text
 hazard condition
@@ -29,6 +29,6 @@ hazard condition
 → valve commanded closed
 ```
 
-In a real marine safety design, independence, redundancy, certification and cause-and-effect engineering can be much more sophisticated.
+Dans une conception de sécurité marine réelle, l'indépendance, la redondance, la certification et l'ingénierie cause-conséquence peuvent être bien plus sophistiquées.
 
-The software lab uses a logically independent safety service to teach separation, but it is **not** a functional-safety system.
+Le lab logiciel utilise un service de sécurité logiquement indépendant pour enseigner la séparation, mais ce n'est **pas** un système de sécurité fonctionnelle.

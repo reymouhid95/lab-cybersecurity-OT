@@ -1,17 +1,17 @@
-# Cargo System — From Process Meaning to Control Signals
+# Cargo System — Du sens du process aux signaux de contrôle
 
-The executable lab focuses deeply on Cargo because it is the easiest place to connect:
+Le lab exécutable se concentre en profondeur sur le Cargo parce que c'est l'endroit le plus simple pour relier :
 
-- process physics,
-- PLC logic,
-- I/O,
+- la physique du process,
+- la logique PLC,
+- les I/O,
 - Modbus,
 - OPC UA,
-- alarms,
-- historian data,
-- cyber investigation.
+- les alarmes,
+- les données historian,
+- l'investigation cyber.
 
-## Simplified loading story
+## Histoire de chargement simplifiée
 
 ```text
 Loading requested
@@ -30,37 +30,37 @@ destination level rises
 pressure and feedback update
 ```
 
-The software process model calculates those state changes from conservation equations.
+Le modèle de process logiciel calcule ces changements d'état à partir des équations de conservation.
 
-## LNG mapping
+## Correspondance LNG
 
-The software model uses a generic liquid-transfer system because reproducing cryogenic LNG thermodynamics correctly would require a much larger specialized model.
+Le modèle logiciel utilise un système générique de transfert de liquide, car reproduire correctement la thermodynamique cryogénique du LNG demanderait un modèle spécialisé bien plus grand.
 
-The marine reference layer explains the LNG-specific differences:
+La couche de référence marine explique les différences spécifiques au LNG :
 
-- cryogenic temperature,
-- cargo tank design,
-- BOG,
-- specialized pumps/valves,
-- reliquefaction,
-- ship/shore transfer safety.
+- la température cryogénique,
+- la conception des réservoirs de cargo,
+- le BOG,
+- les pompes/vannes spécialisées,
+- la reliquéfaction,
+- la sécurité du transfert navire/terminal.
 
-Wärtsilä public gas-system material is used as one real-world reference.
+Le matériel public de Wärtsilä sur les systèmes de gaz est utilisé comme une référence du monde réel.
 
 
-## Public equipment anchor used by the software model
+## Ancre d'équipement public utilisée par le modèle logiciel
 
-A Wärtsilä public reference for a typical 138,000 m³ LNG tanker describes:
+Une référence publique de Wärtsilä pour un tanker LNG typique de 138,000 m³ décrit :
 
-- four membrane cargo tanks,
-- two 1700 m³/h electric submerged cargo pumps in each tank.
+- quatre réservoirs de cargo à membrane,
+- deux pompes de cargo immergées électriques de 1700 m³/h dans chaque réservoir.
 
-The executable Cargo model therefore uses an **aggregate eight-pump bank** with nominal combined flow of:
+Le modèle Cargo exécutable utilise donc une **banque agrégée de huit pompes** au débit combiné nominal de :
 
 ```text
 8 × 1700 m³/h = 13,600 m³/h
 ```
 
-This does **not** mean the model is a digital twin of that ship. Tank geometry, pump head, efficiency, cryogenic thermodynamics and control logic remain documented teaching assumptions.
+Cela ne **signifie** pas que le modèle est le jumeau numérique de ce navire. La géométrie des réservoirs, la hauteur manométrique des pompes, le rendement, la thermodynamique cryogénique et la logique de contrôle restent des hypothèses pédagogiques documentées.
 
-The point is that the scale and equipment relationship are anchored to an actual public LNG-carrier example rather than chosen only because the numbers look industrial.
+L'idée, c'est que l'échelle et la relation aux équipements sont ancrées sur un exemple réel et public de porteur LNG plutôt que choisies uniquement parce que les chiffres ont l'air industriel.
