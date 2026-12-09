@@ -16,6 +16,25 @@ There are two different milestones:
 Do not run all command blocks on this page blindly. Choose a fresh or existing
 checkout, prepare the host, then choose a learning session or formal acceptance.
 
+## Which stack runs today?
+
+The default `docker-compose.yml` starts the **M2 OT lab**: OpenPLC, OPC UA,
+MQTT, Zeek and the HMI, through `./scripts/start.sh` (or `make start`).
+
+The vessel services used by `./labctl build`, `./labctl smoke`,
+`./labctl demo` and `./labctl commission` are declared in
+`docker-compose.original.yml` and `compose.production.yml`. They are not part
+of the default file, so those commands fail or report services that are not
+running until the vessel stack is back in `docker-compose.yml`.
+
+Check what the current checkout can start before reporting a missing service:
+
+```bash
+docker compose config --services
+```
+
+Everything below describes the full vessel commissioning route.
+
 ## Get a checkout
 
 For a new installation, run this from the directory where you keep projects:

@@ -2,6 +2,12 @@
 
 This project is a **course, lab, research notebook and reproducible engineering build**.
 
+> **Which stack runs today?** The default `docker-compose.yml` starts the M2 OT
+> lab (OpenPLC, OPC UA, MQTT, Zeek, HMI) with `./scripts/start.sh`. The vessel
+> services behind `./labctl build` and `./labctl up` live in
+> `docker-compose.original.yml` and `compose.production.yml`; run
+> `docker compose config --services` to see what your checkout can start.
+
 Use the [learning journey](00-learning/learning-journey.md) for prerequisites,
 practice checkpoints and a recommended next step. Use
 [safe first run](04-build/first-run.md) when you are ready to commission Docker.
