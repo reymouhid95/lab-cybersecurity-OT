@@ -1,120 +1,132 @@
-# First Cargo investigation: is the flow measurement telling the truth?
+# Première enquête Cargo : la mesure de débit dit-elle la vérité ?
 
-**Learning objective:** use command, feedback, actual model flow and measured flow
-to distinguish a transmitter bias from pump failure. Finish with one decoded
-Modbus register and a short explanation supported by your observations.
+**Objectif d'apprentissage :** utiliser la commande, le retour, le débit réel du modèle
+et le débit mesuré pour distinguer un biais de transmetteur d'une panne de pompe. Termine
+par un registre Modbus décodé et une courte explication appuyée sur tes observations.
 
-This is a pre-PLC teaching exercise. The commissioning client writes directly to
-software I/O. Keep the OpenPLC programs stopped so they cannot compete with those
-writes. If your PLCs are already commissioned and running, use the
-[normal controller-driven scenario](normal-cargo-transfer.md) and registered experiments instead.
+Il s'agit d'un exercice d'enseignement pré-PLC. Le client de mise en service écrit
+directement dans les E/S logicielles. Garde les programmes OpenPLC à l'arrêt pour
+qu'ils ne puissent pas entrer en concurrence avec ces écritures. Si tes PLC sont déjà
+mis en service et en cours d'exécution, utilise plutôt le
+[scénario normal piloté par le contrôleur](normal-cargo-transfer.md) et les expériences
+enregistrées.
 
-## Before you begin
+## Avant de commencer
 
-Complete [setup](../04-build/first-run.md) through `./labctl build` and a successful
-`./labctl smoke`. Open the Learning Portal at **http://127.0.0.1:8500**.
-Use two terminals in the same repository directory. Do not run this exercise
-during a retained acceptance experiment; it changes live process commands.
+Complète l'[installation](../04-build/first-run.md) jusqu'à `./labctl build` et un
+`./labctl smoke` réussi. Ouvre le Learning Portal à **http://127.0.0.1:8500**.
+Utilise deux terminaux dans le même répertoire du dépôt. Ne lance pas cet exercice
+pendant une expérience d'acceptation conservée ; il modifie des commandes de
+processus en direct.
 
-![Cargo transfer and its electrical supply dependency](../assets/visuals/cargo-system.svg)
+![Transfert Cargo et sa dépendance d'alimentation électrique](../assets/visuals/cargo-system.svg)
 
-The default vessel coupling supplies Cargo electrical availability from PMS.
-Starting a Cargo pump before establishing power can correctly produce no flow.
+Le couplage de navire par défaut fournit la disponibilité électrique Cargo à partir
+du PMS. Démarrer une pompe Cargo avant d'établir l'alimentation peut légitimement
+produire aucun débit.
 
-## 1. Establish electrical supply
+## 1. Établir l'alimentation électrique
 
-In terminal 2:
+Dans le terminal 2 :
 
 ```bash
 ./labctl demo pms
 curl --fail --silent --show-error http://127.0.0.1:8600/state | python3 -m json.tool
 ```
 
-The PMS demo starts/connects generation and leaves it operating. In the coordinator
-response, inspect `links.busAvailable` and `links.cargoPowerAvailable`.
-Both must be `true` before the Cargo exercise. If they are false, inspect PMS
-state and service logs; do not diagnose the Cargo pump yet.
+La démo PMS démarre/connecte la production et la laisse fonctionner. Dans la
+réponse du coordinateur, inspecte `links.busAvailable` et `links.cargoPowerAvailable`.
+Toutes deux doivent être `true` avant l'exercice Cargo. Si elles sont à false,
+inspecte l'état du PMS et les logs de service ; ne diagnostique pas encore la
+pompe Cargo.
 
-## 2. Capture before you command
+## 2. Capture avant de commander
 
-In terminal 1:
+Dans le terminal 1 :
 
 ```bash
 ./labctl capture cargo modbus
 ```
 
-Leave it running until the capture command reports tcpdump is listening.
-In terminal 2:
+Laisse-la tourner jusqu'à ce que la commande de capture indique que tcpdump écoute.
+Dans le terminal 2 :
 
 ```bash
 ./labctl demo cargo
 ```
 
-The script opens the valve, waits four seconds, commands the pump and prints
-eight register/feedback samples. It then stops the pump and closes the valve.
-The demo requests actions after fixed waits; it does not execute the PLC's
-feedback-dependent permissive logic. That is a later commissioning milestone.
+Le script ouvre la vanne, attend quatre secondes, commande la pompe et imprime
+huit échantillons de registre/retour. Il arrête ensuite la pompe et ferme la vanne.
+La démo demande des actions après des attentes fixes ; elle n'exécute pas la logique
+de permissivité du PLC qui dépend du retour. C'est une étape de mise en service
+ultérieure.
 
-**Look for:** valve position rising before pump run-up, flow responding with lag,
-source level decreasing and destination level increasing. The level change can
-be small during this short run; compare values over time instead of expecting
-an obvious tank animation.
+**Cherche à voir :** la position de vanne qui monte avant le démarrage de la pompe,
+le débit qui répond avec un décalage, le niveau source qui baisse et le niveau de
+destination qui monte. Le changement de niveau peut être faible pendant cette courte
+exécution ; compare les valeurs dans le temps plutôt que d'attendre une animation de
+bac évidente.
 
-After the demo ends, press Ctrl-C in terminal 1 and wait for the saved-file message.
-The default output is `evidence/live/cargo/modbus.pcap`. Preserve it before another
-capture uses that default filename.
+Une fois la démo terminée, appuie sur Ctrl-C dans le terminal 1 et attends le message
+de fichier enregistré. La sortie par défaut est `evidence/live/cargo/modbus.pcap`.
+Préserve-le avant qu'une autre capture n'utilise ce nom de fichier par défaut.
 
-## 3. Decode the terminal output
+## 3. Décoder la sortie du terminal
 
-`IR` is a list of input-register values in address order, starting at zero.
-`DI` is the discrete-input list. The Cargo demo prints seven IR and four DI values.
+`IR` est une liste de valeurs de registres d'entrée dans l'ordre des adresses, en
+partant de zéro. `DI` est la liste des entrées discrètes. La démo Cargo imprime sept
+valeurs IR et quatre valeurs DI.
 
-| Printed position | Signal | Convert the raw value |
+| Position imprimée | Signal | Convertir la valeur brute |
 |---|---|---|
-| `IR[0]` | Ship source level | Divide by 1000 → m |
-| `IR[1]` | Shore receiving inventory level | Divide by 1000 → m |
-| `IR[2]` | Measured flow | Raw value → m³/h; divide by 3600 → model m³/s |
-| `IR[3]` | Source pressure | Divide by 10 → kPa |
-| `IR[4]` | Valve position | Divide by 1000 → fraction open |
-| `IR[5]` | Pump speed | Divide by 1000 → normalized speed |
-| `IR[6]` | Aggregate pump electrical demand | Raw value → kW |
-| `DI[0]`, `DI[1]` | Valve-open and pump-running feedback | Boolean states |
-| `DI[2]`, `DI[3]` | Receiving high-high and source low-low | Protective/boundary conditions |
+| `IR[0]` | Niveau source du navire | Diviser par 1000 → m |
+| `IR[1]` | Niveau de stock réception à quai | Diviser par 1000 → m |
+| `IR[2]` | Débit mesuré | Valeur brute → m³/h ; diviser par 3600 → modèle m³/s |
+| `IR[3]` | Pression source | Diviser par 10 → kPa |
+| `IR[4]` | Position de vanne | Diviser par 1000 → fraction ouverte |
+| `IR[5]` | Vitesse de pompe | Diviser par 1000 → vitesse normalisée |
+| `IR[6]` | Demande électrique agrégée de la pompe | Valeur brute → kW |
+| `DI[0]`, `DI[1]` | Retours vanne ouverte et pompe en marche | États booléens |
+| `DI[2]`, `DI[3]` | High-high de réception et low-low de source | Conditions protectrices/limites |
 
-For example, an `IR[2]` of **1800** means **1800 m³/h**, or **0.5 m³/s**.
-This is arithmetic to practise; it is not an expected fixed output for your run.
-The [generated I/O map](../08-reference/generated-io-map.md) is the mapping authority.
+Par exemple, un `IR[2]` de **1800** signifie **1800 m³/h**, soit **0.5 m³/s**.
+C'est de l'arithmétique à pratiquer ; ce n'est pas une sortie fixe attendue pour
+ta exécution. La [carte E/S générée](../08-reference/generated-io-map.md) fait
+autorité pour le mapping.
 
-## Read the packet
+## Lire le paquet
 
-Open the saved PCAP in Wireshark. Filter on `tcp.port == 5020`. Because this lab
-uses a nondefault port, use **Analyze → Decode As** and select the Modbus/TCP
-dissector if Wireshark only shows TCP payload. Some versions label it `MBTCP`.
+Ouvre le PCAP enregistré dans Wireshark. Filtre sur `tcp.port == 5020`. Parce que
+ce lab utilise un port non par défaut, utilise **Analyze → Decode As** et
+sélectionne le dissecteur Modbus/TCP si Wireshark ne montre que la charge utile TCP.
+Certaines versions l'appellent `MBTCP`.
 
-![Constructed FC04 request and response returning raw flow value 1800](../assets/visuals/modbus-flow-read.svg)
+![Requête et réponse FC04 construites renvoyant la valeur brute de débit 1800](../assets/visuals/modbus-flow-read.svg)
 
-The Cargo script reads seven registers from address zero, so its FC04 response
-normally contains fourteen register-data bytes. Flow is the **third register**,
-not the first returned value. The illustration reads only address two to make
-the byte arithmetic easier to see.
+Le script Cargo lit sept registres à partir de l'adresse zéro, donc sa réponse FC04
+contient normalement quatorze octets de données de registre. Le débit est le
+**troisième registre**, pas la première valeur renvoyée. L'illustration ne lit que
+l'adresse deux pour rendre l'arithmétique des octets plus facile à voir.
 
-Find one matching request/response and record:
+Trouve une paire requête/réponse correspondante et note :
 
-1. Transaction identifier and Unit ID.
-2. Function code, start address and quantity.
-3. The two flow-register bytes and their unsigned integer value.
-4. The engineering units obtained from the I/O map.
+1. L'identifiant de transaction et le Unit ID.
+2. Le code de fonction, l'adresse de départ et la quantité.
+3. Les deux octets du registre de débit et leur valeur entière non signée.
+4. Les unités techniques obtenues à partir de la carte E/S.
 
-Also locate the valve holding-register write and pump coil write. Explain why
-a successful write acknowledgement alone does not prove valve travel or liquid flow.
+Repère aussi l'écriture du registre de holding de vanne et l'écriture de la bobine
+de pompe. Explique pourquoi un simple accusé de réception d'écriture réussi ne
+prouve ni la course de vanne ni l'écoulement de liquide.
 
-## 4. Compare two fault types
+## 4. Comparer deux types de panne
 
-First write predictions for the two cases below. The existing fault scenario
-establishes normal transfer, adds a +20% sensor bias, clears it, then simulates
-pump failure. It labels terminal observations `NORMAL`, `BIASED` and `PUMP-FAIL`.
+Écris d'abord des prédictions pour les deux cas ci-dessous. Le scénario de panne
+existant établit le transfert normal, ajoute un biais de capteur de +20%, l'efface,
+puis simule une panne de pompe. Il étiquette les observations du terminal
+`NORMAL`, `BIASED` et `PUMP-FAIL`.
 
-In terminal 1, sample the model API continuously:
+Dans le terminal 1, échantillonne l'API du modèle en continu :
 
 ```bash
 while true; do
@@ -123,39 +135,43 @@ while true; do
 done
 ```
 
-In terminal 2:
+Dans le terminal 2 :
 
 ```bash
 ./labctl demo cargo-fault
 ```
 
-| Case | Compare | Reasoning |
+| Cas | Comparer | Raisonnement |
 |---|---|---|
-| Normal transfer | `flow`, `flowMeasured`, register 2, tank levels | Establish the lagged measurement baseline |
-| +20% flow sensor bias | `flowMeasured` versus `flow` | Measured flow tends toward 1.2 × actual flow after lag; actual pumping is not increased by that bias |
-| Pump failure | `pumpCmd`, `pumpSpeed`, `pumpFeedback`, both flow values | Command can remain true while speed and actual transfer fall |
+| Transfert normal | `flow`, `flowMeasured`, registre 2, niveaux des bacs | Établis la baseline de mesure avec décalage |
+| Biais de capteur de débit +20% | `flowMeasured` versus `flow` | Le débit mesuré tend vers 1.2 × le débit réel après le décalage ; le pompage réel n'est pas augmenté par ce biais |
+| Panne de pompe | `pumpCmd`, `pumpSpeed`, `pumpFeedback`, les deux valeurs de débit | La commande peut rester vraie alors que la vitesse et le transfert réel chutent |
 
-The fault commands are instructor inputs: holding register 20 for bias and coil
-20 for pump failure. They are not ordinary PLC outputs and this exercise does not
-demonstrate an attacker gaining access. Repeat later through the appropriate
-registered experiment with its required evidence and claim boundary.
+Les commandes de panne sont des entrées d'instructeur : registre de holding 20 pour
+le biais et bobine 20 pour la panne de pompe. Ce ne sont pas des sorties PLC
+ordinaires et cet exercice ne montre pas un attaquant qui prend l'accès. Répète-le
+plus tard via l'expérience enregistrée appropriée, avec ses preuves requises et sa
+frontière de revendication.
 
-Stop the polling loop with Ctrl-C after the fault scenario has completed.
+Arrête la boucle d'interrogation avec Ctrl-C après que le scénario de panne est
+terminé.
 
-## 5. Check recovery and keep an explanation
+## 5. Vérifier la récupération et conserver une explication
 
-On normal completion, the Cargo fault demo clears its bias/pump-failure inputs,
-stops the pump and closes the valve. Poll Cargo state and confirm `pumpCmd=false`,
-`valveCommand=0`, `faultPumpFail=false` and `flowSensorBiasPct=0`.
-Allow physical state and measured flow to settle; they do not reset instantly.
+En fin d'exécution normale, la démo de panne Cargo efface ses entrées de
+biais/panne de pompe, arrête la pompe et ferme la vanne. Interroge l'état Cargo et
+confirme `pumpCmd=false`, `valveCommand=0`, `faultPumpFail=false` et
+`flowSensorBiasPct=0`. Laisse l'état physique et le débit mesuré se stabiliser ;
+ils ne se réinitialisent pas instantanément.
 
-If the command was interrupted, do not assume cleanup happened. Stop the temporary
-learning stack with `docker compose stop`, inspect the failure, and establish a
-known state before repeating. The PMS demo leaves generation running; stopping
-the learning stack ends that session without deleting its volumes.
+Si la commande a été interrompue, ne suppose pas que le nettoyage a eu lieu.
+Arrête le stack d'apprentissage temporaire avec `docker compose stop`, inspecte
+l'échec et établis un état connu avant de répéter. La démo PMS laisse la production
+en marche ; arrêter le stack d'apprentissage termine cette session sans supprimer
+ses volumes.
 
-Write four sentences: your initial hypothesis, the observation that supported or
-contradicted it, one decoded packet value, and one limit of the exercise.
-You are done when you can explain why a running indication alone cannot prove
-transfer. Continue to [OpenPLC commissioning](../04-build/openplc-editor-commissioning.md)
-to repeat the causal chain through actual controller logic.
+Écris quatre phrases : ton hypothèse initiale, l'observation qui l'a soutenue ou
+réfutée, une valeur de paquet décodée et une limite de l'exercice. Tu as terminé
+lorsque tu peux expliquer pourquoi une simple indication de marche ne prouve pas le
+transfert. Poursuis vers la [mise en service OpenPLC](../04-build/openplc-editor-commissioning.md)
+pour répéter la chaîne causale via la logique réelle du contrôleur.

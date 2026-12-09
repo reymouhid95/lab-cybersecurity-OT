@@ -1,12 +1,12 @@
-# Integrated Scenario — Generator Trip During Cargo Transfer
+# Scénario intégré — Déclenchement du générateur pendant un transfert Cargo
 
-## Primary visual
+## Visuel principal
 
-The primary visual for this scenario is the **measured event timeline from the run**: Cargo pump electrical demand, PMS frequency/reserve/generator state, alarms and the corresponding PCAP/Zeek timestamps. Generate it from evidence rather than using a static cartoon.
+Le visuel principal de ce scénario est la **timeline d'événement mesurée issues de l'exécution** : demande électrique de la pompe Cargo, fréquence/réserves/état des générateurs du PMS, alarmes et les horodatages PCAP/Zeek correspondants. Génère-le à partir des preuves plutôt que d'utiliser un dessin statique.
 
-This exercise proves that the three software layers are not independent dashboards.
+Cet exercice prouve que les trois couches logicielles ne sont pas des tableaux de bord indépendants.
 
-The **Cargo process produces a calculated electrical load**, the PMS sees that load, and the PMS can remove Cargo power.
+**Le processus Cargo produit une charge électrique calculée**, le PMS voit cette charge, et le PMS peut couper l'alimentation Cargo.
 
 ## Architecture
 
@@ -26,30 +26,30 @@ Vessel Coordinator
 Cargo FMU
 ```
 
-## Pre-PLC integrated commissioning
+## Mise en service intégrée pré-PLC
 
-Start the process layer:
+Démarre la couche processus :
 
 ```bash
 ./labctl build
 ```
 
-Capture Cargo and PMS traffic in separate terminals if desired:
+Capture le trafic Cargo et PMS dans des terminaux séparés si tu le souhaites :
 
 ```bash
 ./labctl capture cargo modbus
 ./labctl capture pms modbus
 ```
 
-Run:
+Lance :
 
 ```bash
 ./labctl demo vessel
 ```
 
-This commissioning exercise deliberately bypasses the PLCs and proves the **cross-system process/I/O dependency** first.
+Cet exercice de mise en service contourne volontairement les PLC et prouve d'abord la **dépendance processus/E/S inter-systèmes**.
 
-Expected narrative:
+Narration attendue :
 
 ```text
 Generator 1 starts
@@ -70,9 +70,9 @@ Generator 1 starts
 → pump/flow recover
 ```
 
-## After OpenPLC commissioning
+## Après la mise en service d'OpenPLC
 
-Repeat the same operating story through:
+Répète la même histoire d'exploitation via :
 
 ```text
 operator HMI
@@ -81,26 +81,26 @@ operator HMI
 → process models
 ```
 
-The final evidence package should contain:
+Le dossier de preuves final devrait contenir :
 
-- Cargo Modbus PCAP,
-- PMS Modbus PCAP,
-- alarm chronicle,
-- Cargo/PMS process state,
-- PLC online state,
-- historian trend,
-- written incident timeline.
+- le PCAP Modbus Cargo,
+- le PCAP Modbus PMS,
+- la chronique des alarmes,
+- l'état processus Cargo/PMS,
+- l'état en ligne du PLC,
+- la tendance historian,
+- la timeline d'incident écrite.
 
-## What the scenario teaches
+## Ce que le scénario enseigne
 
-### Dependency
-Cargo transfer depends on electrical availability.
+### Dépendance
+Le transfert Cargo dépend de la disponibilité électrique.
 
-### Context
-A Cargo flow loss can be caused by the power system; it is not automatically a Cargo PLC fault.
+### Contexte
+Une perte de débit Cargo peut être causée par le système électrique ; ce n'est pas automatiquement une panne du PLC Cargo.
 
-### Correlation
-Two domains must be placed on one timeline.
+### Corrélation
+Deux domaines doivent être placés sur une seule timeline.
 
-### Architecture specificity
-This scenario does not claim that a generator trip directly removes mechanical shaft propulsion in the selected profile.
+### Spécificité d'architecture
+Ce scénario n'affirme pas qu'un déclenchement de générateur retire directement la propulsion mécanique par arbre dans le profil sélectionné.

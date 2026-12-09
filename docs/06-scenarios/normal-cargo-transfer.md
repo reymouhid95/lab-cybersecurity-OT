@@ -1,15 +1,16 @@
-# Scenario — Normal Cargo Transfer
+# Scénario — Transfert Cargo normal
 
-For your first direct-I/O learning session, use the
-[guided Cargo investigation](first-cargo-investigation.md): it includes power
-setup, exact commands, register decoding and expected observations. This page
-describes the later commissioned PLC sequence and its evidence requirements.
+Pour ta première session d'apprentissage en E/S direct, utilise
+l'[enquête Cargo guidée](first-cargo-investigation.md) : elle inclut la mise en
+place de l'alimentation, les commandes exactes, le décodage des registres et les
+observations attendues. Cette page décrit la séquence PLC mise en service
+ultérieure et ses exigences de preuves.
 
-## Objective
+## Objectif
 
-Prove the expected state transition.
+Prouver la transition d'état attendue.
 
-## Initial state
+## État initial
 
 ```text
 pump command = OFF
@@ -21,9 +22,9 @@ destination level stable
 
 ## Action
 
-Enable transfer mode and request valve/pump operation.
+Active le mode de transfert et demande l'opération vanne/pompe.
 
-## Expected sequence
+## Séquence attendue
 
 ```text
 valve command
@@ -35,12 +36,12 @@ valve command
 → destination level rises
 ```
 
-## Evidence
+## Preuves
 
-Collect:
-- Modbus packet sequence,
-- PLC online state,
-- process-runtime state,
-- historian trend.
+Collecte :
+- la séquence de paquets Modbus,
+- l'état en ligne du PLC,
+- l'état process-runtime,
+- la tendance historian.
 
-The scenario is complete only if all four tell the same story.
+Le scénario n'est complet que si les quatre racontent la même histoire.

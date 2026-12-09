@@ -1,21 +1,21 @@
-# NMEA 0183 and NMEA 2000
+# NMEA 0183 et NMEA 2000
 
-## Visual tour
+## Visite visuelle
 
-Compare the official public NMEA descriptions:
+Compare les descriptions publiques officielles de la NMEA :
 
 - NMEA 0183: https://www.nmea.org/nmea-0183.html
 - NMEA 2000: https://www.nmea.org/nmea-2000.html
 
-**Notice:** 0183 is a serial talker/listener interface while NMEA 2000 is CAN-based and multi-device. The lab deliberately does not flatten both into “UDP navigation data.”
+**Remarque :** 0183 est une interface série talker/listener tandis que NMEA 2000 est basé sur CAN et multi-appareils. Le lab ne réduit pas volontairement les deux à des « données de navigation UDP ».
 
-These are different technologies.
+Ce sont des technologies différentes.
 
 ## NMEA 0183
 
-NMEA describes NMEA 0183 as a one-way serial interface from a single talker to one or more listeners.
+La NMEA décrit NMEA 0183 comme une interface série à sens unique, d'un talker unique vers un ou plusieurs listeners.
 
-Software-only path:
+Chemin entièrement logiciel :
 
 ```text
 recorded NMEA log
@@ -24,11 +24,11 @@ recorded NMEA log
 → navigation client
 ```
 
-The data source is a recorded NMEA stream, not newly generated coordinates.
+La source de données est un flux NMEA enregistré, pas des coordonnées générées à la volée.
 
-This is a **replay exercise**.
+C'est un exercice de **replay**.
 
-With hardware later:
+Avec du matériel plus tard :
 
 ```text
 GNSS receiver
@@ -38,19 +38,19 @@ GNSS receiver
 
 ## NMEA 2000
 
-NMEA describes NMEA 2000 as a CAN-based, bidirectional, multi-device marine network.
+La NMEA décrit NMEA 2000 comme un réseau maritime multi-appareils, bidirectionnel et basé sur CAN.
 
-A pure software exercise can teach CAN mechanics using SocketCAN, but that is not the same as owning a certified NMEA 2000 device or reproducing the licensed standard.
+Un exercice entièrement logiciel peut enseigner la mécanique CAN avec SocketCAN, mais ce n'est pas la même chose que de posséder un périphérique NMEA 2000 certifié ni de reproduire la norme sous licence.
 
-The course therefore treats NMEA 2000 as:
-- architectural reference,
-- CAN/networking lesson,
-- optional hardware extension.
+Le cours traite donc NMEA 2000 comme :
+- référence architecturale,
+- leçon CAN/réseautage,
+- extension matérielle optionnelle.
 
-## Remember it
+## À retenir
 
-**0183 = serial talker/listener. NMEA 2000 = CAN-based multi-device network.** Similar marine purpose does not mean same protocol model.
+**0183 = talker/listener série. NMEA 2000 = réseau multi-appareils basé sur CAN.** Un usage maritime similaire ne signifie pas le même modèle de protocole.
 
-## Explain it in 60 seconds
+## Explique-le en 60 secondes
 
-Explain why replaying a recorded NMEA 0183 log is useful but is not a live GNSS sensor.
+Explique pourquoi rejouer un journal NMEA 0183 enregistré (replay) est utile mais ne remplace pas un capteur GNSS vivant.

@@ -1,10 +1,10 @@
-# Scenario — Process Integrity Investigation
+# Scénario — Enquête d'intégrité du processus
 
-The point is not to create an “attack.”
+Le but n'est pas de créer une « attaque ».
 
-The point is to investigate disagreement.
+Le but est d'enquêter sur un désaccord.
 
-Examples:
+Exemples :
 
 ```text
 pump command ON
@@ -12,21 +12,21 @@ pump feedback ON
 flow remains zero
 ```
 
-or:
+ou :
 
 ```text
 valve command OPEN
 valve feedback CLOSED
 ```
 
-Questions:
+Questions :
 
-1. Is the PLC command correct?
-2. Did Modbus carry the command?
-3. Did the I/O state change?
-4. Did the process model receive the input?
-5. Is the feedback path correct?
-6. Did OPC UA expose the same state?
-7. Does the historian timeline match?
+1. La commande PLC est-elle correcte ?
+2. Modbus a-t-il transporté la commande ?
+3. L'état E/S a-t-il changé ?
+4. Le modèle de processus a-t-il reçu l'entrée ?
+5. Le chemin de retour est-il correct ?
+6. OPC UA expose-t-il le même état ?
+7. La timeline historian correspond-elle ?
 
-This investigation method transfers directly to hardware labs later.
+Cette méthode d'enquête se transfère directement vers les labs matériels plus tard.

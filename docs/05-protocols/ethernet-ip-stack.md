@@ -1,6 +1,6 @@
-# Ethernet / IP / TCP — The Layers Under the Lab
+# Ethernet / IP / TCP — les couches sous le lab
 
-## Memory model
+## Modèle de mémoire
 
 ```text
 Ethernet: who is on this local network?
@@ -9,14 +9,14 @@ TCP: how do we deliver an ordered stream?
 Application protocol: what does the message mean?
 ```
 
-## Worked example — one Modbus read
+## Exemple résolu — une lecture Modbus
 
-A Wireshark frame can simultaneously contain:
+Une trame Wireshark peut contenir simultanément :
 
-1. Ethernet source/destination MAC,
+1. adresse MAC source/destination Ethernet,
 2. IPv4 source/destination,
-3. TCP source port → destination port 5020,
-4. Modbus/TCP MBAP header,
-5. function code and register request.
+3. port TCP source → port destination 5020,
+4. en-tête Modbus/TCP MBAP,
+5. code de fonction et requête de registre.
 
-Do not stop at “port 502”. Follow the frame until you can name the exact process variable returned by that register.
+Ne t'arrête pas au « port 502 ». Suis la trame jusqu'à pouvoir nommer la variable de processus exacte renvoyée par ce registre.

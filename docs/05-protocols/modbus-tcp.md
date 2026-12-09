@@ -1,23 +1,23 @@
 # Modbus TCP
 
-## Visual tour
+## Visite visuelle
 
-Open the Modbus Organization specifications while reading this chapter: https://www.modbus.org/modbus-specifications
+Ouvre les spécifications de la Modbus Organization pendant que tu lis ce chapitre : https://www.modbus.org/modbus-specifications
 
-Then capture a transaction from this lab and decode it in Wireshark. The actual packet is the primary visual: Ethernet → IP → TCP → MBAP → function → address → data → process meaning.
+Puis capture une transaction de ce lab et décode-la dans Wireshark. Le paquet réel est le visuel principal : Ethernet → IP → TCP → MBAP → fonction → adresse → donnée → signification de processus.
 
-Official specifications are published by the Modbus Organization.
+Les spécifications officielles sont publiées par la Modbus Organization.
 
-## What Modbus solves
+## Ce que Modbus résout
 
-It gives clients and servers a simple data model for:
+Il donne aux clients et aux serveurs un modèle de données simple pour :
 
-- coils,
-- discrete inputs,
-- input registers,
-- holding registers.
+- les bobines,
+- les entrées discrètes,
+- les registres d'entrée,
+- les registres de maintien.
 
-## Modbus TCP structure
+## Structure de Modbus TCP
 
 ```text
 Ethernet
@@ -31,15 +31,15 @@ MBAP header
 Function code + data
 ```
 
-## MBAP header
+## En-tête MBAP
 
-Contains:
+Contient :
 - Transaction Identifier
 - Protocol Identifier
 - Length
 - Unit Identifier
 
-## Functions used in the lab
+## Fonctions utilisées dans le lab
 
 - FC01 — Read Coils
 - FC02 — Read Discrete Inputs
@@ -48,41 +48,41 @@ Contains:
 - FC05 — Write Single Coil
 - FC06 — Write Single Register
 
-## Why the device map matters
+## Pourquoi la carte des périphériques compte
 
-Address `0` has no universal meaning.
+L'adresse `0` n'a pas de signification universelle.
 
-In our virtual I/O device:
+Dans notre périphérique d'I/O virtuel :
 
 ```text
 Input Register 0 = source level
 ```
 
-because **we define and document that I/O map**.
+parce que **nous définissons et documentons cette carte I/O**.
 
-On a real device, the manufacturer manual is the source of truth.
+Sur un vrai périphérique, le manuel du fabricant fait foi.
 
-## Wireshark walkthrough
+## Démarche Wireshark
 
-Capture:
+Capture :
 
 ```bash
 tcpdump -nn -s0 -w evidence/modbus.pcap tcp port 5020
 ```
 
-Open in Wireshark:
+Ouvre dans Wireshark :
 
 ```text
 modbus
 ```
 
-Correlate one write and one read with the process model.
+Corrélise une écriture et une lecture avec le modèle de processus.
 
-## Worked example — read Cargo flow
+## Exemple résolu — lire le flux Cargo
 
-In this lab, Cargo Input Register 2 represents the lagged measured transfer flow. The I/O configuration defines the raw scaling.
+Dans ce lab, le Cargo Input Register 2 représente le flux de transfert mesuré décalé. La configuration I/O définit l'échelle brute.
 
-The reader should trace:
+Le lecteur doit tracer :
 
 ```text
 Modelica flowMeasured
@@ -93,16 +93,16 @@ Modelica flowMeasured
 → OPC UA/HMI/historian
 ```
 
-Capture the packet, locate function code 04 and the returned register bytes, then compare the decoded value with `curl http://127.0.0.1:8100/state`.
+Capture le paquet, localise le code de fonction 04 et les octets de registre renvoyés, puis compare la valeur décodée avec `curl http://127.0.0.1:8100/state`.
 
-## 60-second explain-back
+## Ré-explication en 60 secondes
 
-Explain why `Input Register 2` means Cargo flow **only in this I/O contract**, not in Modbus generally.
+Explique pourquoi `Input Register 2` signifie le flux Cargo **uniquement dans ce contrat I/O**, et pas de manière générale dans Modbus.
 
-## Remember it
+## À retenir
 
-**Modbus carries an operation on a data object; the device map gives it physical meaning.**
+**Modbus porte une opération sur un objet de données ; la carte des périphériques lui donne une signification physique.**
 
-## Explain it in 60 seconds
+## Explique-le en 60 secondes
 
-Explain one captured FC04 response from Ethernet through the register value to the process variable.
+Explique une réponse FC04 capturée, d'Ethernet jusqu'à la valeur du registre puis jusqu'à la variable de processus.

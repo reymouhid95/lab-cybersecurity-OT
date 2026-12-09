@@ -1,10 +1,10 @@
-# Scenario — Safety Event
+# Scénario — Événement de sécurité
 
-The software testbed includes a separate safety state.
+Le banc d'essai logiciel inclut un état de sécurité distinct.
 
-A process-high condition can latch a shutdown request.
+Une condition de haut processus peut verrouiller une demande d'arrêt.
 
-## Expected action
+## Action attendue
 
 ```text
 process high-high
@@ -14,6 +14,6 @@ process high-high
 → valve closes
 ```
 
-The exercise teaches cause-and-effect and separation.
+L'exercice enseigne la causalité et la séparation.
 
-It must not be confused with a class-approved or SIL-rated safety system.
+Il ne doit pas être confondu avec un système de sécurité homologué ou noté SIL.

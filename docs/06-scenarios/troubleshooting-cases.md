@@ -1,73 +1,73 @@
-# Troubleshooting Cases
+# Cas de dépannage
 
-These cases are designed to force evidence-driven reasoning.
+Ces cas sont conçus pour forcer un raisonnement guidé par les preuves.
 
-## Case 1 — Pump command but no flow
+## Cas 1 — Commande de pompe mais aucun débit
 
-**Symptoms**
-- pump command true,
-- pump feedback true or ambiguous,
-- measured flow near zero.
+**Symptômes**
+- commande de pompe vraie,
+- retour de pompe vrai ou ambigu,
+- débit mesuré proche de zéro.
 
-**Possible layers**
-- pump model fault,
-- valve not actually open,
-- source depleted,
-- flow measurement bias,
-- I/O mapping issue.
+**Couches possibles**
+- panne du modèle de pompe,
+- vanne pas réellement ouverte,
+- source épuisée,
+- biais de mesure de débit,
+- problème de mapping E/S.
 
-**Evidence order**
-1. PLC command.
-2. Modbus write.
-3. valve/pump feedback.
-4. FMU state.
-5. flow input register.
-6. historian timeline.
+**Ordre des preuves**
+1. Commande PLC.
+2. Écriture Modbus.
+3. Retour vanne/pompe.
+4. État FMU.
+5. Registre d'entrée de débit.
+6. Timeline historian.
 
-## Case 2 — Valve command with missing feedback
+## Cas 2 — Commande de vanne avec retour manquant
 
-Look for actuator dynamics versus stuck-valve fault. A valve can require time to reach position, so an immediate mismatch is not necessarily a fault. This introduces **alarm delay/debounce** thinking.
+Cherche la dynamique de l'actionneur face à la panne de vanne coincée. Une vanne peut nécessiter du temps pour atteindre sa position, donc un désaccord immédiat n'est pas nécessairement une panne. Cela introduit la réflexion sur le **délai/anti-rebond d'alarme**.
 
-## Case 3 — Flow value disagrees with levels
+## Cas 3 — La valeur de débit contredit les niveaux
 
-Inject flow-sensor bias. The source/destination levels continue according to actual hydraulic flow while the measured flow is biased.
+Injecte un biais de capteur de débit. Les niveaux source/destination continuent selon le débit hydraulique réel tandis que le débit mesuré est biaisé.
 
-Question:
-> Which independent process variables can reveal that the measurement is inconsistent?
+Question :
+> Quelles variables processus indépendantes peuvent révéler que la mesure est incohérente ?
 
-## Case 4 — Generator loss
+## Cas 4 — Perte de générateur
 
-Trip Gen 1 under high demand. Observe:
-- frequency response,
-- reserve,
-- Gen 2 start/close sequence,
-- load shedding,
-- alarm chronology.
+Déclenche Gen 1 sous forte demande. Observe :
+- la réponse en fréquence,
+- les réserves,
+- la séquence démarrage/fermeture de Gen 2,
+- le délestage,
+- la chronologie des alarmes.
 
-## Case 5 — Premature breaker command
+## Cas 5 — Commande de disjoncteur prématurée
 
-The breaker command can be true while breaker feedback remains false until generator readiness exists.
+La commande de disjoncteur peut être vraie alors que le retour du disjoncteur reste faux tant que la disponibilité du générateur n'existe pas.
 
-This is the electrical equivalent of command versus feedback in Cargo.
+C'est l'équivalent électrique de la commande face au retour dans le Cargo.
 
-## Case 6 — Propulsion low lube
+## Cas 6 — Lubrification basse en propulsion
 
-Fail the lube pump while engine is loaded. Track:
-- pressure decay,
-- alarm activation,
-- protective trip,
-- RPM decay,
-- vessel-speed lag.
+Fais tomber la pompe de lubrification alors que le moteur est chargé. Suis :
+- la décroissance de pression,
+- l'activation de l'alarme,
+- le déclenchement protecteur,
+- la décroissance des RPM,
+- le décalage de la vitesse du navire.
 
-## Case 7 — Historian goes stale
+## Cas 7 — Historian devient périmé
 
-Stop the OPC UA source or Telegraf. Process control continues while historical visibility stops.
+Arrête la source OPC UA ou Telegraf. Le contrôle du processus continue tandis que la visibilité historique s'arrête.
 
-Question:
-> Is this a process failure or an observability failure?
+Question :
+> S'agit-il d'une panne de processus ou d'une panne d'observabilité ?
 
-## Case 8 — Unexpected Modbus source
+## Cas 8 — Source Modbus inattendue
 
-Capture a Modbus request from a client that is not the expected PLC address.
+Capture une requête Modbus provenant d'un client qui n'est pas l'adresse PLC attendue.
 
-The detection is cyber-relevant because it violates the expected conduit, but you still validate whether process state changed.
+Cette détection est pertinente sur le plan cyber parce qu'elle viole le conduit attendu, mais tu valides quand même si l'état du processus a changé.

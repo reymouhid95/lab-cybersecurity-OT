@@ -1,30 +1,30 @@
-# Cross-Domain Operational Event — Power, Cargo and Propulsion Auxiliaries
+# Événement opérationnel inter-domaines — Puissance, Cargo et auxiliaires de propulsion
 
-## Primary visual
+## Visuel principal
 
-Use the actual synchronized Cargo/PMS/Propulsion event timeline and packet evidence from the experiment. A static architecture figure is not evidence of cross-system behavior.
+Utilise la timeline synchronisée réelle de l'événement Cargo/PMS/Propulsion ainsi que les preuves de paquets issues de l'expérience. Une figure d'architecture statique n'est pas une preuve de comportement inter-systèmes.
 
-This exercise is the first scenario where the three executable domains influence one another.
+Cet exercice est le premier scénario où les trois domaines exécutables influencent l'un l'autre.
 
-## Selected vessel profile
+## Profil de navire sélectionné
 
-The training profile represents **mechanical main propulsion**.
+Le profil d'entraînement représente une **propulsion principale mécanique**.
 
-Therefore:
+Par conséquent :
 
 ```text
 Main shaft propulsion ≠ main PMS propulsion load
 ```
 
-The PMS supplies:
+Le PMS fournit :
 
-- Cargo pump electrical demand,
-- propulsion/machinery auxiliary electrical demand,
-- hotel/auxiliary vessel load.
+- la demande électrique des pompes Cargo,
+- la demande électrique des auxiliaires de propulsion/machine,
+- la charge hôtelière/auxiliaire du navire.
 
-This avoids incorrectly modelling a mechanically propelled ship as an electric-propulsion vessel.
+Cela évite de modéliser à tort un navire à propulsion mécanique comme un navire à propulsion électrique.
 
-## Cross-system dependency
+## Dépendance inter-systèmes
 
 ```text
 Cargo pump power ─────────────┐
@@ -35,53 +35,53 @@ Propulsion auxiliary load → PMS bus
                               └── Propulsion auxiliary power available
 ```
 
-## First run: process/I/O commissioning path
+## Première exécution : chemin de mise en service processus/E/S
 
-Start the model/I/O layer:
+Démarre la couche modèle/E/S :
 
 ```bash
 ./labctl build
 ```
 
-Capture at least Cargo and PMS Modbus traffic in separate terminals if desired:
+Capture au moins le trafic Modbus Cargo et PMS dans des terminaux séparés si tu le souhaites :
 
 ```bash
 ./labctl capture cargo modbus
 ./labctl capture pms modbus
 ```
 
-Run:
+Lance :
 
 ```bash
 ./labctl demo vessel
 ```
 
-This intentionally bypasses OpenPLC. Its purpose is to validate physics, I/O and cross-system dependencies before adding controller behavior.
+Cela contourne volontairement OpenPLC. Le but est de valider la physique, les E/S et les dépendances inter-systèmes avant d'ajouter le comportement du contrôleur.
 
-The scenario writes a structured timeline to:
+Le scénario écrit une timeline structurée vers :
 
 ```text
 evidence/live/vessel/commissioning-timeline.jsonl
 ```
 
-Each phase records:
+Chaque phase enregistre :
 
-- Cargo registers/feedback,
-- PMS registers/feedback,
-- Propulsion registers/feedback,
-- Vessel Coordinator links,
-- current alarm state.
+- les registres/retours Cargo,
+- les registres/retours PMS,
+- les registres/retours de propulsion,
+- les liens Vessel Coordinator,
+- l'état d'alarme courant.
 
-## Phase 0 — known neutral state
+## Phase 0 — état neutre connu
 
-Expected:
+Attendu :
 
-- no generators connected,
-- no Cargo transfer,
-- engine stopped,
-- process values at their initial dynamic state.
+- aucun générateur connecté,
+- aucun transfert Cargo,
+- moteur à l'arrêt,
+- valeurs processus à leur état dynamique initial.
 
-## Phase 1 — establish electrical bus
+## Phase 1 — établir le bus électrique
 
 ```text
 Gen 1 start
@@ -92,9 +92,9 @@ Gen 1 start
 → hotel load applied
 ```
 
-Verify the PMS measurements and breaker feedback.
+Vérifie les mesures PMS et le retour du disjoncteur.
 
-## Phase 2 — propulsion pre-lube
+## Phase 2 — pré-lubrification de propulsion
 
 ```text
 PMS bus
@@ -105,11 +105,11 @@ PMS bus
 → PMS external auxiliary load rises
 ```
 
-The main shaft is still mechanical; only the auxiliary load is coupled electrically.
+L'arbre principal reste mécanique ; seul le chargement auxiliaire est couplé électriquement.
 
-## Phase 3 — engine and Cargo operation
+## Phase 3 — moteur et opération Cargo
 
-Propulsion:
+Propulsion :
 
 ```text
 pre-lube healthy
@@ -118,7 +118,7 @@ pre-lube healthy
 → RPM / torque / vessel-speed response
 ```
 
-Cargo:
+Cargo :
 
 ```text
 valve command
@@ -130,15 +130,15 @@ valve command
 → PMS external Cargo load
 ```
 
-At this point the electrical system should carry hotel + Cargo + machinery auxiliary demand.
+À ce stade, le système électrique devrait porter la demande hôtelière + Cargo + auxiliaires machine.
 
-## Phase 4 — loss of Generator 1 before standby redundancy
+## Phase 4 — perte du Générateur 1 avant la redondance de secours
 
-Generator 2 has been started but its breaker is not yet closed.
+Le Générateur 2 a été démarré, mais son disjoncteur n'est pas encore fermé.
 
-Trip Generator 1.
+Déclenche le Générateur 1.
 
-Expected dependency propagation:
+Propagation de dépendance attendue :
 
 ```text
 Gen 1 trip
@@ -152,15 +152,15 @@ and
 → propulsion auxPowerAvailable = false
 ```
 
-The engine-driven lube contribution may preserve lubrication once the engine is already turning; the pre-lube electric dependency is still visible in the machinery model. This is a modelling choice documented in `model-assumptions.md`.
+La contribution de lubrification entraînée par le moteur peut préserver la lubrification une fois que le moteur tourne déjà ; la dépendance électrique de pré-lubrification reste visible dans le modèle machine. Il s'agit d'un choix de modélisation documenté dans `model-assumptions.md`.
 
-## Phase 5 — Generator 2 recovery
+## Phase 5 — récupération du Générateur 2
 
-Wait until Gen 2 is ready and the model's simplified sync permissive is true.
+Attends que Gen 2 soit prêt et que la condition de synchronisation simplifiée du modèle soit vraie.
 
-Close its breaker.
+Ferme son disjoncteur.
 
-Expected:
+Attendu :
 
 ```text
 bus restored
@@ -169,11 +169,11 @@ bus restored
 → process state stabilizes
 ```
 
-## Second run: final PLC-controlled exercise
+## Deuxième exécution : exercice final piloté par le PLC
 
-After all three OpenPLC projects are commissioned, repeat the event through controller logic instead of the commissioning client.
+Après la mise en service des trois projets OpenPLC, répète l'événement via la logique du contrôleur au lieu du client de mise en service.
 
-Now compare:
+Compare maintenant :
 
 ```text
 controller decision
@@ -184,15 +184,15 @@ controller decision
 ↔ historian
 ```
 
-## Investigation questions
+## Questions d'enquête
 
-1. Which subsystem is the initiating cause?
-2. Which subsystem is merely showing a consequence?
-3. Which Modbus messages were commands versus measurements?
-4. Did the alarm chronology preserve the causal order?
-5. Did historical visibility remain available during the power event?
-6. What would be different on a diesel-electric / electric-propulsion vessel profile?
+1. Quel sous-système en est la cause initiatrice ?
+2. Quel sous-système se contente d'afficher une conséquence ?
+3. Quels messages Modbus étaient des commandes et lesquels des mesures ?
+4. La chronologie des alarmes a-t-elle préservé l'ordre causal ?
+5. La visibilité historique est-elle restée disponible pendant l'événement électrique ?
+6. Qu'est-ce qui serait différent sur un profil de navire diesel-électrique / à propulsion électrique ?
 
-## Evidence workbook
+## Cahier des preuves
 
-Complete `cross-layer-evidence-workbook.md` using the generated timeline and PCAPs.
+Complète `cross-layer-evidence-workbook.md` à partir de la timeline générée et des PCAP.

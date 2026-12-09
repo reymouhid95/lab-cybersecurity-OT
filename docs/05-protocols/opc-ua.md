@@ -1,59 +1,59 @@
 # OPC UA
 
-## Visual tour
+## Visite visuelle
 
-Use the OPC Foundation's OPC UA architecture overview: https://opcfoundation.org/about/opc-technologies/opc-ua/
+Utilise la présentation de l'architecture OPC UA de l'OPC Foundation : https://opcfoundation.org/about/opc-technologies/opc-ua/
 
-Then browse the running OpenPLC server. The teaching visual is the live address space: NodeId, namespace, DataType, value, status/Quality and timestamp — not a decorative pipeline.
+Puis parcours le serveur OpenPLC en cours d'exécution. Le visuel pédagogique, c'est l'espace d'adresses en direct : NodeId, namespace, DataType, valeur, status/Quality et horodatage — pas un pipeline décoratif.
 
-OpenPLC Runtime includes an OPC UA plugin and current public documentation describes support for server-side variables, authentication, security profiles and PLC value synchronization.
+OpenPLC Runtime inclut un plugin OPC UA et la documentation publique actuelle décrit la prise en charge des variables côté serveur, de l'authentification, des profils de sécurité et de la synchronisation des valeurs du PLC.
 
-## Key concepts
+## Concepts clés
 
-### Address space
-The hierarchical information model exposed by the server.
+### Espace d'adresses
+Le modèle d'information hiérarchique exposé par le serveur.
 
-### Node
-An object or variable in the address space.
+### Nœud
+Un objet ou une variable dans l'espace d'adresses.
 
 ### NodeId
-The identifier for a node.
+L'identifiant d'un nœud.
 
 ### Namespace
-A mechanism for avoiding naming collisions.
+Un mécanisme pour éviter les collisions de noms.
 
-### Data type
-Examples:
+### Type de données
+Exemples :
 - Boolean
 - Int16
 - Float
 - String
 
 ### Quality / status
-An OPC UA value is more than a number. Status can tell the consumer whether the data is trustworthy.
+Une valeur OPC UA est plus qu'un nombre. Le status indique au consommateur si les données sont dignes de confiance.
 
 ### Timestamp
-A value can include source/server timing information.
+Une valeur peut inclure des informations de temporisation source/serveur.
 
-## Security
+## Sécurité
 
-OPC UA can use:
-- certificates,
-- username/password,
-- security policies,
-- signing,
-- encryption.
+OPC UA peut utiliser :
+- les certificats,
+- le nom d'utilisateur/mot de passe,
+- les politiques de sécurité,
+- la signature,
+- le chiffrement.
 
-The teaching lab should progress from simple connectivity to certificate-based trust rather than permanently leaving the server in the least-secure mode.
+Le lab pédagogique doit progresser d'une connectivité simple vers une confiance basée sur les certificats, plutôt que de laisser le serveur en permanence dans le mode le moins sûr.
 
 
-## Practical observation workflow
+## Flux de travail d'observation pratique
 
-### 1 — Browse the server
+### 1 — Parcourir le serveur
 
-After deploying the OpenPLC project, use an OPC UA browser/client to inspect the actual server.
+Après le déploiement du projet OpenPLC, utilise un navigateur/client OPC UA pour inspecter le serveur réel.
 
-Record:
+À noter :
 
 ```text
 Endpoint
@@ -67,13 +67,13 @@ Status / Quality
 Timestamp
 ```
 
-Do not treat the sample names in `historian/telegraf.conf` as commissioned until they match the deployed server.
+Ne considère pas les noms d'exemple dans `historian/telegraf.conf` comme mis en service tant qu'ils ne correspondent pas au serveur déployé.
 
-### 2 — Compare controller and OPC UA state
+### 2 — Comparer l'état du contrôleur et celui d'OPC UA
 
-Select one point such as flow.
+Sélectionne un point, par exemple le débit.
 
-Verify:
+Vérifie :
 
 ```text
 PLC online value
@@ -81,27 +81,27 @@ PLC online value
 OPC UA value
 ```
 
-If they disagree, stop and identify which mapping is wrong before starting the historian.
+S'ils diffèrent, arrête-toi et identifie quel mapping est faux avant de démarrer le historian.
 
-### 3 — Observe the network session
+### 3 — Observer la session réseau
 
-Capture the PLC/historian conduit:
+Capture le conduit PLC/historian :
 
 ```bash
 ./labctl capture cargo opcua
 ```
 
-This starts a packet-capture sidecar that **shares the Cargo PLC network namespace**. That detail matters: a normal container attached to the same Docker bridge would not be a reliable passive tap for unicast traffic between other containers.
+Cela démarre un sidecar de capture de paquets qui **partage le namespace réseau du PLC Cargo**. Ce détail importe : un conteneur normal attaché au même bridge Docker ne serait pas un TAP passif fiable pour le trafic unicast entre autres conteneurs.
 
-Open the capture in Wireshark and identify the OPC UA TCP conversation.
+Ouvre la capture dans Wireshark et identifie la conversation OPC UA sur TCP.
 
-### 4 — Historian test
+### 4 — Test du historian
 
-Start Telegraf only after the NodeIds have been verified.
+Démarre Telegraf uniquement après la vérification des NodeId.
 
-Then stop OpenPLC temporarily.
+Puis arrête OpenPLC temporairement.
 
-Expected:
+Attendu :
 
 ```text
 no fresh OPC UA samples
@@ -109,27 +109,27 @@ no fresh OPC UA samples
 → no substitute process values
 ```
 
-The failure behavior is part of the lesson.
+Le comportement de panne fait partie de la leçon.
 
-## Worked example — discover, do not guess
+## Exemple résolu — découvre, ne devine pas
 
-1. Deploy the Cargo PLC project.
-2. Browse its live OPC UA server.
-3. Find the `Flow_m3h` node by BrowseName.
-4. Record NodeId, namespace, DataType, Status/Quality and timestamps.
-5. Generate the verified historian binding plan.
-6. Stop the operations-side OPC UA path and prove fresh historian samples stop while the Cargo Modbus control conduit remains available.
+1. Déploie le projet PLC Cargo.
+2. Parcours son serveur OPC UA en direct.
+3. Trouve le nœud `Flow_m3h` par BrowseName.
+4. Note NodeId, namespace, DataType, Status/Quality et horodatages.
+5. Génère le plan de liaison historian vérifié.
+6. Arrête le chemin OPC UA côté opérations et prouve que les échantillons frais du historian s'arrêtent alors que le conduit de contrôle Modbus du Cargo reste disponible.
 
-The important lesson is that a number without provenance, quality and freshness is not sufficient supervisory evidence.
+La leçon importante : un nombre sans provenance, sans qualité et sans fraîcheur n'est pas une preuve de supervision suffisante.
 
-## 60-second explain-back
+## Ré-explication en 60 secondes
 
-Explain why OPC UA is more than “Modbus with security”: it provides discovery, an address space/information model, typed nodes, services, subscriptions/events and security mechanisms.
+Explique pourquoi OPC UA est plus que « Modbus avec de la sécurité » : il fournit la découverte, un espace d'adresses/modèle d'information, des nœuds typés, des services, des abonnements/événements et des mécanismes de sécurité.
 
-## Remember it
+## À retenir
 
-**OPC UA publishes an information model, not just register numbers.** Keep NodeId, type, status/Quality and time together.
+**OPC UA publie un modèle d'information, pas seulement des numéros de registre.** Garde NodeId, type, status/Quality et temps ensemble.
 
-## Explain it in 60 seconds
+## Explique-le en 60 secondes
 
-Explain why live discovery must happen before configuring the historian.
+Explique pourquoi la découverte en direct doit avoir lieu avant de configurer le historian.

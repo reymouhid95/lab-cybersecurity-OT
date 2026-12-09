@@ -1,10 +1,10 @@
-# Cross-Layer Evidence Workbook
+# Cahier de preuves inter-couches
 
-Use this worksheet for every meaningful scenario.
+Utilise cette feuille de travail pour chaque scénario significatif.
 
-The goal is to stop an investigation from becoming a collection of disconnected screenshots.
+Le but est d'empêcher une enquête de devenir une collection de captures d'écran déconnectées.
 
-## Scenario identity
+## Identité du scénario
 
 ```text
 Exercise:
@@ -14,11 +14,11 @@ Expected final state:
 Domain(s): Cargo / PMS / Propulsion / Navigation / cross-system
 ```
 
-## 1 — Establish the expected process story
+## 1 — Établir le scénario processus attendu
 
-Before touching Wireshark, write the expected causal sequence.
+Avant de toucher à Wireshark, écris la séquence causale attendue.
 
-Example:
+Exemple :
 
 ```text
 Cargo transfer enable
@@ -33,30 +33,30 @@ Cargo transfer enable
 → PMS load ↑
 ```
 
-If you cannot write the expected story, you do not yet have a useful baseline.
+Si tu n'arrives pas à écrire le scénario attendu, tu n'as pas encore de baseline utile.
 
-## 2 — Command / protocol table
+## 2 — Tableau commande / protocole
 
-| Time | Source | Destination | Protocol | Operation | Address / Node | Expected meaning |
+| Temps | Source | Destination | Protocole | Opération | Adresse / Nœud | Signification attendue |
 |---|---|---|---|---|---|---|
 | | | | Modbus TCP | | | |
 | | | | OPC UA | | | |
 
-For Modbus, record:
+Pour Modbus, note :
 
-- function code,
-- address,
-- raw value,
-- decoded engineering meaning,
-- whether the source belongs to the expected conduit.
+- le code de fonction,
+- l'adresse,
+- la valeur brute,
+- le sens technique décodé,
+- si la source appartient au conduit attendu.
 
-## 3 — Controller table
+## 3 — Tableau contrôleur
 
-| Time | PLC symbol | Previous | New | Why did it change? |
+| Temps | Symbole PLC | Précédent | Nouveau | Pourquoi a-t-il changé ? |
 |---|---|---:|---:|---|
 | | | | | |
 
-Distinguish:
+Distingue :
 
 ```text
 operator command
@@ -66,26 +66,26 @@ process measurement
 protective condition
 ```
 
-## 4 — Process table
+## 4 — Tableau processus
 
-| Time | Process variable | Value | Expected direction | Consistent? |
+| Temps | Variable processus | Valeur | Direction attendue | Cohérent ? |
 |---|---|---:|---|---|
 | | flow | | ↑ / ↓ / stable | |
 | | level | | ↑ / ↓ / stable | |
 | | frequency | | ↑ / ↓ / stable | |
 | | RPM | | ↑ / ↓ / stable | |
 
-## 5 — Alarm chronology
+## 5 — Chronologie des alarmes
 
-| Time | Alarm | Transition | Priority | Initiating cause or downstream symptom? |
+| Temps | Alarme | Transition | Priorité | Cause initiatrice ou symptôme en aval ? |
 |---|---|---|---|---|
 | | | ACTIVE / ACK / CLEARED | | |
 
-The earliest alarm is not automatically the root cause, but chronology prevents you from treating every symptom as an independent incident.
+L'alarme la plus ancienne n'est pas automatiquement la cause racine, mais la chronologie t'empêche de traiter chaque symptôme comme un incident indépendant.
 
-## 6 — Historian / visibility check
+## 6 — Historian / vérification de visibilité
 
-For each important point record:
+Pour chaque point important, note :
 
 ```text
 PLC online value:
@@ -96,27 +96,27 @@ Historian timestamp:
 Grafana value:
 ```
 
-Ask whether the information layer is fresh and trustworthy.
+Demande-toi si la couche d'information est fraîche et digne de confiance.
 
-## 7 — Competing explanations
+## 7 — Explications concurrentes
 
-Write at least three plausible explanations before deciding.
+Écris au moins trois explications plausibles avant de décider.
 
-Example for `pump command ON + feedback ON + measured flow low`:
+Exemple pour `pump command ON + feedback ON + measured flow low` :
 
-1. pump/process failure,
-2. flow-measurement problem,
-3. I/O / mapping problem,
-4. power dependency problem,
-5. unauthorized command / control-path issue.
+1. panne pompe/processus,
+2. problème de mesure de débit,
+3. problème d'E/S / de mapping,
+4. problème de dépendance électrique,
+5. commande non autorisée / problème de chemin de contrôle.
 
-## 8 — Evidence that eliminates each explanation
+## 8 — Preuves qui éliminent chaque explication
 
-| Hypothesis | Evidence for | Evidence against | Result |
+| Hypothèse | Preuve pour | Preuve contre | Résultat |
 |---|---|---|---|
 | | | | |
 
-## 9 — Root cause and propagation
+## 9 — Cause racine et propagation
 
 ```text
 Initiating event
@@ -126,22 +126,22 @@ Initiating event
 → operator consequence
 ```
 
-## 10 — Recovery proof
+## 10 — Preuve de récupération
 
-Do not end at “alarm cleared.”
+Ne t'arrête pas à « alarme effacée ».
 
-Verify:
+Vérifie :
 
-- expected PLC program/control state,
-- correct I/O map,
-- process returned to a known operating state,
-- communications path is expected,
-- alarm state returned normally,
-- historian freshness recovered,
-- the normal scenario can be repeated.
+- le programme/état de contrôle PLC attendu,
+- la carte E/S correcte,
+- le retour du processus à un état de fonctionnement connu,
+- le chemin de communication attendu,
+- le retour normal de l'état d'alarme,
+- la fraîcheur restaurée du historian,
+- la possibilité de répéter le scénario normal.
 
-## 11 — Explain-back
+## 11 — Reformulation
 
-A complete exercise ends when you can explain the event from memory:
+Un exercice est complet lorsque tu peux expliquer l'événement de mémoire :
 
-> who intended what → which message crossed which conduit → which PLC/I/O point changed → how the process responded → which alarms appeared → which evidence proved the root cause.
+> qui voulait quoi → quel message a traversé quel conduit → quel point PLC/E/S a changé → comment le processus a réagi → quelles alarmes sont apparues → quelles preuves ont établi la cause racine.

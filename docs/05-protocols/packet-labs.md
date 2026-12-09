@@ -1,23 +1,23 @@
-# Packet Labs — From Protocol Message to Process Consequence
+# Laboratoires de paquets — du message de protocole à la conséquence de processus
 
-A packet capture is useful only when it can be connected to a controller tag and a process consequence.
+Une capture de paquets n'est utile que si elle peut être reliée à un tag de contrôleur et à une conséquence de processus.
 
-## Why capture uses namespace sidecars
+## Pourquoi la capture utilise des sidecars de namespace
 
-A container attached to the same Docker bridge is **not automatically a passive TAP** for unicast traffic between other containers.
+Un conteneur attaché au même bridge Docker n'est **pas automatiquement un TAP passif** pour le trafic unicast entre autres conteneurs.
 
-The lab therefore uses capture sidecars that share the network namespace of the actual I/O or PLC service:
+Le lab utilise donc des sidecars de capture qui partagent le namespace réseau du service I/O ou PLC réel :
 
 ```text
 capture-cargo-io  ↔ network namespace of cargo-io
 capture-cargo-plc ↔ network namespace of openplc-cargo
 ```
 
-That makes the packet evidence representative of the software conduit being studied.
+Cela rend la preuve de paquets représentative du conduit logiciel étudié.
 
-## Wireshark display filters
+## Filtres d'affichage Wireshark
 
-Useful starting filters:
+Filtres de départ utiles :
 
 ```text
 modbus
@@ -31,30 +31,30 @@ tcp.port == 5020
 opcua
 ```
 
-Do not stop at the filter. Decode the operation and map it to the I/O contract.
+Ne t'arrête pas au filtre. Décode l'opération et mappe-la au contrat I/O.
 
-## Lab 1 — Cargo Modbus commissioning
+## Lab 1 — mise en service du Modbus Cargo
 
-Terminal A:
+Terminal A :
 
 ```bash
 ./labctl build
 ./labctl capture cargo modbus
 ```
 
-Terminal B:
+Terminal B :
 
 ```bash
 ./labctl demo cargo
 ```
 
-Open:
+Ouvre :
 
 ```text
 evidence/live/cargo/modbus.pcap
 ```
 
-Build a packet worksheet:
+Construis une fiche de paquet :
 
 ```text
 packet timestamp
@@ -67,23 +67,23 @@ packet timestamp
 → process response
 ```
 
-The generated contract is:
+Le contrat généré est :
 
 ```text
 docs/08-reference/generated-io-map.md
 ```
 
-## Lab 2 — Measurement fault versus equipment fault
+## Lab 2 — défaut de mesure ou défaut d'équipement
 
-Capture Cargo Modbus, then run:
+Capture le Modbus du Cargo, puis lance :
 
 ```bash
 ./labctl demo cargo-fault
 ```
 
-The scenario performs two deliberately different abnormalities:
+Le scénario produit deux anomalies volontairement différentes :
 
-### Flow-transmitter bias
+### Biais du transmetteur de débit
 
 ```text
 true modeled flow remains physically consistent
@@ -91,9 +91,9 @@ but
 reported measured flow is biased
 ```
 
-Use tank-level rate-of-change and process API state to distinguish measurement integrity from pump performance.
+Utilise la vitesse de variation du niveau de cuve et l'état de l'API de processus pour distinguer l'intégrité de la mesure des performances de la pompe.
 
-### Pump-bank failure
+### Panne du banc de pompes
 
 ```text
 pump target → zero
@@ -102,13 +102,13 @@ actual flow decays
 measured flow follows
 ```
 
-Compare the network command with the physical-model response.
+Compare la commande réseau avec la réponse du modèle physique.
 
-## Lab 3 — Final PLC Cargo control path
+## Lab 3 — chemin de contrôle du PLC Cargo
 
-After OpenPLC is commissioned, repeat the capture while the **PLC** starts transfer.
+Après la mise en service d'OpenPLC, répète la capture pendant que le **PLC** démarre le transfert.
 
-Now annotate:
+Annote maintenant :
 
 ```text
 PLC control decision
@@ -119,46 +119,46 @@ PLC control decision
 → next PLC scan/state
 ```
 
-Compare this with pre-PLC commissioning. The client/source and command sequence should change because the PLC now owns the control path.
+Compare avec la mise en service avant PLC. Le client/source et la séquence de commandes doivent changer, car le PLC détient maintenant le chemin de contrôle.
 
 ## Lab 4 — OPC UA
 
-Start:
+Démarre :
 
 ```bash
 ./labctl capture cargo opcua
 ```
 
-Connect FUXA, Telegraf or an OPC UA browser to the Cargo PLC.
+Connecte FUXA, Telegraf ou un navigateur OPC UA au PLC Cargo.
 
-Study:
+Étudie :
 
-- TCP session,
-- SecureChannel/session establishment,
-- security policy/mode,
-- certificate/authentication behavior,
-- publish/read timing,
-- the difference between protocol metadata and encrypted payload visibility.
+- la session TCP,
+- l'établissement SecureChannel/session,
+- la politique et le mode de sécurité,
+- le comportement certificat/authentification,
+- la temporisation publish/read,
+- la différence entre métadonnées de protocole et visibilité du payload chiffré.
 
-If OPC UA encryption is enabled, you should **not** expect Wireshark to reveal every process value. The lesson becomes trust policy, certificates, endpoint metadata and server/client logs.
+Si le chiffrement OPC UA est activé, tu ne dois **pas** attendre que Wireshark révèle chaque valeur de processus. La leçon devient la politique de confiance, les certificats, les métadonnées de point d'accès et les logs serveur/client.
 
-## Lab 5 — PMS generator trip
+## Lab 5 — déclenchement du générateur PMS
 
-Capture:
+Capture :
 
 ```bash
 ./labctl capture pms modbus
 ```
 
-Pre-PLC process/I/O fault:
+Défaut processus/I/O avant PLC :
 
 ```bash
 ./labctl demo pms-trip
 ```
 
-Then repeat after PMS PLC commissioning so the controller can perform generator-start and load-shed logic.
+Puis répète après la mise en service du PLC PMS afin que le contrôleur puisse exécuter la logique de démarrage du générateur et de délestage.
 
-Correlate:
+Corrélise :
 
 ```text
 generator trip
@@ -169,55 +169,57 @@ generator trip
 → process recovery
 ```
 
-## Lab 6 — Propulsion lube-oil event
+## Lab 6 — événement d'huile de lubrification de la propulsion
 
 ```bash
 ./labctl capture propulsion modbus
 ./labctl demo propulsion-lube
 ```
 
-Pre-PLC commissioning proves the plant state transition. After OpenPLC commissioning, repeat through the PLC and identify the protective output transition.
+La mise en service avant PLC prouve la transition d'état de l'usine. Après la mise en service d'OpenPLC, répète via le PLC et identifie la transition de sortie de protection.
 
-## Lab 7 — Propulsion cooling impairment
+## Lab 7 — altération du refroidissement de la propulsion
 
-Terminal A:
+Terminal A :
 
 ```bash
 ./labctl capture propulsion modbus
 ```
 
-Terminal B:
+Terminal B :
 
 ```bash
 ./labctl demo propulsion-cooling
 ```
 
-The deterministic pre-PLC scenario establishes sustained load, asserts
-instructor-only coil 21 and fails unless discrete input 2 (`highCoolantTemp`)
-becomes true. Correlate the coil write, register trend and threshold transition
-with `evidence/live/propulsion/pre-plc-cooling-timeline.jsonl`.
+Le scénario déterministe avant PLC établit une charge soutenue, active la
+bobine réservée à l'instructeur 21 et échoue sauf si l'entrée discrète 2
+(`highCoolantTemp`) devient vraie. Corrélise l'écriture de bobine, la tendance
+du registre et la transition de seuil avec
+`evidence/live/propulsion/pre-plc-cooling-timeline.jsonl`.
 
-This direct-I/O demonstration does not prove protective shutdown. After OpenPLC
-commissioning, repeat the registered `EXP-PROP-COOLING-FAULT` intervention while
-the PLC owns `engineEnable`; the accepted causal chain ends only when the later
-PLC-visible enable state becomes false.
+Cette démonstration en I/O direct ne prouve pas l'arrêt de protection. Après la
+mise en service d'OpenPLC, répète l'intervention enregistrée
+`EXP-PROP-COOLING-FAULT` pendant que le PLC détient `engineEnable` ; la chaîne
+causale acceptée ne se termine que lorsque l'état d'activation, visible ensuite
+par le PLC, devient faux.
 
-## Zeek offline analysis
+## Analyse hors-ligne Zeek
 
-After a Modbus PCAP exists:
+Une fois qu'un PCAP Modbus existe :
 
 ```bash
 ./labctl zeek cargo
 ```
 
-The project loads Zeek's Modbus analyzer plus:
+Le projet charge l'analyseur Modbus de Zeek plus :
 
 ```text
 known-masters-slaves
 track-memmap
 ```
 
-Useful outputs can include:
+Les sorties utiles peuvent inclure :
 
 ```text
 conn.log
@@ -226,31 +228,31 @@ known_modbus.log
 modbus_register_change.log
 ```
 
-`modbus.log` includes request time, connection identifier, transaction ID, unit, function name, request/response direction and exception status. `modbus_register_change.log` helps examine holding-register changes when the policy script can track them.
+`modbus.log` inclut l'heure de la requête, l'identifiant de connexion, l'ID de transaction, l'unité, le nom de la fonction, la direction requête/réponse et le statut d'exception. `modbus_register_change.log` aide à examiner les changements de registres de maintien lorsque le script de politique peut les suivre.
 
-Official Zeek references:
+Références Zeek officielles :
 - https://docs.zeek.org/en/current/scripts/base/protocols/modbus/main.zeek.html
 - https://docs.zeek.org/en/lts/scripts/policy/protocols/modbus/known-masters-slaves.zeek.html
 
-Zeek is an **analysis layer**, not the source of process truth.
+Zeek est une **couche d'analyse**, pas la source de la vérité de processus.
 
-## Packet worksheet
+## Fiche de paquet
 
-| Field | Value |
+| Champ | Valeur |
 |---|---|
-| Timestamp | |
+| Horodatage | |
 | Source / destination | |
-| TCP ports | |
+| Ports TCP | |
 | Transaction ID | |
 | Unit ID | |
-| Function | |
-| Request / response | |
-| Address/object | |
-| Raw value | |
-| Engineering value | |
-| PLC tag | |
-| Operational meaning | |
-| Expected process response | |
-| Observed process response | |
+| Fonction | |
+| Requête / réponse | |
+| Adresse/objet | |
+| Valeur brute | |
+| Valeur d'ingénierie | |
+| Tag PLC | |
+| Signification opérationnelle | |
+| Réponse processus attendue | |
+| Réponse processus observée | |
 
-A packet lab is complete when the learner can explain why the message matters without saying only “it is a Modbus write.”
+Un labo de paquets est complet quand l'apprenant peut expliquer pourquoi le message compte sans se contenter de dire « c'est une écriture Modbus ».
