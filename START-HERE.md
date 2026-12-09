@@ -1,85 +1,92 @@
-# Start Here
+# Parcours de démarrage
 
-This repository contains two learning routes. Start with the one that matches
-the environment you can actually run today.
+Ce dépôt contient deux parcours. Commence par celui qui correspond à
+l'environnement que tu peux réellement lancer aujourd'hui.
 
-## Route 1 — M2 OT lab (the stack in `docker-compose.yml`)
+## Parcours 1 — Lab OT M2 (le contenu de `docker-compose.yml`)
 
-A software-only lab: a generic factory made of five Docker containers — OpenPLC
-(Modbus TCP), an OPC UA server, a Mosquitto broker, Zeek and an HMI. No
-physical process is simulated, so every value must have a defined origin.
+Un lab sans matériel : une usine générique en cinq conteneurs Docker — OpenPLC
+(Modbus TCP), un serveur OPC UA, un courtier Mosquitto, Zeek et une HMI. Aucun
+processus physique n'est simulé : chaque valeur doit donc avoir une origine
+définie.
 
-Your first session has one route:
+Ta première session suit une seule route :
 
-1. Read [README.md](README.md) for the container map, the three tags and the
-   four exercises.
-2. Run `./scripts/start.sh`, then `./scripts/status.sh` and `./scripts/test.sh`.
-3. Open **http://127.0.0.1:8090** and confirm `tank_level`, `flow_rate` and
-   `pump_state` move.
-4. Work through the exercises in the README: baseline, protocol comparison,
-   Zeek anomaly detection, secure architecture.
+1. Lis [README.md](README.md) pour la carte des conteneurs, les trois tags et
+   les quatre exercices.
+2. Lance `./scripts/start.sh`, puis `./scripts/status.sh` et
+   `./scripts/test.sh`.
+3. Ouvre **http://127.0.0.1:8090** et vérifie que `tank_level`, `flow_rate` et
+   `pump_state` évoluent.
+4. Traite les exercices du README : référence normale, comparaison des
+   protocoles, détection d'anomalies dans les logs Zeek, architecture
+   sécurisée.
 
-Do not begin with packet captures. Begin by understanding what the process is
-supposed to do.
+Ne commence pas par les captures de paquets. Commence par comprendre ce que le
+processus est censé faire.
 
-### What counts as a valid data point?
+### Qu'est-ce qui compte comme donnée valide ?
 
-Every value must have a defined provenance. For example:
+Chaque valeur doit avoir une provenance définie. Par exemple :
 
 ```text
 usine/tank_level
-→ Modbus holding register 40001 written by the openplc simulator
-→ OPC UA node Usine/tank_level read from Modbus
-→ MQTT topic usine/tank_level published every second
-→ Zeek conn.log / modbus.log / mqtt.log entry
-→ HMI tile
+→ registre Modbus 40001 écrit par le simulateur openplc
+→ nœud OPC UA Usine/tank_level lu depuis Modbus
+→ topic MQTT usine/tank_level publié chaque seconde
+→ entrée Zeek conn.log / modbus.log / mqtt.log
+→ tuile de la HMI
 ```
 
-Nothing should appear on the HMI because it "looks realistic". If the chain
-breaks at one link, that break is itself the observation you have to explain.
+Rien ne doit apparaître sur la HMI parce que c'est « réaliste ». Si la chaîne
+casse à un maillon, cette rupture est en elle-même l'observation à expliquer.
 
-### The central question
+### Question centrale
 
-> If an operator sees a packet or an alarm, can they trace it back to the
-> process value it represents — and can they tell an attack from a fault?
+> Quand un opérateur voit un paquet ou une alarme, peut-il remonter jusqu'à la
+> valeur de processus qu'il représente — et distinguer une attaque d'une panne ?
 
-A valid answer separates three things: what the logs prove, what you infer
-from them, and what you still need to measure.
+Une réponse valide sépare trois choses : ce que les journaux prouvent, ce que
+tu en déduis, et ce qu'il te reste à mesurer.
 
-### Definition of done
+### Critère de réussite
 
-You should be able to explain the route above to another engineer **without
-reading this page**.
+Tu dois pouvoir expliquer la route ci-dessus à un autre ingénieur **sans
+relire cette page**.
 
-## Route 2 — LNG Carrier Virtual Engineering Lab (the chapters under `docs/`)
+## Parcours 2 — LNG Carrier Virtual Engineering Lab (les chapitres de `docs/`)
 
-The course chapters teach the extended scenario: cargo unloading, power
-management, propulsion, alarms, historian and packet evidence, with the
-question "a pump reports running, cargo flow has disappeared — why?".
+Le cours traite le scénario étendu : déchargement Cargo, gestion électrique,
+propulsion, alarmes, historian et preuve par paquets, avec la question « une
+pompe tourne, le débit Cargo a disparé — pourquoi ? ».
 
-That stack is a different set of services. It is described in
-`docker-compose.original.yml` and `compose.production.yml`, and it is **not**
-started by `./scripts/start.sh`; the `./labctl build` and `./labctl up`
-commands target it and expect those vessel services to be present in
-`docker-compose.yml`.
+Cette pile est un autre ensemble de services. Elle est décrite dans
+`docker-compose.original.yml` et `compose.production.yml`, et elle **n'est pas**
+démarrée par `./scripts/start.sh` ; les commandes `./labctl build` et
+`./labctl up` la visent et attendent que ces services navire soient présents
+dans `docker-compose.yml`.
 
-If you want to work on it, read [the course home](docs/index.md) first, then
-the [visual process guide](docs/00-learning/visual-guide.md) and
-[safe first run](docs/04-build/first-run.md).
+Pour y travailler, lis d'abord [la page d'accueil du cours](docs/index.md),
+puis le [guide visuel du processus](docs/00-learning/visual-guide.md) et le
+[premier lancement sûr](docs/04-build/first-run.md).
 
-## After Route 1 works
+## Après le parcours 1
 
-1. Establish a normal baseline and explain every observation in it.
-2. Compare Modbus, OPC UA and MQTT as evidence, not as marketing.
-3. Build one detection rule from Zeek logs, with a threshold and known false
-   positives.
-4. Redesign the architecture and justify each control you add.
+1. Établis une référence normale et explique chaque observation qui la
+   compose.
+2. Compare Modbus, OPC UA et MQTT comme preuves, pas comme arguments
+   commerciaux.
+3. Construis une règle de détection à partir des logs Zeek, avec un seuil et
+   ses faux positifs connus.
+4. Redessine l'architecture et justifie chaque contrôle que tu ajoutes.
 
-The target skill is not "Docker started". It is the ability to explain a state
-transition from process value to packet to operator consequence.
+La compétence visée n'est pas « Docker a démarré ». C'est la capacité
+d'expliquer une transition d'état, de la valeur de processus au paquet jusqu'à
+ses conséquences pour l'opérateur.
 
-## Related documents
+## Documents associés
 
-- [ARCHITECTURE.md](ARCHITECTURE.md) — container and network map of Route 1
-- [TROUBLESHOOTING.md](TROUBLESHOOTING.md) — diagnostics
-- [SECURITY.md](SECURITY.md) — limits and restrictions of the lab
+- [ARCHITECTURE.md](ARCHITECTURE.md) — carte des conteneurs et du réseau du
+  parcours 1
+- [TROUBLESHOOTING.md](TROUBLESHOOTING.md) — dépannage
+- [SECURITY.md](SECURITY.md) — limites et restrictions du lab

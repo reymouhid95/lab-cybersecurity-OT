@@ -2,7 +2,13 @@
 
 ## Objectif
 
-Ce dépôt est adapté pour un cours de Master 2 Cybersécurité. Les contributions doivent conserver Docker Compose, quatre conteneurs maximum, aucune dépendance Cloud obligatoire et une documentation française.
+Ce dépôt est adapté pour un cours de Master 2 Cybersécurité. Les contributions doivent conserver Docker Compose, un nombre de conteneurs explicite et documenté dans `docker-compose.yml`, aucune dépendance Cloud obligatoire et une documentation sans secret.
+
+### Langue
+
+- **Français** : `README.md`, `START-HERE.md`, `ARCHITECTURE.md`, `SECURITY.md`, `TROUBLESHOOTING.md`, `CHANGELOG.md`, ce fichier.
+- **Anglais** : la documentation du cours publiée (`docs/**`), `DEPENDENCIES.md`, `RELEASE-READINESS.md`.
+- **Code, commentaires et messages de commit** : anglais, quelle que soit la langue de la documentation.
 
 ## Branches
 
@@ -10,7 +16,7 @@ Ce dépôt est adapté pour un cours de Master 2 Cybersécurité. Les contributi
 git switch -c feature/nom-de-la-modification
 ```
 
-Ne pas modifier directement `main` ou `cours-m2` lors d’une contribution isolée.
+Ne pas modifier directement `main` lors d’une contribution isolée. Le travail M2 vit sur `main` ; la branche `cours-m2` citée dans le `CHANGELOG.md` n'existe pas dans ce dépôt.
 
 ## Vérifications
 

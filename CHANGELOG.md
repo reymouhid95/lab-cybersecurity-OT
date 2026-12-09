@@ -5,6 +5,34 @@ Toutes les modifications notables de ce projet sont documentées dans ce fichier
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 Ce projet utilise [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [Unreleased] — 2026-12-09 — reprise et mise en cohérence
+
+### Added
+
+- Contrat du lab M2 dans `tests/test_m2_lab_contract.py` : cinq services, réseau `usine-net`, adresses fixes, ports en boucle locale, `cap_drop`, healthchecks, politique de redémarrage et rotation des journaux.
+- Tests de non-régression des callbacks MQTT (`tests/test_openplc_mqtt_callbacks.py`), dont un test qui rejoue le dispatch réel de paho-mqtt 2.x.
+- Section « État du projet » dans `README.md` : état de départ, actions menées, résultats mesurés et sujets ouverts.
+- Section « Which stack runs today? » dans `docs/04-build/first-run.md` et avertissement en tête de `docs/start-here.md`.
+- Dépôt courant `reymouhid95/lab-cybersecurity-OT` ; la source historique `Lemar00/lab-cybersecurity-OT` reste configurée en local sous le nom `lemar00-upstream`.
+
+### Changed
+
+- Les contrats de la pile navire lisent `docker-compose.original.yml`, qui définit réellement ces services ; `network/fidelity-contract.json` enregistre cette source.
+- `README.md`, `START-HERE.md`, `docs/index.md` et `docs/start-here.md` décrivent le lab M2 comme environnement de démarrage et le cours du navire comme parcours étendu.
+- `CONTRIBUTING.md` explicite la politique de langue et l'absence de la branche `cours-m2`.
+- `requirements-ci.txt` installe `Flask`, `paho-mqtt` et `pymodbus` pour que la CI exécute les tests du simulateur.
+
+### Fixed
+
+- Callback `on_disconnect` de paho-mqtt 2.x : la lambda à quatre arguments levait un `TypeError` dans le thread réseau, qui mourait silencieusement alors que `/health` continuait de répondre 200 et que les publications `usine/*` s'arrêtaient.
+- `.gitignore` : règles `evidence/*`, `historian/generated/*.conf`, état applicatif FUXA, artefacts FMU, `backups/`, `*.db` et `*.sqlite` restaurées.
+- `README.md` nomme de nouveau les modèles PMS et propulsion exigés par le contrat de documentation publique.
+- `pytest_expected` du `release-manifest.json` aligné sur le nombre réel de tests.
+
+### Removed
+
+- 9 PR Dependabot ouvertes automatiquement à la création du dépôt, et branches Dependabot résiduelles.
+
 ## [1.0.0] - 2026-12-06 — version M2
 
 ### Added

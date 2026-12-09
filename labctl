@@ -5,6 +5,11 @@ cd "$ROOT"
 say(){ printf '\n==> %s\n' "$*"; }
 fail(){ printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 have(){ command -v "$1" >/dev/null 2>&1; }
+vessel_stack_present(){ grep -qE '^[[:space:]]{2}cargo-plant:' docker-compose.yml 2>/dev/null; }
+require_vessel_stack(){
+  vessel_stack_present && return 0
+  fail "$1 targets the LNG Carrier services declared in docker-compose.original.yml, which are absent from docker-compose.yml. Use ./scripts/start.sh for the M2 lab, or restore the vessel services first."
+}
 cmd_preflight(){ exec "$ROOT/deploy/preflight.sh"; }
 cmd_secrets_check(){ exec "$ROOT/deploy/check-secrets.sh" "$ROOT/.env"; }
 cmd_setup(){ python3 deploy/init_env.py; "$ROOT/deploy/check-secrets.sh" "$ROOT/.env"; }
@@ -33,6 +38,7 @@ cmd_doctor(){
   printf 'Wireshark is recommended for packet analysis.\n'
 }
 cmd_build(){
+  require_vessel_stack "labctl build"
   say "Compiling Cargo, PMS and Propulsion FMUs"
   docker compose run --rm modelica-builder
   say "Starting process models, I/O, alarm chronicle and learning portal"
@@ -40,6 +46,23 @@ cmd_build(){
   cmd_status
 }
 cmd_up(){
+  if ! vessel_stack_present; then
+    say "Starting the M2 lab (vessel services are not in docker-compose.yml)"
+    docker compose up -d --build
+    docker compose ps
+    cat <<'TXT'
+
+M2 lab endpoints:
+  API OpenPLC: http://127.0.0.1:8080
+  Modbus TCP:  127.0.0.1:502
+  OPC UA:      127.0.0.1:4840
+  MQTT:        127.0.0.1:1883
+  HMI:         http://127.0.0.1:8090
+
+The LNG Carrier stack lives in docker-compose.original.yml; see START-HERE.md.
+TXT
+    return
+  fi
   say "Starting the complete environment"
   docker compose up -d --build
   docker compose ps
@@ -67,6 +90,10 @@ TXT
 json_state(){ local name=$1 port=$2; say "$name state"; curl --fail --silent "http://127.0.0.1:${port}/state" | python3 -m json.tool || true; }
 cmd_status(){
   say "Compose services"; docker compose ps
+  if ! vessel_stack_present; then
+    printf 'Vessel services are not in docker-compose.yml; see docker-compose.original.yml and START-HERE.md.\n'
+    return
+  fi
   json_state Cargo 8100
   json_state PMS 8200
   json_state Propulsion 8300
@@ -126,6 +153,7 @@ cmd_zeek(){
   printf 'Zeek logs: %s/\n' "$host_out"
 }
 cmd_demo(){
+  require_vessel_stack "labctl demo"
   local domain="${1:-cargo}"
   case "$domain" in cargo|pms|propulsion|cargo-fault|pms-trip|propulsion-lube|propulsion-cooling|vessel);; *) fail "demo must be cargo|pms|propulsion|cargo-fault|pms-trip|propulsion-lube|propulsion-cooling|vessel";; esac
   say "Running ${domain} pre-PLC commissioning scenario"
@@ -203,8 +231,8 @@ cmd_fuxa(){
     docker compose --profile tools run --rm -e FUXA_TOKEN="${FUXA_TOKEN:-}" -e FUXA_API_KEY="${FUXA_API_KEY:-}" commissioning-tools fuxa_tool.py "$action" --file "$file"
   fi
 }
-cmd_smoke(){ python3 tools/runtime_smoke.py; }
-cmd_runtime_verify(){ python3 tools/runtime_smoke.py; python3 tools/service_probe.py; }
+cmd_smoke(){ require_vessel_stack "labctl smoke"; python3 tools/runtime_smoke.py; }
+cmd_runtime_verify(){ require_vessel_stack "labctl runtime-verify"; python3 tools/runtime_smoke.py; python3 tools/service_probe.py; }
 cmd_acceptance(){ cmd_preflight; cmd_test; cmd_config_check; cmd_build; cmd_smoke; printf "\nPRE-PLC ACCEPTANCE PASS. Next: commission OpenPLC/OPC UA/HMI using docs/04-build/server-acceptance-test.md\n"; }
 cmd_walk(){ python3 scripts/guided_walkthrough.py; }
 cmd_review(){ python3 tools/generate_io_reference.py --check; python3 tools/traceability_check.py; python3 tools/quality_gate.py; python3 tools/deep_review.py; python3 tools/research_gate.py; python3 tools/pedagogy_gate.py; python3 tools/learning_path.py check; python3 tools/release_gate.py; python3 -m pytest -q tests; }
@@ -254,7 +282,7 @@ cmd_verify_run(){ python3 experiments/verify_run.py "${1:?run directory required
 cmd_profile_resources(){ python3 tools/resource_profile.py "$@"; }
 cmd_aggregate_runs(){ python3 evidence/aggregate_runs.py "$@"; }
 cmd_acceptance_dossier(){ python3 evidence/build_acceptance_dossier.py "$@"; }
-cmd_commission(){ python3 commissioning/acceptance_orchestrator.py "$@"; }
+cmd_commission(){ require_vessel_stack "labctl commission"; python3 commissioning/acceptance_orchestrator.py "$@"; }
 cmd_evaluate(){
   local first="${1:?run directory or experiment id required}" second="${2:-}"
   if [[ "$first" == EXP-* ]]; then

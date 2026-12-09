@@ -31,6 +31,53 @@ Ce laboratoire propose une usine simplifiée permettant d’étudier :
 - comparer les propriétés de Modbus, OPC UA et MQTT ;
 - distinguer indisponibilité, panne, erreur de mesure et attaque.
 
+## État du projet
+
+### Au 9 décembre 2026, avant la session de reprise
+
+Le dépôt était dans un état intermédiaire, consécutif au commit `lab1` (8 décembre) qui avait recentré le laboratoire sur l'usine générique :
+
+| Domaine | État constaté |
+|---|---|
+| `docker-compose.yml` | 5 conteneurs M2 (`openplc`, `opcua`, `mqtt`, `zeek`, `hmi`) au lieu des 26 services du navire, conservés dans `docker-compose.original.yml` |
+| Tests | **12 échecs sur 153** : les contrats exigeaient encore la pile navire dans `docker-compose.yml` |
+| Gates qualité | `quality_gate` en échec (pins OpenPLC `v4.1.9` et FUXA `1.3.4` absents) et `release_gate` en échec (26 services / 7 réseaux déclarés, 5 services / 1 réseau réels) |
+| Documentation | `README.md` et `Makefile` décrivaient l'usine M2 ; `START-HERE.md`, `docs/index.md` et `docs/04-build/first-run.md` décrivaient le navire et `./labctl build` |
+| `.gitignore` | les règles `evidence/*`, `historian/generated/*.conf`, état applicatif FUXA, artefacts FMU et `backups/` avaient été supprimées |
+| Exécution | le lab démarrait, mais le callback `on_disconnect` de paho-mqtt 2.x prenait 4 arguments au lieu de 5 : le thread MQTT mourait à la première reconnexion et `usine/#` ne recevait plus rien alors que `/health` répondait toujours 200 |
+| `./labctl` | `build`, `smoke`, `commission` et `demo` ciblent des services absents du fichier Compose courant |
+
+### Ce qui a été fait le 9 décembre 2026
+
+| # | Action | Résultat |
+|---|---|---|
+| 1 | Correction des callbacks MQTT dans `openplc/simulator.py` + 3 tests de non-régression, dont un qui rejoue le dispatch réel de paho | commit `5f22c17` |
+| 2 | Création du dépôt `reymouhid95/lab-cybersecurity-OT` et poussée de l'historique complet | `Lemar00/lab-cybersecurity-OT` intact (horodatage de poussée inchangé) |
+| 3 | Fermeture des 9 PR Dependabot ouvertes automatiquement à la création du dépôt | 0 PR ouverte |
+| 4 | Normalisation de l'auteur des commits | rebase sur `e65b68f` sans réécrire le commit `lab1` |
+| 5 | Reciblage des 8 contrats navire sur `docker-compose.original.yml` + `network/fidelity-contract.json` | 12 → 0 test en échec |
+| 6 | Réparation du `.gitignore` (evidence, historian, FUXA, FMU, backups, sqlite) | 2 tests réparés |
+| 7 | Alignement de `README.md`, `START-HERE.md`, `docs/index.md`, `docs/start-here.md` et `docs/04-build/first-run.md` sur le lab réellement déployable | `mkdocs build --strict` PASS |
+| 8 | Ajout du contrat du lab M2 (`tests/test_m2_lab_contract.py`) : services, réseau, adresses fixes, ports en boucle locale, `cap_drop`, healthchecks | commit `63c8dea` |
+| 9 | Fusion fast-forward sur `main` et suppression des branches de travail | `main` = `ce50183`, seule branche distante |
+| 10 | Validation en conditions réelles, 11 étapes, dont le test de déconnexion MQTT | voir « Résultats mesurés » |
+
+### Résultats mesurés
+
+| Contrôle | Résultat |
+|---|---|
+| `python3 -m pytest -q` | **159 tests, 0 échec** (départ : 12 échecs / 153 tests) |
+| Gates (`traceability`, `quality`, `deep_review`, `research`, `pedagogy`, `release`) | **6/6 PASS** |
+| `mkdocs build --strict`, tests Node (20), `bash -n labctl` | PASS |
+| CI GitHub (`.github/workflows/quality.yml`) | **verte sur `main`** : 3 jobs, 24 étapes |
+| Lab en conditions réelles | 5 conteneurs `healthy`, `Traceback = 0` dans les logs openplc, `MQTT déconnecté` puis `MQTT connecté` après `docker compose restart mqtt`, publications `usine/*` reprises |
+
+### Sujets ouverts
+
+1. **Langue** : ce README, `ARCHITECTURE.md`, `SECURITY.md`, `TROUBLESHOOTING.md`, `CHANGELOG.md` et `CONTRIBUTING.md` sont en français ; la documentation du cours (`docs/**`, `START-HERE.md`, `DEPENDENCIES.md`, `RELEASE-READINESS.md`) reste en anglais, langue de publication du cours.
+2. **Commandes `./labctl` de la pile navire** : `build`, `smoke`, `commission` et `demo` ciblent des services absents de `docker-compose.yml`. Elles s'arrêtent maintenant avec un message explicite ; leur réparation complète suppose de choisir entre fusionner les deux piles dans un seul fichier Compose ou maintenir deux fichiers distincts.
+3. **Branche `cours-m2`** : citée dans `CHANGELOG.md` et `CONTRIBUTING.md` mais absente du dépôt ; le travail M2 vit sur `main` depuis le commit `lab1`.
+
 ## Architecture
 
 ```mermaid
@@ -256,12 +303,20 @@ Le cours couvre le déchargement Cargo, la gestion électrique avec un **dynamic
 
 ## Documentation associée
 
+- `START-HERE.md` : parcours de la première session (lab M2 puis cours étendu) ;
 - `ARCHITECTURE.md` : architecture détaillée ;
 - `SECURITY.md` : limites et restrictions ;
 - `TROUBLESHOOTING.md` : diagnostic ;
 - `CHANGELOG.md` : modifications ;
-- `CONTRIBUTING.md` : contributions ;
+- `CONTRIBUTING.md` : contributions et conventions de langue ;
+- `docs/` : cours complet (site MkDocs, `./labctl docs build`) ;
 - `openplc/README.md` : conteneur OpenPLC ;
 - `scripts/README.md` : scripts ;
 - `mqtt/mosquitto.conf` : configuration MQTT ;
 - `zeek/local.zeek` : configuration Zeek.
+
+## Dépôt et intégration continue
+
+- Dépôt courant : `https://github.com/reymouhid95/lab-cybersecurity-OT`, branche unique `main`.
+- Source historique : `https://github.com/Lemar00/lab-cybersecurity-OT`, configurée en local sous le nom `lemar00-upstream` (lecture seule).
+- CI : `.github/workflows/quality.yml` exécute pytest, les six gates statiques, les tests Node, `bash -n` sur les scripts, `mkdocs build --strict`, le site de cours isolé et le conteneur du portail.
