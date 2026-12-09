@@ -1,8 +1,8 @@
-# FUXA Project Workflow — Build Once, Export, Review and Reproduce
+# Flux de travail du projet FUXA — Construire une fois, exporter, relire et reproduire
 
-FUXA is the operator-facing HMI/SCADA layer. It is deliberately kept separate from the Learning Portal.
+FUXA est la couche HMI/SCADA destinée à l'opérateur. Elle est volontairement maintenue séparée du portail pédagogique.
 
-## Responsibilities
+## Responsabilités
 
 ```text
 FUXA
@@ -20,11 +20,11 @@ OpenPLC Editor
   PLC program deployment
 ```
 
-## Why a pre-bound project is not shipped
+## Pourquoi un projet pré-lié n'est pas livré
 
-The OpenPLC OPC UA address spaces are created by the deployed Editor projects. Shipping guessed NodeIds would make the repository look more finished while making the first real commissioning step unreliable.
+Les espaces d'adresses OPC UA d'OpenPLC sont créés par les projets Editor déployés. Livrer des NodeIds devinés rendrait le dépôt plus abouti tout en rendant la première étape réelle de mise en service peu fiable.
 
-The correct order is:
+L'ordre correct est :
 
 ```text
 Deploy OpenPLC
@@ -36,103 +36,103 @@ Deploy OpenPLC
 → commit/share sanitized project
 ```
 
-## Start FUXA
+## Démarrer FUXA
 
 ```bash
 docker compose up -d fuxa
 ```
 
-Open:
+Ouvre :
 
 ```text
 http://127.0.0.1:1881
 ```
 
-## Optional visual bootstrap
+## Amorçage visuel optionnel
 
-The repository ships an **unbound** three-view FUXA project shell:
+Le dépôt livre une coquille de projet FUXA à trois vues **non liée** :
 
 ```text
 fuxa/project-unbound.fuxap
 ```
 
-It contains the Cargo, PMS and Propulsion task-display artwork but deliberately contains **no devices and no fake tag bindings**.
+Elle contient les graphismes d'affichage de tâches Cargo, PMS et Propulsion mais ne contient volontairement **aucun périphérique et aucun lien de balises fictif**.
 
-After configuring a FUXA API key/token, it can be loaded as a visual starting point:
+Après avoir configuré une clé ou un jeton d'API FUXA, elle peut être chargée comme point de départ visuel :
 
 ```bash
 export FUXA_API_KEY='...'
 ./labctl fuxa bootstrap
 ```
 
-Then bind the views to the NodeIds proven by OPC UA discovery/binding-plan evidence.
+Lie ensuite les vues aux NodeIds prouvés par les preuves de découverte OPC UA et de plan de binding.
 
-## Build the three operator views
+## Construire les trois vues opérateur
 
-The repository includes task-display design assets for:
+Le dépôt inclut des ressources de conception d'affichage de tâches pour :
 
 - Cargo,
 - Power Management,
 - Propulsion.
 
-Use the designs under:
+Utilise les conceptions sous :
 
 ```text
 fuxa/widgets/
 ```
 
-and the display philosophy in:
+et la philosophie d'affichage dans :
 
 ```text
 docs/04-build/task-based-hmi-design.md
 ```
 
-## Export the commissioned project
+## Exporter le projet mis en service
 
-Current FUXA exposes a full-project API. After configuring authentication, provide either an access token or API key to the helper.
+FUXA actuel expose une API de projet complet. Après avoir configuré l'authentification, fournis un jeton d'accès ou une clé d'API à l'outil d'aide.
 
-Example:
+Exemple :
 
 ```bash
 export FUXA_TOKEN='...'
 ./labctl fuxa export
 ```
 
-Default evidence file:
+Fichier de preuve par défaut :
 
 ```text
 evidence/fuxa/fuxa-project.json
 ```
 
-This file is the exact project returned by the running HMI.
+Ce fichier est exactement le projet renvoyé par la HMI en cours d'exécution.
 
-## Validate an exported project
+## Valider un projet exporté
 
 ```bash
 ./labctl fuxa validate /evidence/fuxa/fuxa-project.json
 ```
 
-The helper checks the mandatory project-shell fields and reports the number of devices/views.
+L'outil vérifie les champs obligatoires de la coquille de projet et rapporte le nombre de périphériques et de vues.
 
-## Import a reviewed project
+## Importer un projet relu
 
-Import replaces the full live project, so the helper requires an explicit action:
+L'import remplace le projet complet en cours de vie, donc l'outil exige une action explicite :
 
 ```bash
 ./labctl fuxa import /evidence/fuxa/fuxa-project.json
 ```
 
-Review the file and remove credentials or environment-specific secrets before committing it to GitHub.
+Relis le fichier et retire les identifiants ou les secrets propres à l'environnement avant de le committer sur GitHub.
 
-## Security lesson
+## Leçon de sécurité
 
-An HMI project is not just artwork. It can contain:
+Un projet HMI n'est pas seulement du graphisme. Il peut contenir :
 
-- device endpoints,
-- tag mappings,
-- commands,
-- scripts,
-- navigation/layout,
-- alarm configuration.
+- des points de terminaison de périphériques,
+- des mappings de balises,
+- des commandes,
+- des scripts,
+- la navigation et la mise en page,
+- la configuration d'alarmes.
 
-Treat project backup/change control as part of OT configuration management.
+Traite la sauvegarde et le contrôle des changements du projet comme faisant partie de la gestion de configuration OT.

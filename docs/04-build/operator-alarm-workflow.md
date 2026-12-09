@@ -1,22 +1,22 @@
-# Operator Alarm Workflow — From Abnormal Condition to Investigation
+# Flux de travail alarmes opérateur — De la condition anormale à l'investigation
 
-SIGTTO's current public publications include both **Recommendations for Cargo Control Room HMI** and **Recommendations for Management of Cargo Alarm Systems**. The first recommends an operator-centred HMI design process and provides a task-based loading-display example; the second recommends an alarm-management philosophy for gas-carrier cargo systems.
+Les publications publiques actuelles de SIGTTO incluent à la fois **Recommendations for Cargo Control Room HMI** et **Recommendations for Management of Cargo Alarm Systems**. La première recommande un processus de conception de HMI centré sur l'opérateur et fournit un exemple d'affichage de chargement fondé sur les tâches ; la seconde recommande une philosophie de gestion des alarmes pour les systèmes de cargaison des navires gaziers.
 
-Official sources:
+Sources officielles :
 - https://www.sigtto.org/publications/recommendations-for-cargo-control-room-hmi/
 - https://www.sigtto.org/publications/recommendations-for-management-of-cargo-alarm-systems/
 
-The lab uses those ideas as teaching guidance. It does not claim SIGTTO compliance.
+Le lab utilise ces idées comme guide pédagogique. Il ne prétend pas à la conformité SIGTTO.
 
-## What an operator needs from an alarm
+## Ce qu'un opérateur a besoin de savoir d'une alarme
 
-An alarm should answer more than:
+Une alarme doit répondre à plus que :
 
 ```text
 RED = BAD
 ```
 
-The learner should know:
+L'apprenant doit savoir :
 
 ```text
 What changed?
@@ -27,9 +27,9 @@ What would clear it?
 What other alarms are causally related?
 ```
 
-## Alarm lifecycle
+## Cycle de vie des alarmes
 
-The `alarm-engine` tracks transitions:
+Le `alarm-engine` suit les transitions :
 
 ```text
 NORMAL
@@ -44,33 +44,33 @@ ACTIVE / ACK
 RETURNED TO NORMAL
 ```
 
-A history entry is written for the transition, so the course can compare alarm time with PCAP and process time.
+Une entrée d'historique est écrite pour chaque transition, ce qui permet au cours de comparer l'heure d'alarme avec le PCAP et l'heure du processus.
 
-## Hysteresis and debounce
+## Hystérésis et anti-rebond
 
-Consider PMS low reserve:
+Considère la faible réserve PMS :
 
 ```text
 activate below 1200 kW for 5 s
 clear at/above 1500 kW for 3 s
 ```
 
-Using different activation/clear thresholds prevents an alarm from chattering around one exact boundary.
+L'usage de seuils d'activation/d'effacement différents empêche une alarme de chatter autour d'une frontière exacte.
 
-## Alarm flood versus cascading event
+## Avalanche d'alarmes versus événement en cascade
 
-A large number of transitions can mean different things:
+Un grand nombre de transitions peut signifier des choses différentes :
 
-- one real initiating event caused many dependent alarms,
-- thresholds/timers are poor,
-- telemetry is unstable,
-- multiple independent failures occurred.
+- un seul événement amorcé réel a causé de nombreuses alarmes dépendantes,
+- les seuils/minuteurs sont mauvais,
+- la télémétrie est instable,
+- plusieurs pannes indépendantes se sont produites.
 
-The alarm engine exposes `transitions_last_10m` and a teaching flood-warning flag. That metric is not a real-vessel KPI limit; it exists so the learner notices alarm-system behavior itself.
+Le moteur d'alarmes expose `transitions_last_10m` et un indicateur pédagogique d'avertissement de flood. Cette métrique n'est pas une limite KPI de vrai navire ; elle existe pour que l'apprenant remarque le comportement du système d'alarmes lui-même.
 
-## Example: generator trip during Cargo transfer
+## Exemple : déclenchement d'un générateur pendant un transfert Cargo
 
-Possible chronology:
+Chronologie possible :
 
 ```text
 Generator 1 unavailable
@@ -86,61 +86,53 @@ Cargo pump speed / measured flow decay
 Cargo no-flow may appear depending on feedback/timing
 ```
 
-The correct response is not to investigate five unrelated alarms independently. Start with the earliest credible initiating event and confirm the dependency graph.
+La bonne réaction n'est pas d'investiguer cinq alarmes sans rapport indépendamment. Commence par l'événement amorcé le plus précoce et crédible et confirme le graphe de dépendances.
 
-## Practical workflow
+## Flux de travail pratique
 
-### Read the display before drawing a conclusion
+### Lis l'affichage avant de tirer une conclusion
 
-The Learning Portal is a read-only view of several services, not a separate
-controller. Its **Alarm Chronicle** reads the alarm engine's records; it does
-not calculate a second set of alarms in your browser.
+Le portail pédagogique est une vue en lecture seule de plusieurs services, pas un contrôleur séparé. Sa **chronique d'alarmes** lit les enregistrements du moteur d'alarmes ; il ne calcule pas un second jeu d'alarmes dans ton navigateur.
 
-| Display | What it means | What to do next |
+| Affichage | Ce que cela signifie | Que faire ensuite |
 |---|---|---|
-| Active alarm with a priority and response | The chronicle reports an active condition | Read the consequence and first response; compare the process values and event order |
-| No active alarms reported by the chronicle | The alarm endpoint returned a valid list with no active records | Check process state and source freshness before concluding the process is normal |
-| Alarm state unavailable | The portal could not obtain a usable alarm list | Treat alarm status as unknown; do not interpret this as an all-clear |
-| No transitions recorded | The history endpoint returned an empty list | Confirm you captured the intended event and run |
-| Alarm history unavailable | History could not be retrieved or had an invalid response shape | Preserve other evidence and investigate the service connection |
-| `—`, `UNKNOWN`, or `?` beside a model value | That reading is missing or the model is not ready | Restore the data source before using the value as evidence; unknown flow is not zero flow |
+| Alarme active avec une priorité et une réaction | La chronique rapporte une condition active | Lis la conséquence et la première réaction ; compare les valeurs de processus et l'ordre des événements |
+| Aucune alarme active rapportée par la chronique | Le point d'entrée des alarmes a renvoyé une liste valide sans enregistrements actifs | Vérifie l'état du processus et la fraîcheur de la source avant de conclure que le processus est normal |
+| État des alarmes indisponible | Le portail n'a pas pu obtenir une liste d'alarmes utilisable | Considère l'état des alarmes comme inconnu ; ne l'interprète pas comme un feu vert |
+| Aucune transition enregistrée | Le point d'historique a renvoyé une liste vide | Confirme que tu as capturé l'événement et l'exécution (run) voulus |
+| Historique des alarmes indisponible | L'historique n'a pas pu être récupéré ou la forme de réponse était invalide | Préserve les autres preuves et investigate la connexion du service |
+| `—`, `UNKNOWN` ou `?` à côté d'une valeur de modèle | Cette mesure est manquante ou le modèle n'est pas prêt | Restaure la source de données avant d'utiliser la valeur comme preuve ; un débit inconnu n'est pas un débit nul |
 
-The response time at the top is the browser's receipt time, **not proof that
-every upstream reading is fresh**. A successful portal health check proves the
-portal serves its content, not that the PLCs, historian or complete lab are
-commissioned. Cross-check the source timestamps and retained run evidence.
+Le temps de réponse en haut est le temps de réception du navigateur, **pas la preuve que chaque mesure en amont est fraîche**. Un contrôle de santé du portail qui réussit prouve que le portail sert son contenu, pas que les PLC, l'historian ou le lab complet sont mis en service. Vérifie en croisé les horodatages des sources et les preuves d'exécution conservées.
 
-When a snapshot request fails, the dashboard clears previous readings instead
-of leaving them looking live. When only one source fails, usable responses from
-the other sources remain visible. Alarm messages are displayed as text, never
-executed as page markup.
+Quand une requête d'instantané échoue, le tableau de bord efface les mesures précédentes au lieu de les laisser paraître en direct. Quand une seule source échoue, les réponses utilisables des autres sources restent visibles. Les messages d'alarmes sont affichés sous forme de texte, jamais exécutés comme balisage de page.
 
-### Investigate one event
+### Investigue un événement
 
-1. Open Learning Portal `http://127.0.0.1:8500`.
-2. Keep the Alarm Chronicle visible.
-3. Capture PMS and Cargo Modbus traffic in separate terminals.
-4. Run `./labctl demo vessel` for process/I/O commissioning, or repeat through PLC after OpenPLC commissioning.
-5. Export alarm history from `/history`.
-6. Write a timeline with:
-   - first abnormal process transition,
-   - first alarm activation,
-   - control/protective response,
-   - dependent alarms,
-   - recovery.
-7. Explain which alarm was the best symptom of the initiating problem and which alarms were consequences.
+1. Ouvre le portail pédagogique `http://127.0.0.1:8500`.
+2. Garde la chronique d'alarmes visible.
+3. Capture le trafic Modbus PMS et Cargo dans des terminaux séparés.
+4. Exécute `./labctl demo vessel` pour la mise en service processus/E/S, ou répète via PLC après la mise en service d'OpenPLC.
+5. Exporte l'historique des alarmes depuis `/history`.
+6. Écris une chronologie avec :
+   - la première transition de processus anormale,
+   - la première activation d'alarme,
+   - la réponse de commande/protectrice,
+   - les alarmes dépendantes,
+   - la reprise.
+7. Explique quelle alarme était le meilleur symptôme du problème amorcé et quelles alarmes étaient des conséquences.
 
-## Design rule
+## Règle de conception
 
-Do not add an alarm merely because a tag exists.
+N'ajoute pas une alarme simplement parce qu'une balise existe.
 
-Every new alarm definition requires:
+Chaque nouvelle définition d'alarme nécessite :
 
-- abnormal condition,
-- consequence,
-- priority,
-- operator response,
-- activation delay,
-- clear condition,
-- clear delay,
-- rationale.
+- une condition anormale,
+- une conséquence,
+- une priorité,
+- une réaction opérateur,
+- un délai d'activation,
+- une condition d'effacement,
+- un délai d'effacement,
+- une justification.

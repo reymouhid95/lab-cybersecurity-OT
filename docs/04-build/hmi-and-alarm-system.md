@@ -1,39 +1,39 @@
-# Operator HMI and Alarm System
+# HMI opérateur et système d'alarmes
 
-The lab now separates **operator control**, **engineering/learning**, and **historical analysis**.
+Le lab sépare maintenant le **contrôle opérateur**, l'**ingénierie/apprentissage** et l'**analyse historique**.
 
-## Visual tour
+## Visite visuelle
 
-Do not design the operator view from a web-dashboard template. Study:
+Ne conçois pas la vue opérateur à partir d'un modèle de tableau de bord web. Étudie :
 
-- SIGTTO Cargo Control Room HMI recommendations: https://www.sigtto.org/publications/recommendations-for-cargo-control-room-hmi/
-- Kongsberg K-Chief operator-panel material: https://www.kongsberg.com/globalassets/kongsberg-maritime/km-products/product-documents/343101_tcp_datasheet_kchief600.pdf
+- les recommandations SIGTTO Cargo Control Room HMI : https://www.sigtto.org/publications/recommendations-for-cargo-control-room-hmi/
+- le matériel de panneau opérateur Kongsberg K-Chief : https://www.kongsberg.com/globalassets/kongsberg-maritime/km-products/product-documents/343101_tcp_datasheet_kchief600.pdf
 
-Then compare those principles with the FUXA screen captured from your actual running lab.
+Puis compare ces principes à la capture d'écran FUXA réalisée sur ton lab réellement en cours d'exécution.
 
-## Why this matters
+## Pourquoi c'est important
 
-A training lab often makes the dashboard do everything. Real automation separates responsibilities:
+Un lab de formation fait souvent tout faire par le tableau de bord. Une vraie automation sépare les responsabilités :
 
-- the PLC executes control logic,
-- the HMI presents state and operator commands,
-- the alarm system manages abnormal conditions,
-- the historian stores time-series data,
-- the learning portal explains the implementation.
+- le PLC exécute la logique de commande,
+- la HMI présente l'état et les commandes opérateur,
+- le système d'alarmes gère les conditions anormales,
+- l'historian stocke les données temporelles,
+- le portail pédagogique explique l'implémentation.
 
-The HMI should not become a second controller.
+La HMI ne doit pas devenir un second contrôleur.
 
-## Operator display
+## Affichage opérateur
 
-The project includes FUXA as the SCADA/HMI engineering surface at:
+Le projet inclut FUXA comme surface d'ingénierie SCADA/HMI à :
 
 ```text
 http://127.0.0.1:1881
 ```
 
-FUXA is an open-source web SCADA/HMI platform with Modbus and OPC UA connectivity, an SVG editor, alarms, alarm acknowledgement and alarm history.
+FUXA est une plateforme SCADA/HMI web open source avec connectivité Modbus et OPC UA, un éditeur SVG, des alarmes, un acquittement d'alarme et un historique d'alarmes.
 
-### Recommended final connection
+### Connexion finale recommandée
 
 ```text
 OpenPLC OPC UA server
@@ -43,50 +43,50 @@ FUXA OPC UA client
 operator displays / alarms
 ```
 
-This intentionally keeps the operator layer above the controller rather than connecting the HMI directly to the physics runtime.
+Cela maintient intentionnellement la couche opérateur au-dessus du contrôleur plutôt que de connecter la HMI directement au runtime physique.
 
-## Display philosophy
+## Philosophie d'affichage
 
-Public ISA material on high-performance HMI practice emphasizes muted/grayscale normal displays and sparse, meaningful use of color for abnormal conditions. The project follows the spirit of that guidance without claiming ISA-101 compliance.
+Les documents publics ISA sur les pratiques de HMI haute performance insistent sur des affichages normaux en niveaux de gris/atténués et sur une utilisation rare et significative de la couleur pour les conditions anormales. Le projet suit l'esprit de ces recommandations sans prétendre à la conformité ISA-101.
 
-Use:
-- neutral background,
-- thin equipment outlines,
-- numerical values close to the relevant equipment,
-- trends where rate-of-change matters,
-- color primarily for abnormal conditions,
-- text/shape in addition to color so alarm meaning does not depend on color alone.
+Utilise :
+- un fond neutre,
+- des contours d'équipement fins,
+- des valeurs numériques à proximité de l'équipement concerné,
+- des tendances là où la vitesse de changement compte,
+- la couleur principalement pour les conditions anormales,
+- un texte/une forme en plus de la couleur, pour que le sens d'une alarme ne dépende pas uniquement de la couleur.
 
-Avoid:
-- decorative gradients,
-- green/red everywhere,
-- animated pipes that do not add information,
-- giant gauges for every value,
-- normal-state color competing with alarms.
+Évite :
+- les dégradés décoratifs,
+- du vert/rouge partout,
+- des tuyaux animés qui n'apportent pas d'information,
+- des cadrans géants pour chaque valeur,
+- une couleur d'état normal qui entre en concurrence avec les alarmes.
 
-## Display hierarchy
+## Hiérarchie d'affichage
 
-### Level 1 — Vessel overview
-Show Cargo / Power / Propulsion / Safety status and only the most important abnormalities.
+### Niveau 1 — Vue d'ensemble du navire
+Affiche les états Cargo / Power / Propulsion / Safety et uniquement les anomalies les plus importantes.
 
-### Level 2 — Domain overview
-Example: Cargo transfer overview with source tank, destination tank, valve, pump and key trends.
+### Niveau 2 — Vue d'ensemble d'un domaine
+Exemple : vue d'ensemble du transfert Cargo avec cuve source, cuve de destination, vanne, pompe et tendances clés.
 
-### Level 3 — Detailed process
-Detailed I/O, permissives, controller variables and alarm status.
+### Niveau 3 — Processus détaillé
+E/S détaillées, permissifs, variables du contrôleur et état des alarmes.
 
-### Level 4 — Diagnostic
-Raw Modbus mapping, OPC UA metadata, packet capture, controller timing and communication diagnostics.
+### Niveau 4 — Diagnostic
+Mapping Modbus brut, métadonnées OPC UA, capture de paquets, temporisation du contrôleur et diagnostics de communication.
 
-## Alarm ≠ event ≠ trip
+## Alarme ≠ événement ≠ déclenchement
 
-**Event**: something happened and should be recorded.
+**Événement** : quelque chose s'est passé et doit être enregistré.
 
-**Alarm**: an abnormal condition requiring timely operator response.
+**Alarme** : une condition anormale nécessitant une réaction opportune de l'opérateur.
 
-**Trip**: protective control action that moves equipment/process toward a safe state.
+**Déclenchement (trip)** : action de commande protectrice qui met l'équipement/le processus vers un état sûr.
 
-The lab alarm chronicle uses a simple lifecycle:
+La chronique d'alarmes du lab utilise un cycle de vie simple :
 
 ```text
 NORMAL
@@ -98,39 +98,39 @@ ACTIVE / ACK
 RETURNED TO NORMAL
 ```
 
-The separate `alarm-engine` service records transitions in SQLite and exposes current/history APIs for teaching. FUXA should be configured with the corresponding operator alarms once the OPC UA project is commissioned.
+Le service séparé `alarm-engine` enregistre les transitions dans SQLite et expose des API d'état actuel/historique pour l'enseignement. FUXA doit être configuré avec les alarmes opérateur correspondantes une fois le projet OPC UA mis en service.
 
-## Initial alarm rationalization table
+## Table initiale de rationalisation des alarmes
 
-| Alarm | Priority | Trigger | Operator meaning | First response |
+| Alarme | Priorité | Déclencheur | Signification pour l'opérateur | Première réaction |
 |---|---|---|---|---|
-| Cargo destination HH | High | destination ≥ 0.95 m in model | transfer is approaching modeled destination limit | verify transfer sequence and stop condition |
-| Cargo source LL | High | source ≤ 0.08 m | source is nearly depleted | stop transfer / verify source state |
-| Cargo no flow | Medium | pump + valve feedback but near-zero flow | equipment says running but process response is absent | inspect command, feedback and process path |
-| PMS under-frequency | High | bus < 58.5 Hz in training model | generation/load balance is degraded | verify generation, load shed and breaker state |
-| PMS blackout | Critical | bus unavailable | electrical supply is lost | establish power state and recovery sequence |
-| Propulsion low lube | Critical | engine running and pressure < 2 bar | machinery damage risk | remove engine enable / inspect lube system |
-| Propulsion high coolant | High | coolant > 92 °C | thermal stress | reduce load / inspect cooling |
+| Cargo destination HH | Haute | destination ≥ 0.95 m dans le modèle | le transfert approche de la limite de destination modélisée | vérifier la séquence de transfert et la condition d'arrêt |
+| Cargo source LL | Haute | source ≤ 0.08 m | la source est presque épuisée | arrêter le transfert / vérifier l'état de la source |
+| Cargo pas d'écoulement | Moyenne | pompe + retour de vanne mais débit quasi nul | l'équipement dit qu'il tourne mais la réponse du processus est absente | inspecter la commande, le retour et la voie de processus |
+| PMS sous-fréquence | Haute | bus < 58.5 Hz dans le modèle de formation | l'équilibre génération/charge est dégradé | vérifier la génération, le shed de charge et l'état des disjoncteurs |
+| PMS blackout | Critique | bus indisponible | l'alimentation électrique est perdue | établir l'état électrique et la séquence de reprise |
+| Propulsion lubrification basse | Critique | moteur en marche et pression < 2 bar | risque de dommage mécanique | retirer l'enabler du moteur / inspecter le système de lubrification |
+| Propulsion refroidissement haute | Haute | liquide de refroidissement > 92 °C | contrainte thermique | réduire la charge / inspecter le refroidissement |
 
-These thresholds are **training-model settings**, not operating limits for a real vessel.
+Ces seuils sont des **réglages du modèle de formation**, pas des limites d'exploitation d'un vrai navire.
 
-## Learning Portal
+## Portail pédagogique
 
-Open:
+Ouvre :
 
 ```text
 http://127.0.0.1:8500
 ```
 
-This is deliberately **not** the operator HMI. It explains the source chain across Cargo, PMS and propulsion and shows the teaching alarm chronicle.
+C'est volontairement **pas** la HMI opérateur. Il explique la chaîne des sources à travers Cargo, PMS et la propulsion et montre la chronique pédagogique des alarmes.
 
 
-## Build specifications
+## Spécifications de construction
 
-Continue with:
+Continue avec :
 
-- `task-based-hmi-design.md` — screen hierarchy and Cargo loading-task design,
-- `alarm-rationalization.md` — alarm lifecycle, delay and rationalization,
-- `fuxa-commissioning.md` — connect the operator HMI to OpenPLC OPC UA.
+- `task-based-hmi-design.md` — hiérarchie des écrans et conception de la tâche de chargement Cargo,
+- `alarm-rationalization.md` — cycle de vie des alarmes, retards et rationalisation,
+- `fuxa-commissioning.md` — connecter la HMI opérateur à l'OPC UA d'OpenPLC.
 
-Importable design assets are provided in `fuxa/widgets/`.
+Des ressources de conception importables sont fournies dans `fuxa/widgets/`.

@@ -1,22 +1,22 @@
-# Full Software Lab Walkthrough
+# Visite complète du lab logiciel
 
-## Visual rule for this walkthrough
+## Règle visuelle de cette visite
 
-At each stage, capture the **actual running evidence**: process state → Modbus packet → PLC online tag → OPC UA browser → FUXA → Grafana/Influx → Zeek. Those screenshots become the course visuals for this chapter.
+À chaque étape, capture la **preuve réelle en cours d'exécution** : état du processus → paquet Modbus → balise en ligne du PLC → navigateur OPC UA → FUXA → Grafana/Influx → Zeek. Ces captures d'écran deviennent les visuels du cours pour ce chapitre.
 
-This is the main practical build path.
+C'est le chemin de construction pratique principal.
 
-First complete [setup](first-run.md), including source checkout and credentials.
-The [first Cargo investigation](../06-scenarios/first-cargo-investigation.md)
-provides the register-by-register explanation and packet example for stages 3–4.
+Complète d'abord la [mise en route](first-run.md), incluant le checkout des sources et les identifiants.
+La [première investigation Cargo](../06-scenarios/first-cargo-investigation.md)
+fournit l'explication registre par registre et l'exemple de paquet pour les étapes 3 à 4.
 
-Do not jump from `docker compose up` directly to cybersecurity scenarios. Commission one layer at a time.
+Ne saute pas directement de `docker compose up` aux scénarios de cybersécurité. Mets en service une couche à la fois.
 
-For a publication acceptance run, start with `./labctl commission start` and keep the printed run directory. The orchestrator executes the commands in this walkthrough while retaining logs, provenance and hashes; this chapter explains what each stage means. See `commissioning-orchestrator.md`.
+Pour une exécution d'acceptation de publication, commence par `./labctl commission start` et conserve le répertoire d'exécution imprimé. L'orchestrateur exécute les commandes de cette visite tout en conservant les journaux, la provenance et les hachages ; ce chapitre explique ce que chaque étape signifie. Voir `commissioning-orchestrator.md`.
 
-## 0 — Prerequisites
+## 0 — Prérequis
 
-Install:
+Installe :
 
 - Docker Engine / Docker Desktop
 - Docker Compose v2
@@ -24,19 +24,19 @@ Install:
 - Wireshark
 - Python 3.10+
 
-Check the local requirements:
+Vérifie les prérequis locaux :
 
 ```bash
 ./labctl doctor
 ```
 
-## 1 — Compile the dynamic models
+## 1 — Compiler les modèles dynamiques
 
 ```bash
 docker compose run --rm modelica-builder
 ```
 
-The shared FMU volume receives:
+Le volume FMU partagé reçoit :
 
 ```text
 cargo_plant.fmu
@@ -44,21 +44,21 @@ pms_plant.fmu
 propulsion_plant.fmu
 ```
 
-OpenModelica exports FMI Co-Simulation models. The model equations remain visible under `plant/modelica/`.
+OpenModelica exporte des modèles FMI Co-Simulation. Les équations du modèle restent visibles sous `plant/modelica/`.
 
-## 2 — Start process models, I/O and cross-system coupling
+## 2 — Démarrer les modèles de processus, les E/S et le couplage inter-systèmes
 
 ```bash
 ./labctl build
 ```
 
-Open:
+Ouvre :
 
 ```text
 http://127.0.0.1:8500
 ```
 
-Check:
+Vérifie :
 
 ```bash
 curl http://127.0.0.1:8100/state
@@ -67,7 +67,7 @@ curl http://127.0.0.1:8300/state
 curl http://127.0.0.1:8600/state
 ```
 
-At this point the environment is:
+À ce stade, l'environnement est :
 
 ```text
 physics models
@@ -76,11 +76,11 @@ physics models
 + alarm chronology
 ```
 
-The PLC loop is not yet commissioned.
+La boucle PLC n'est pas encore mise en service.
 
-## 3 — Prove the process/I/O layer first
+## 3 — Prouver d'abord la couche processus/E/S
 
-Run each direct commissioning exercise:
+Exécute chaque exercice de mise en service directe :
 
 ```bash
 ./labctl demo pms
@@ -88,19 +88,19 @@ Run each direct commissioning exercise:
 ./labctl demo propulsion
 ```
 
-These exercises intentionally bypass OpenPLC.
+Ces exercices contournent intentionnellement OpenPLC.
 
-Run PMS first: the default Vessel Coordinator supplies Cargo pump power from
-the PMS bus. Verify `links.cargoPowerAvailable=true` at the coordinator `/state`
-endpoint before expecting Cargo flow.
+Exécute d'abord PMS : le Vessel Coordinator par défaut fournit l'alimentation de la pompe Cargo depuis
+le bus PMS. Vérifie `links.cargoPowerAvailable=true` sur le point d'accès `/state` du coordinateur
+avant d'attendre un flux Cargo.
 
-Then run the cross-system exercise:
+Puis exécute l'exercice inter-systèmes :
 
 ```bash
 ./labctl demo vessel
 ```
 
-The integrated exercise should prove:
+L'exercice intégré doit prouver :
 
 ```text
 Cargo pump kW
@@ -110,23 +110,23 @@ Cargo pump kW
 → Cargo flow
 ```
 
-See `docs/06-scenarios/integrated-power-cargo-event.md`.
+Voir `docs/06-scenarios/integrated-power-cargo-event.md`.
 
-## 4 — Capture the protocol
+## 4 — Capturer le protocole
 
-In one terminal:
+Dans un terminal :
 
 ```bash
 ./labctl capture cargo modbus
 ```
 
-In another:
+Dans un autre :
 
 ```bash
 ./labctl demo cargo
 ```
 
-Open the PCAP and trace:
+Ouvre le PCAP et suis :
 
 ```text
 Modbus function
@@ -136,29 +136,29 @@ Modbus function
 → process result
 ```
 
-Repeat for PMS and propulsion.
+Répète pour PMS et propulsion.
 
-## 5 — Commission Cargo OpenPLC
+## 5 — Mettre en service le Cargo OpenPLC
 
-Start:
+Démarre :
 
 ```bash
 docker compose up -d openplc-cargo
 ```
 
-Connect OpenPLC Editor to:
+Connecte OpenPLC Editor à :
 
 ```text
 https://127.0.0.1:8443
 ```
 
-Import/create the program from:
+Importe/crée le programme depuis :
 
 ```text
 openplc/cargo/CargoControl.st
 ```
 
-Configure the Remote I/O:
+Configure le Remote I/O :
 
 ```text
 Host: cargo-io
@@ -166,11 +166,11 @@ Port: 5020
 Unit ID: 1
 ```
 
-Use `docs/08-reference/tag-registers.md` as the mapping source.
+Utilise `docs/08-reference/tag-registers.md` comme source de mapping.
 
-## 6 — Verify the Cargo control sequence
+## 6 — Vérifier la séquence de commande Cargo
 
-Expected:
+Attendu :
 
 ```text
 Transfer_Enable
@@ -185,23 +185,23 @@ Transfer_Enable
 → source/destination level response
 ```
 
-Command and feedback must not change at the same instant.
+La commande et le retour ne doivent pas changer au même instant.
 
-## 7 — Commission PMS OpenPLC
+## 7 — Mettre en service le PMS OpenPLC
 
-Runtime:
+Runtime :
 
 ```text
 https://127.0.0.1:8444
 ```
 
-Remote I/O:
+Remote I/O :
 
 ```text
 pms-io:5021
 ```
 
-Verify:
+Vérifie :
 
 ```text
 Plant_Enable
@@ -215,23 +215,23 @@ Plant_Enable
 → Gen 2 start when required
 ```
 
-Do not close the second generator merely because it is running; check the sync permissive exposed by the process model.
+Ne ferme pas le second générateur simplement parce qu'il tourne ; vérifie le permissif de synchronisation exposé par le modèle de processus.
 
-## 8 — Commission propulsion OpenPLC
+## 8 — Mettre en service le OpenPLC de propulsion
 
-Runtime:
+Runtime :
 
 ```text
 https://127.0.0.1:8445
 ```
 
-Remote I/O:
+Remote I/O :
 
 ```text
 propulsion-io:5022
 ```
 
-Verify:
+Vérifie :
 
 ```text
 Propulsion_Enable
@@ -242,21 +242,21 @@ Propulsion_Enable
 → RPM / propeller torque / vessel response
 ```
 
-The default vessel profile does not put mechanical shaft power on the PMS bus. It does place machinery auxiliary electrical demand on the bus.
+Le profil de navire par défaut ne met pas la puissance mécanique de l'arbre sur le bus PMS. En revanche, il y place la demande électrique des auxiliaires de machinerie.
 
 ## 9 — OPC UA
 
-For each OpenPLC project:
+Pour chaque projet OpenPLC :
 
-1. add/enable the OPC UA server,
-2. expose the required controller variables,
-3. browse the **live** server,
-4. record exact NodeIds / namespace / data types,
-5. record Quality and timestamp behavior,
-6. apply the selected security mode,
-7. only then configure HMI/historian clients.
+1. ajoute/active le serveur OPC UA,
+2. expose les variables de contrôleur requises,
+3. parcours le serveur **en direct**,
+4. enregistre les NodeIds / namespace / types de données exacts,
+5. enregistre le comportement de Quality et d'horodatage,
+6. applique le mode de sécurité choisi,
+7. configure seulement ensuite les clients HMI/historian.
 
-Use the built-in commissioning helper:
+Utilise l'assistant de mise en service intégré :
 
 ```bash
 ./labctl opcua cargo
@@ -264,25 +264,25 @@ Use the built-in commissioning helper:
 ./labctl opcua propulsion
 ```
 
-The evidence is saved under `evidence/opcua/`.
+Les preuves sont enregistrées sous `evidence/opcua/`.
 
-See `docs/04-build/opcua-commissioning.md`.
+Voir `docs/04-build/opcua-commissioning.md`.
 
-## 10 — Operator HMI
+## 10 — HMI opérateur
 
-Start FUXA:
+Démarre FUXA :
 
 ```bash
 docker compose up -d fuxa
 ```
 
-Open:
+Ouvre :
 
 ```text
 http://127.0.0.1:1881
 ```
 
-Use the task-based SVGs and design method documented in:
+Utilise les SVG fondés sur les tâches et la méthode de conception documentés dans :
 
 ```text
 docs/04-build/task-based-hmi-design.md
@@ -290,18 +290,18 @@ docs/04-build/fuxa-commissioning.md
 docs/04-build/fuxa-project-workflow.md
 ```
 
-The primary operator display answers operational questions. Protocol addresses belong on engineering diagnostics, not the top-level operator screen.
+L'affichage opérateur principal répond aux questions opérationnelles. Les adresses de protocole appartiennent aux diagnostics d'ingénierie, pas à l'écran opérateur de premier niveau.
 
-After the live OPC UA bindings are commissioned, export the exact HMI project as engineering evidence:
+Une fois les liaisons OPC UA en direct mises en service, exporte le projet HMI exact comme preuve d'ingénierie :
 
 ```bash
 export FUXA_TOKEN='...'
 ./labctl fuxa export
 ```
 
-## 11 — Alarm engineering
+## 11 — Ingénierie des alarmes
 
-Open:
+Ouvre :
 
 ```text
 http://127.0.0.1:8400/catalog
@@ -310,20 +310,20 @@ http://127.0.0.1:8400/history
 http://127.0.0.1:8400/metrics
 ```
 
-Verify:
+Vérifie :
 
-- activation delay,
-- clear delay,
-- hysteresis / return threshold where configured,
-- acknowledgement state,
-- stale-data alarms,
-- chronology.
+- le délai d'activation,
+- le délai d'effacement,
+- l'hystérésis / le seuil de retour là où c'est configuré,
+- l'état d'acquittement,
+- les alarmes de données périmées (stale),
+- la chronologie.
 
-## 12 — Commission historian bindings from the live PLCs
+## 12 — Mettre en service les liaisons historian depuis les PLC en direct
 
-Do **not** edit guessed NodeIds into the base Telegraf config.
+Ne **modifie** pas des NodeIds devinés dans la configuration Telegraf de base.
 
-For each domain:
+Pour chaque domaine :
 
 ```bash
 ./labctl opcua cargo
@@ -339,30 +339,30 @@ For each domain:
 ./labctl hist-install propulsion
 ```
 
-Then compare one live OpenPLC value with the exact OPC UA NodeId, its InfluxDB sample and its Grafana trend.
+Puis compare une valeur OpenPLC en direct avec le NodeId OPC UA exact, son échantillon InfluxDB et sa tendance Grafana.
 
-Failure test:
+Test de panne :
 
-1. stop one PLC runtime,
-2. confirm its samples stop,
-3. confirm the other domains remain available,
-4. restart it and document the recovery interval.
+1. arrête un runtime PLC,
+2. confirme que ses échantillons s'arrêtent,
+3. confirme que les autres domaines restent disponibles,
+4. redémarre-le et documente l'intervalle de reprise.
 
-## 13 — Zeek / packet evidence
+## 13 — Zeek / preuve par paquets
 
-After collecting a Modbus capture:
+Après avoir collecté une capture Modbus :
 
 ```bash
 ./labctl zeek cargo
 ```
 
-Use Zeek logs for connection/protocol chronology and Wireshark for packet-level inspection.
+Utilise les journaux Zeek pour la chronologie connexion/protocole et Wireshark pour l'inspection au niveau des paquets.
 
-## 14 — Repeat the integrated event through the PLCs
+## 14 — Répéter l'événement intégré à travers les PLC
 
-After Cargo, PMS and Propulsion PLC commissioning, repeat the generator-loss/cross-domain story through normal operator/controller paths.
+Après la mise en service des PLC Cargo, PMS et Propulsion, répète l'histoire de perte de générateur/inter-domaines à travers les chemins normaux opérateur/contrôleur.
 
-Collect:
+Collecte :
 
 ```text
 Cargo Modbus PCAP
@@ -375,9 +375,9 @@ operator screenshots
 written timeline
 ```
 
-## 15 — Explain one value and one event
+## 15 — Expliquer une valeur et un événement
 
-A build is not complete until you can explain a value:
+Une construction n'est pas terminée tant que tu ne peux pas expliquer une valeur :
 
 ```text
 model equation
@@ -389,7 +389,7 @@ model equation
 → HMI / historian
 ```
 
-and explain an event:
+et expliquer un événement :
 
 ```text
 root cause
@@ -400,12 +400,12 @@ root cause
 → recovery
 ```
 
-If any arrow is hand-waved, the walkthrough is not finished.
+Si une flèche est esquivée à la main, la visite n'est pas terminée.
 
-## Remember it
+## À retenir
 
-**Equation → I/O → PLC → protocol → operator/history → evidence.** If you cannot trace a point both directions, commissioning is incomplete.
+**Équation → E/S → PLC → protocole → opérateur/historique → preuve.** Si tu ne peux pas tracer un point dans les deux sens, la mise en service est incomplète.
 
-## Explain it in 60 seconds
+## Explique-le en 60 secondes
 
-Trace one Cargo flow sample from its process equation to its packet and historian point.
+Suis un échantillon de flux Cargo depuis son équation de processus jusqu'à son paquet et son point dans l'historian.

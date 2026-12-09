@@ -1,16 +1,16 @@
-# Propulsion and Machinery — Permissives, Shaft Dynamics and Protective State
+# Propulsion et machinerie — Permissions, dynamique d'arbre et état protecteur
 
-## Visual tour
+## Visite visuelle
 
-Use a real marine engine-control reference before the teaching model. Wärtsilä's control-system/engine material is the system reference; your actual OpenPLC/FUXA traces are the executable visual evidence. Do not interpret the Modelica model as a WinGD/MAN/Wärtsilä digital twin.
+Utilise une référence réelle de commande de moteur marin avant le modèle pédagogique. Le matériel système de commande/moteur de Wärtsilä sert de référence système ; tes traces OpenPLC/FUXA réelles sont la preuve visuelle exécutable. N'interprète pas le modèle Modelica comme un jumeau numérique WinGD/MAN/Wärtsilä.
 
-The default vessel profile uses a **mechanical main-propulsion teaching model**. Main shaft power is not falsely placed on the electrical PMS bus; only machinery auxiliary electrical demand is coupled to PMS.
+Le profil de navire par défaut utilise un **modèle pédagogique de propulsion principale mécanique**. La puissance de l'arbre principal n'est pas faussement placée sur le bus PMS électrique ; seule la demande électrique des auxiliaires de machinerie est couplée au PMS.
 
-## Why build this module?
+## Pourquoi construire ce module ?
 
-A propulsion cybersecurity exercise is weak if it consists only of writing `RPM = 80` to a dashboard.
+Un exercice de cybersécurité de propulsion est faible s'il se limite à écrire `RPM = 80` dans un tableau de bord.
 
-The module instead connects:
+Le module relie plutôt :
 
 ```text
 auxiliary electrical power
@@ -25,15 +25,15 @@ auxiliary electrical power
 → thermal/protective conditions
 ```
 
-## Real-system reference
+## Référence système réelle
 
-Real marine engine-control systems monitor/control concepts such as start/stop, engine speed/load and protective conditions including lubrication and cooling. Actual LNG carriers may use different main-engine and propulsion architectures.
+Les systèmes réels de commande de moteur marin surveillent/commandent des concepts tels que démarrage/arrêt, vitesse/charge du moteur et conditions de protection incluant la lubrification et le refroidissement. Les méthaniers réels peuvent utiliser des architectures de moteur principal et de propulsion différentes.
 
-The software model is vendor-neutral and does not claim to reproduce a MAN, WinGD, Wärtsilä or propulsion-drive proprietary controller.
+Le modèle logiciel est neutre vis-à-vis des fournisseurs et ne prétend pas reproduire un contrôleur propriétaire MAN, WinGD, Wärtsilä ou d'entraînement de propulsion.
 
-## Pre-lube dependency
+## Dépendance de pré-lubrification
 
-Before the engine turns, the model requires auxiliary electrical availability for the pre-lube pump:
+Avant que le moteur ne tourne, le modèle exige la disponibilité électrique auxiliaire pour la pompe de pré-lubrification :
 
 ```text
 PMS bus available
@@ -45,44 +45,44 @@ lube pressure rises
 engine enable permitted
 ```
 
-Once the engine is rotating, the teaching model adds an engine-driven main-lube contribution.
+Une fois le moteur en rotation, le modèle pédagogique ajoute une contribution de lubrification principale entraînée par le moteur.
 
-This creates a useful cross-system distinction:
+Cela crée une distinction inter-systèmes utile :
 
-- loss of the PMS bus can block **starting/pre-lube**,
-- but the selected mechanical-profile model does not pretend the running shaft itself is an electrical load.
+- la perte du bus PMS peut bloquer le **démarrage/la pré-lubrification**,
+- mais le modèle à profil mécanique sélectionné ne fait pas semblant que l'arbre en fonctionnement est lui-même une charge électrique.
 
-## Shaft dynamics
+## Dynamique d'arbre
 
-The simplified mechanical relationship is:
+La relation mécanique simplifiée est :
 
 ```text
 J dω/dt = engine torque - propeller load torque - friction
 ```
 
-Engine torque depends on fuel command, engine-enable state, lube permissive and speed.
+Le couple du moteur dépend de la commande de carburant, de l'état d'autorisation du moteur, de la permission de lubrification et de la vitesse.
 
-Propeller load rises strongly with shaft speed and pitch:
+La charge de l'hélice augmente fortement avec la vitesse de l'arbre et le pas :
 
 ```text
 Tprop ∝ pitch × ω²
 ```
 
-The result is an equilibrium speed rather than an arbitrary RPM tag.
+Le résultat est une vitesse d'équilibre plutôt qu'un tag RPM arbitraire.
 
-## Cooling and machinery state
+## Refroidissement et état de machinerie
 
-Coolant temperature follows modeled engine load with a slower time constant. Lube pressure follows pre-lube/engine-running state and can be deliberately failed with an instructor fault.
+La température du coolant suit la charge moteur modélisée avec une constante de temps plus lente. La pression de lubrification suit l'état de pré-lubrification/fonctionnement du moteur et peut être mise en panne volontairement par une panne d'instructeur.
 
-Protective outputs include:
+Les sorties de protection incluent :
 
-- low lube pressure,
-- high coolant temperature,
-- overspeed.
+- la pression de lubrification basse,
+- la température de coolant élevée,
+- le survitesse.
 
-## PLC sequence
+## Séquence PLC
 
-The teaching PLC should make the causal order obvious:
+Le PLC pédagogique doit rendre l'ordre causal évident :
 
 ```text
 Propulsion enable request
@@ -96,48 +96,47 @@ engine enable
 fuel / pitch control
 ```
 
-If a protective condition becomes active, fuel/engine enable is removed through the teaching control path.
+Si une condition de protection devient active, l'autorisation carburant/moteur est retirée à travers le chemin de commande pédagogique.
 
-## Pre-PLC commissioning
+## Mise en service avant PLC
 
-Run:
+Exécute :
 
 ```bash
 ./labctl build
 ./labctl demo propulsion
 ```
 
-Observe:
+Observe :
 
-1. pre-lube command,
-2. lube pressure rise,
-3. engine enable,
-4. fuel and pitch command,
-5. engine RPM acceleration,
-6. propeller torque,
-7. machinery auxiliary kW,
-8. coolant response,
-9. vessel-speed response.
+1. la commande de pré-lubrification,
+2. la montée de pression de lubrification,
+3. l'autorisation du moteur,
+4. la commande de carburant et de pas,
+5. l'accélération en RPM du moteur,
+6. le couple de l'hélice,
+7. les kW des auxiliaires de machinerie,
+8. la réponse du coolant,
+9. la réponse de vitesse du navire.
 
-Capture:
+Capture :
 
 ```bash
 ./labctl capture propulsion modbus
 ```
 
-Then compare packet values with `docs/08-reference/generated-io-map.md`.
+Compare ensuite les valeurs des paquets avec `docs/08-reference/generated-io-map.md`.
 
-## Fault investigation
+## Investigation de panne
 
-The instructor faults `faultLubePumpFail` and `faultCoolingFail` do not randomly
-appear. Run either pre-PLC reachability exercise deliberately:
+Les pannes d'instructeur `faultLubePumpFail` et `faultCoolingFail` n'apparaissent pas au hasard. Exécute délibérément l'un des exercices d'atteignabilité avant PLC :
 
 ```bash
 ./labctl demo propulsion-lube
 ./labctl demo propulsion-cooling
 ```
 
-For lube loss, investigate:
+Pour la perte de lubrification, investigue :
 
 ```text
 fault command
@@ -148,9 +147,9 @@ fault command
 → alarm chronology
 ```
 
-The lesson is not merely “an alarm appeared”; it is to explain every transition on one timeline.
+La leçon n'est pas seulement « une alarme est apparue » ; il s'agit d'expliquer chaque transition sur une seule chronologie.
 
-For cooling impairment, investigate:
+Pour la détérioration du refroidissement, investigue :
 
 ```text
 sustained load
@@ -160,20 +159,21 @@ sustained load
 → PLC trip on the commissioned control path
 ```
 
-The cooling demo writes `evidence/live/propulsion/pre-plc-cooling-timeline.jsonl`
-and fails if the threshold is not reached. It intentionally bypasses OpenPLC,
-so it proves process/I/O reachability but not the final `engineEnable=false`
-protective action. The registered `EXP-PROP-COOLING-FAULT` run must repeat the
-intervention through the commissioned PLC path and retain the full evaluator evidence.
+La démo de refroidissement écrit `evidence/live/propulsion/pre-plc-cooling-timeline.jsonl`
+et échoue si le seuil n'est pas atteint. Elle contourne volontairement OpenPLC,
+donc elle prouve l'atteignabilité processus/E/S mais pas l'action protectrice finale
+`engineEnable=false`. L'exécution enregistrée `EXP-PROP-COOLING-FAULT` doit répéter
+l'intervention à travers le chemin PLC mis en service et conserver la preuve
+complète de l'évaluateur.
 
-## Explicit limitations
+## Limites explicites
 
-The model does not represent:
+Le modèle ne représente pas :
 
-- individual cylinders/combustion,
-- turbocharger dynamics,
-- detailed gas admission,
-- torsional vibration,
-- controllable-pitch hydraulic servo internals,
-- actual propeller/hull performance curves,
-- a manufacturer engine-safety system.
+- les cylindres/la combustion individuels,
+- la dynamique du turbocompresseur,
+- l'admission de gaz détaillée,
+- la vibration de torsion,
+- les internes de l'actionneur hydraulique à pas variable,
+- les courbes de performance réelles de l'hélice/coque,
+- un système de sécurité moteur de constructeur.

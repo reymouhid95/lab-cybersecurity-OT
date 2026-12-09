@@ -1,12 +1,12 @@
-# Pre-PLC Commissioning
+# Mise en service pré-PLC
 
-Before configuring OpenPLC, prove that each process model and Modbus I/O endpoint behaves causally.
+Avant de configurer OpenPLC, prouve que chaque modèle de processus et chaque point de terminaison Modbus E/S se comportent de manière causale.
 
-This is the software equivalent of commissioning field I/O before trusting a controller program.
+C'est l'équivalent logiciel de la mise en service des E/S de terrain avant de faire confiance à un programme de contrôleur.
 
-## Important boundary
+## Frontière importante
 
-The commissioning client writes directly to the software I/O endpoint:
+Le client de mise en service écrit directement dans le point de terminaison E/S logiciel :
 
 ```text
 commissioning client
@@ -15,26 +15,26 @@ commissioning client
 → physics model
 ```
 
-It deliberately bypasses OpenPLC.
+Il contourne délibérément OpenPLC.
 
-Use this only to verify the process, I/O contract and protocol path. Final end-to-end exercises must use the PLC.
+Utilise ceci uniquement pour vérifier le processus, le contrat E/S et le chemin du protocole. Les exercices de bout en bout finaux doivent passer par le PLC.
 
 ## Cargo
 
-Terminal 1:
+Terminal 1 :
 
 ```bash
 ./labctl build
 ./labctl capture cargo modbus
 ```
 
-Terminal 2:
+Terminal 2 :
 
 ```bash
 ./labctl demo cargo
 ```
 
-Observe valve travel, pump run-up, measured-flow response, source-level fall and destination-level rise.
+Observe le déplacement de la vanne, la montée en charge de la pompe, la réponse du débit mesuré, la baisse du niveau source et la hausse du niveau de destination.
 
 ## Power Management
 
@@ -42,7 +42,7 @@ Observe valve travel, pump run-up, measured-flow response, source-level fall and
 ./labctl demo pms
 ```
 
-Observe Generator 1 run-up, first breaker connection, load steps, reserve reduction, Generator 2 run-up, sync permissive and second breaker connection.
+Observe la montée en charge du générateur 1, la fermeture du premier disjoncteur, les paliers de charge, la réduction de la réserve, la montée en charge du générateur 2, le permissif de synchronisation et la fermeture du second disjoncteur.
 
 ## Propulsion
 
@@ -50,13 +50,13 @@ Observe Generator 1 run-up, first breaker connection, load steps, reserve reduct
 ./labctl demo propulsion
 ```
 
-Observe pre-lube pressure, engine enable, RPM acceleration, shaft loading, coolant response and vessel-speed response.
+Observe la pression de pré-lubrification, l'activation du moteur, l'accélération des RPM, la charge de l'arbre, la réponse du liquide de refroidissement et la réponse de la vitesse du navire.
 
-## Why this step exists
+## Pourquoi cette étape existe
 
-If the process/I/O behavior is wrong, debugging the PLC first wastes time.
+Si le comportement processus/E/S est faux, déboguer d'abord le PLC fait perdre du temps.
 
-The engineering sequence is:
+La séquence d'ingénierie est :
 
 ```text
 process model

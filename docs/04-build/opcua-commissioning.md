@@ -1,63 +1,63 @@
-# OPC UA Commissioning — Discover, Verify, Then Bind
+# Mise en service OPC UA — Découvrir, vérifier, puis lier
 
-## Visual rule
+## Règle visuelle
 
-The canonical figure for this chapter is a screenshot from the live OPC UA browser showing the resolved NodeId/namespace/Quality, followed by the matching historian sample. Use the OPC Foundation architecture page only as the real-system reference: https://opcfoundation.org/about/opc-technologies/opc-ua/
+La figure canonique de ce chapitre est une capture d'écran du navigateur OPC UA en direct montrant le NodeId/namespace/Quality résolu, suivie de l'échantillon du historian correspondant. Utilise la page d'architecture de l'OPC Foundation uniquement comme référence du système réel : https://opcfoundation.org/about/opc-technologies/opc-ua/
 
-The project deliberately does **not** treat example NodeIds as commissioned tags.
+Le projet ne traite **pas** volontairement les NodeIds d'exemple comme des balises mises en service.
 
-OpenPLC Runtime exposes the server; the engineering workflow must discover the deployed address space and prove the mapping before FUXA or Telegraf is trusted.
+OpenPLC Runtime expose le serveur ; le flux d'ingénierie doit découvrir l'espace d'adresses déployé et prouver le mapping avant de faire confiance à FUXA ou Telegraf.
 
-## Why this step exists
+## Pourquoi cette étape existe
 
-A value such as:
+Une valeur telle que :
 
 ```text
 Cargo.Flow
 ```
 
-has two separate questions:
+soulève deux questions distinctes :
 
-1. Is the controller calculating the correct value?
-2. Is the OPC UA node you selected actually that controller value?
+1. Le contrôleur calcule-t-il la bonne valeur ?
+2. Le nœud OPC UA que tu as sélectionné est-il réellement cette valeur du contrôleur ?
 
-A dashboard can be wrong even when the PLC is correct if the binding points at the wrong node.
+Un tableau de bord peut être faux même quand le PLC est correct si le binding pointe vers le mauvais nœud.
 
-## 1 — Deploy the PLC project
+## 1 — Déployer le projet PLC
 
-Complete the OpenPLC Editor commissioning for the selected domain.
+Complète la mise en service OpenPLC Editor pour le domaine sélectionné.
 
-Runtime endpoints on the host:
+Points de terminaison du runtime sur l'hôte :
 
-| Domain | Runtime management | OPC UA host port |
+| Domaine | Gestion du runtime | Port hôte OPC UA |
 |---|---:|---:|
 | Cargo | `https://127.0.0.1:8443` | `4840` |
 | PMS | `https://127.0.0.1:8444` | `4841` |
 | Propulsion | `https://127.0.0.1:8445` | `4842` |
 
-Inside the Compose operations network, all runtimes expose OPC UA on their container port `4840`.
+Dans le réseau d'opérations Compose, tous les runtimes exposent OPC UA sur leur port conteneur `4840`.
 
-## 2 — Browse the live address space
+## 2 — Parcourir l'espace d'adresses en direct
 
-Cargo:
+Cargo :
 
 ```bash
 ./labctl opcua cargo
 ```
 
-PMS:
+PMS :
 
 ```bash
 ./labctl opcua pms
 ```
 
-Propulsion:
+Propulsion :
 
 ```bash
 ./labctl opcua propulsion
 ```
 
-The tool uses `asyncua` to browse the **live server** and stores:
+L'outil utilise `asyncua` pour parcourir le **serveur en direct** et stocke :
 
 ```text
 evidence/opcua/
@@ -67,22 +67,22 @@ evidence/opcua/
 └── ...
 ```
 
-For variables it records, where available:
+Pour les variables qu'il enregistre, quand c'est disponible :
 
 - NodeId,
 - BrowseName,
-- node class,
-- data type,
-- current value,
-- status code / Quality,
-- source timestamp,
-- server timestamp.
+- la classe de nœud,
+- le type de données,
+- la valeur actuelle,
+- le code de statut / Quality,
+- l'horodatage source,
+- l'horodatage serveur.
 
-## 3 — Compare with PLC online values
+## 3 — Comparer avec les valeurs en ligne du PLC
 
-Pick one value, for example Cargo measured flow.
+Choisis une valeur, par exemple le débit mesuré Cargo.
 
-Verify the chain:
+Vérifie la chaîne :
 
 ```text
 PLC online variable
@@ -92,44 +92,44 @@ OPC UA BrowseName / NodeId
 OPC UA current value
 ```
 
-Do not continue if the meanings disagree.
+Ne continue pas si les sens ne concordent pas.
 
-## 4 — Record the namespace
+## 4 — Enregistrer le namespace
 
-The discovery output includes the namespace array.
+La sortie de découverte inclut le tableau de namespace.
 
-This matters because a numeric namespace index may change when server configuration changes. Preserve the namespace identity as commissioning evidence.
+C'est important parce qu'un index de namespace numérique peut changer quand la configuration du serveur change. Préserve l'identité du namespace comme preuve de mise en service.
 
-## 5 — Configure historian and HMI
+## 5 — Configurer le historian et la HMI
 
-Only after discovery should you update:
+Seulement après la découverte, tu dois mettre à jour :
 
 ```text
 historian/telegraf.conf
 ```
 
-and the FUXA OPC UA device/tag bindings.
+et les bindings de périphérique et de balises OPC UA de FUXA.
 
-## 6 — Failure test
+## 6 — Test de panne
 
-Stop the selected runtime:
+Arrête le runtime sélectionné :
 
 ```bash
 docker compose stop openplc-cargo
 ```
 
-Expected:
+Attendu :
 
-- OPC UA browse/read fails,
-- Telegraf cannot obtain fresh samples,
-- operator/historian visibility becomes stale or disconnected,
-- **no new fabricated process value appears to hide the outage**.
+- l'exploration et la lecture OPC UA échouent,
+- Telegraf ne peut pas obtenir d'échantillons frais,
+- la visibilité opérateur/historian devient périmée ou déconnectée,
+- **aucune nouvelle valeur de processus fabriquée n'apparaît pour masquer l'interruption**.
 
-Restart and prove recovery.
+Redémarre et prouve la récupération.
 
-## What you learned
+## Ce que tu as appris
 
-OPC UA commissioning is not “port 4840 is open.” It is proving:
+La mise en service OPC UA n'est pas « le port 4840 est ouvert ». C'est prouver :
 
 ```text
 controller variable
@@ -138,19 +138,19 @@ controller variable
 ↔ consumer binding
 ```
 
-That distinction becomes important during both troubleshooting and incident response.
+Cette distinction devient importante tant lors du dépannage que de la réponse à incident.
 
-## 7 — Generate a binding plan from discovery evidence
+## 7 — Générer un plan de binding à partir des preuves de découverte
 
-After discovery succeeds:
+Une fois la découverte réussie :
 
 ```bash
 ./labctl bind-plan cargo
 ```
 
-The resolver compares the **live discovered BrowseNames/NodeIds** with the documented PLC symbol intent and refuses to silently choose when a tag is missing or ambiguous.
+Le résolveur compare les **BrowseNames et NodeIds découverts en direct** avec l'intention documentée des symboles PLC et refuse de choisir silencieusement quand une balise manque ou est ambiguë.
 
-Outputs:
+Sorties :
 
 ```text
 evidence/opcua/cargo-binding-plan.json
@@ -158,11 +158,11 @@ evidence/opcua/cargo-binding-plan.md
 evidence/opcua/cargo-telegraf-fragment.conf
 ```
 
-A plan is considered clean only when:
+Un plan n'est considéré propre que quand :
 
 ```text
 missing = 0
 ambiguous = 0
 ```
 
-This creates an explicit commissioning gate between PLC deployment and historian/HMI binding.
+Cela crée un jalon de mise en service explicite entre le déploiement du PLC et le binding historian/HMI.

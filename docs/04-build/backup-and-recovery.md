@@ -1,18 +1,18 @@
-# Backup and Recovery
+# Sauvegarde et récupération
 
-An always-on research lab must be recoverable, not merely restartable.
+Un lab de recherche toujours en marche doit être récupérable, pas simplement redémarrable.
 
-## Cold reference backup
+## Sauvegarde de référence à froid
 
 ```bash
 ./labctl backup
 ```
 
-The reference backup quiesces the Compose stack before exporting persistent Docker volumes, captures repository/configuration without `.env`, creates `SHA256SUMS`, then restores the prior running state. The secret file is intentionally excluded and must be recovered through a separate secret-management process.
+La sauvegarde de référence met la pile Compose en pause avant d'exporter les volumes Docker persistants, capture le dépôt et la configuration sans `.env`, crée `SHA256SUMS`, puis restaure l'état d'exécution précédent. Le fichier de secrets est volontairement exclu et doit être récupéré via un processus de gestion des secrets distinct.
 
-Preserved runtime state includes FMUs, three OpenPLC data volumes, alarm data and InfluxDB state. Retained PCAPs/experiment evidence should be archived separately according to the study protocol.
+L'état d'exécution préservé inclut les FMUs, trois volumes de données OpenPLC, les données d'alarmes et l'état d'InfluxDB. Les PCAP et les preuves d'expériences conservés doivent être archivés séparément selon le protocole d'étude.
 
-## Guarded restore
+## Restauration protégée
 
 ```bash
 ./labctl restore backups/<timestamp> --yes
@@ -20,8 +20,8 @@ Preserved runtime state includes FMUs, three OpenPLC data volumes, alarm data an
 ./labctl restore backups/<timestamp> --yes --force
 ```
 
-Restore verifies every SHA-256 entry before touching runtime state and refuses to overwrite non-empty volumes unless `--force` is explicit. A successful file restore is **not** a recovery PASS.
+La restauration vérifie chaque entrée SHA-256 avant de toucher à l'état d'exécution et refuse d'écraser des volumes non vides sauf si `--force` est explicite. Une restauration de fichiers réussie **n'est pas** un PASS de récupération.
 
-## Recovery acceptance
+## Acceptation de la récupération
 
-On a clean target server, repeat Gates A–G from the Server Acceptance Test, then rerun at least one Cargo baseline and one cross-system experiment. Preserve restoration time, Git commit, backup checksum manifest, runtime evidence and any drift.
+Sur un serveur cible propre, répète les Gates A–G du test d'acceptation du serveur, puis relance au moins une baseline Cargo et une expérience inter-systèmes. Préserve le temps de restauration, le commit Git, le manifeste des checksums de sauvegarde, les preuves d'exécution et tout écart.

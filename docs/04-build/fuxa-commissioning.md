@@ -1,56 +1,56 @@
-# FUXA Operator HMI Commissioning
+# Mise en service de la HMI opérateur FUXA
 
-FUXA is the operator HMI/SCADA surface in this project.
+FUXA est la surface HMI/SCADA opérateur de ce projet.
 
-Official project:
+Projet officiel :
 https://github.com/frangoteam/FUXA
 
-## Why FUXA
+## Pourquoi FUXA
 
-Its current open-source project supports industrial connectivity including OPC UA and Modbus, an SVG-based visual editor, alarms and alarm history.
+Son projet open source actuel prend en charge la connectivité industrielle incluant OPC UA et Modbus, un éditeur visuel basé sur SVG, des alarmes et un historique d'alarmes.
 
-The repository pins FUXA `1.3.4`. FUXA's 2026 security history is part of the lesson: an HMI is itself software that must be patched, authenticated and placed in the correct network zone.
+Le dépôt fixe FUXA à `1.3.4`. L'historique de sécurité 2026 de FUXA fait partie de la leçon : une HMI est elle-même un logiciel qui doit être patché, authentifié et placé dans la bonne zone réseau.
 
-## 1 — Start the HMI
+## 1 — Démarrer la HMI
 
 ```bash
 docker compose up -d fuxa
 ```
 
-Open:
+Ouvre :
 
 ```text
 http://127.0.0.1:1881
 ```
 
-## 2 — Commission OpenPLC OPC UA first
+## 2 — Mettre en service l'OPC UA d'OpenPLC en premier
 
-Do not build the screen against guessed tags.
+Ne construis pas l'écran à partir de balises devinées.
 
-For each domain:
+Pour chaque domaine :
 
-1. deploy the PLC project,
-2. enable OPC UA,
-3. browse the server,
-4. verify the exact NodeIds,
-5. record security policy/mode and authentication,
-6. only then create the FUXA device connection.
+1. déploie le projet PLC,
+2. active OPC UA,
+3. parcours le serveur,
+4. vérifie les NodeIds exacts,
+5. enregistre la politique/mode de sécurité et l'authentification,
+6. crée seulement ensuite la connexion de périphérique FUXA.
 
-## 3 — Create Cargo device
+## 3 — Créer le périphérique Cargo
 
-Target the Cargo OpenPLC endpoint reachable from the FUXA container.
+Vise le point de terminaison OpenPLC Cargo accessible depuis le conteneur FUXA.
 
-Use the security profile you commissioned in OpenPLC rather than leaving anonymous/no-security as the final exercise.
+Utilise le profil de sécurité que tu as mis en service dans OpenPLC plutôt que de laisser anonymous/no-security comme exercice final.
 
-## 4 — Build the task display
+## 4 — Construire l'affichage de la tâche
 
-Use/import:
+Utilise/importe :
 
 ```text
 fuxa/widgets/cargo-operator-display.svg
 ```
 
-Bind:
+Lie :
 
 ```text
 Source level
@@ -63,61 +63,61 @@ Transfer permit
 Safety trip
 ```
 
-## 5 — Alarms
+## 5 — Alarmes
 
-Create alarms from the PLC's operator-relevant tags.
+Crée des alarmes à partir des balises du PLC pertinentes pour l'opérateur.
 
-Use `alarms/catalog.json` as the rationalization source, not as the final FUXA database itself.
+Utilise `alarms/catalog.json` comme source de rationalisation, pas comme base de données FUXA finale elle-même.
 
-For each alarm record:
+Pour chaque enregistrement d'alarme :
 
-- priority,
-- trigger,
-- consequence,
-- operator response,
-- expected delay.
+- la priorité,
+- le déclencheur,
+- la conséquence,
+- la réaction de l'opérateur,
+- le délai attendu.
 
-FUXA's alarm engine manages active state, acknowledgement and history for project-defined alarms.
+Le moteur d'alarmes de FUXA gère l'état actif, l'acquittement et l'historique des alarmes définies par le projet.
 
-## 6 — Repeat for Power and Propulsion
+## 6 — Répéter pour Power et la Propulsion
 
-Import/reference:
+Importe/référence :
 
 ```text
 fuxa/widgets/pms-operator-display.svg
 fuxa/widgets/propulsion-operator-display.svg
 ```
 
-The first screen should answer an operational question. Raw protocol details belong on engineering/diagnostic pages.
+Le premier écran doit répondre à une question opérationnelle. Les détails de protocole bruts appartiennent aux pages d'ingénierie/diagnostic.
 
-## 7 — Security exercise
+## 7 — Exercice de sécurité
 
-After normal operation works:
+Une fois le fonctionnement normal établi :
 
-- enable FUXA authentication,
-- restrict the HMI to the operator network,
-- keep OpenPLC management ports on the engineering path,
-- compare the privileges of HMI writes and Editor deployment,
-- capture the OPC UA session establishment and application traffic.
+- active l'authentification FUXA,
+- limite la HMI au réseau opérateur,
+- garde les ports de gestion OpenPLC sur la voie d'ingénierie,
+- compare les privilèges des écritures HMI et du déploiement d'Editor,
+- capture l'établissement de session OPC UA et le trafic applicatif.
 
-The lesson is **role separation**: operator control is not engineering/program deployment.
+La leçon est la **séparation des rôles** : le contrôle opérateur n'est pas l'ingénierie ou le déploiement de programme.
 
 
-## Project bootstrap
+## Amorçage du projet
 
-The repository includes:
+Le dépôt inclut :
 
 ```text
 fuxa/project-skeleton.json
 ```
 
-FUXA's current API documents:
+L'API actuelle de FUXA documente :
 
 ```text
 GET  /api/project
 POST /api/project
 ```
 
-for full-project retrieval/replacement.
+pour la récupération et le remplacement complets du projet.
 
-Do not use the API to inject guessed OPC UA NodeIds. First commission the OpenPLC nodes, then create/import the operator project and save/export it into version control.
+N'utilise pas l'API pour injecter des NodeIds OPC UA devinés. Mets d'abord en service les nœuds OpenPLC, puis crée ou importe le projet opérateur et enregistre ou exporte-le dans le contrôle de version.

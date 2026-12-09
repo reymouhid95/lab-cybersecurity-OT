@@ -1,32 +1,32 @@
-# Alarm Rationalization and Chronicle
+# Rationalisation des alarmes et chronique
 
-The alarm layer is not a list of red tags.
+La couche d'alarmes n'est pas une liste de balises rouges.
 
-SIGTTO's public gas-carrier alarm-management guidance warns that modern cargo systems can generate alarm floods, chattering/fleeting/stale alarms and loss of operator trust. It recommends a lifecycle approach covering philosophy, identification, rationalisation, design, implementation, operation, maintenance, monitoring, management of change and audit.
+Les recommandations publiques de SIGTTO sur la gestion des alarmes des navires gaziers avertissent que les systèmes de cargaison modernes peuvent générer des avalanches d'alarmes, des alarmes qui chatternt ou qui sont passagères/périmées, ainsi qu'une perte de confiance de l'opérateur. Elle recommande une approche du cycle de vie couvrant la philosophie, l'identification, la rationalisation, la conception, l'implémentation, l'exploitation, la maintenance, le suivi, la gestion du changement et l'audit.
 
-Official source:
+Source officielle :
 https://www.sigtto.org/publications/recommendations-for-management-of-cargo-alarm-systems/
 
-## What this repository implements
+## Ce que ce dépôt implémente
 
-Alarm definitions live in:
+Les définitions d'alarmes se trouvent dans :
 
 ```text
 alarms/catalog.json
 ```
 
-Every definition includes:
+Chaque définition inclut :
 
-- priority,
-- process domain,
-- trigger conditions,
-- activation delay,
-- clear delay,
-- consequence,
-- operator response,
-- rationale.
+- la priorité,
+- le domaine de processus,
+- les conditions de déclenchement,
+- le délai d'activation,
+- le délai d'effacement,
+- la conséquence,
+- la réaction de l'opérateur,
+- la justification.
 
-The Learning Alarm Chronicle then manages:
+La chronique pédagogique des alarmes gère ensuite :
 
 ```text
 NORMAL
@@ -38,34 +38,34 @@ ACTIVE / ACKNOWLEDGED
 RETURN TO NORMAL
 ```
 
-## Why delays exist
+## Pourquoi les délais existent
 
-A flow alarm should not fire during the first fraction of a second while a pump/valve is still moving toward a steady operating state.
+Une alarme de débit ne doit pas se déclencher pendant la première fraction de seconde alors qu'une pompe ou une vanne se déplace encore vers un état de fonctionnement stable.
 
-A slow coolant-temperature alarm should not chatter when one numerical sample crosses a threshold and immediately returns.
+Une alarme lente de température du refroidissement ne doit pas chatter quand un échantillon numérique franchit un seuil et revient immédiatement.
 
-This is why alarms have deliberate time qualification.
+C'est pourquoi les alarmes ont une qualification temporelle délibérée.
 
-## Alarm ≠ trip
+## Alarme ≠ déclenchement
 
-The alarm engine describes the abnormal condition to the learner/operator.
+Le moteur d'alarmes décrit la condition anormale à l'apprenant ou à l'opérateur.
 
-Protective PLC/model logic determines the control action.
+La logique de protection du PLC et du modèle détermine l'action de commande.
 
-Those roles remain separate.
+Ces rôles restent séparés.
 
-## Rationalization questions
+## Questions de rationalisation
 
-For every new alarm, answer:
+Pour chaque nouvelle alarme, réponds :
 
-1. What abnormal condition does it represent?
-2. Why does the operator need to know now?
-3. What is the consequence of no response?
-4. What is the expected first response?
-5. Is an alarm needed, or is this only an event/status?
-6. What priority is justified?
-7. Should a delay/hysteresis suppress nuisance behavior?
-8. What related alarms could flood at the same time?
+1. Quelle condition anormale représente-t-elle ?
+2. Pourquoi l'opérateur doit-il le savoir maintenant ?
+3. Quelle est la conséquence de l'absence de réaction ?
+4. Quelle est la première réaction attendue ?
+5. Une alarme est-elle nécessaire, ou s'agit-il seulement d'un événement ou d'un état ?
+6. Quelle priorité est justifiée ?
+7. Un délai ou une hystérésis doit-il supprimer le comportement nuisible ?
+8. Quelles alarmes liées pourraient se déclencher en avalanche en même temps ?
 
 ## API
 
@@ -76,34 +76,34 @@ GET  /history
 POST /ack/{alarm_id}
 ```
 
-The API is a teaching chronicle. The final FUXA operator alarm definitions should be created from the commissioned PLC OPC UA nodes.
+L'API est une chronique pédagogique. Les définitions finales d'alarmes opérateur FUXA doivent être créées à partir des nœuds OPC UA du PLC mis en service.
 
 
-## Hysteresis / return-to-normal thresholds
+## Seuils d'hystérésis / de retour à la normale
 
-Some alarms use a different clearing condition from the activation threshold.
+Certaines alarmes utilisent une condition d'effacement différente du seuil d'activation.
 
-Example:
+Exemple :
 
 ```text
 Under-frequency activates below 58.5 Hz
 Under-frequency clears at/above 59.0 Hz
 ```
 
-The gap prevents repeated activation/clear transitions when the signal oscillates around one boundary.
+L'écart empêche des transitions d'activation et d'effacement répétées quand le signal oscille autour d'une frontière.
 
-The catalogue expresses this with:
+Le catalogue exprime cela avec :
 
 ```json
 "conditions": [...],
 "clear_conditions": [...]
 ```
 
-## Stale-data alarms
+## Alarmes de données périmées
 
-The alarm engine also treats **loss of fresh process visibility** as a separate abnormal condition.
+Le moteur d'alarmes traite aussi la **perte de visibilité fraîche du processus** comme une condition anormale séparée.
 
-Examples:
+Exemples :
 
 ```text
 CARGO_DATA_STALE
@@ -111,9 +111,9 @@ PMS_DATA_STALE
 PROPULSION_DATA_STALE
 ```
 
-These do not mean the physical process has failed. They mean the operator/learning layer can no longer verify current state.
+Cela ne signifie pas que le processus physique a échoué. Cela signifie que la couche opérateur/apprentissage ne peut plus vérifier l'état actuel.
 
-That distinction is central to OT incident response:
+Cette distinction est centrale pour la réponse à incident OT :
 
 ```text
 process failure ≠ control failure ≠ visibility failure

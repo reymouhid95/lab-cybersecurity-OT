@@ -1,42 +1,42 @@
-# Server Daemon Deployment
+# Déploiement du daemon serveur
 
-The reference target is a Linux server that runs the lab continuously under systemd.
+La cible de référence est un serveur Linux qui exécute le lab en continu sous systemd.
 
-## 1. Server prerequisites
+## 1. Prérequis du serveur
 
-- modern x86-64/ARM64 Linux,
+- un Linux x86-64/ARM64 moderne,
 - Docker Engine,
 - Docker Compose v2,
-- enough RAM for the commissioned stack; **no fixed RAM requirement is published before target-server measurement**,
-- enough disk for images, retained evidence and at least one tested backup; measure actual usage on the target server,
-- NTP/chrony synchronized host time.
+- assez de RAM pour la pile mise en service ; **aucune exigence de RAM fixe n'est publiée avant la mesure sur le serveur cible**,
+- assez de disque pour les images, les preuves conservées et au moins une sauvegarde testée ; mesure l'usage réel sur le serveur cible,
+- une heure hôte synchronisée via NTP/chrony.
 
-## 2. Configure secrets
+## 2. Configurer les secrets
 
 ```bash
 ./labctl setup
 ```
 
-Setup creates private credentials for a new checkout and preserves existing
-credentials. It validates placeholders and file permissions. Follow
-[safe first run](first-run.md) for an existing deployment; do not overwrite
-initialized service credentials with the example file. Never publish `.env`.
+Setup crée des identifiants privés pour une nouvelle extraction et préserve les
+identifiants existants. Il valide les espaces réservés et les permissions de fichiers.
+Suis le [premier run sûr](first-run.md) pour un déploiement existant ; n'écrase pas les
+identifiants de service initialisés avec le fichier d'exemple. Ne publie jamais `.env`.
 
-## 3. Validate before daemon install
+## 3. Valider avant l'installation du daemon
 
 ```bash
 ./labctl commission start
 ```
 
-Keep the printed commissioning run directory. `commission start` runs the prerequisite, static and pre-PLC layers while preserving logs and source provenance. Use `./labctl commission resume <run-dir>` after the live PLC/HMI steps.
+Conserve le répertoire de run de mise en service qui a été affiché. `commission start` exécute les couches prérequis, statique et pré-PLC tout en préservant les journaux et la provenance de la source. Utilise `./labctl commission resume <run-dir>` après les étapes PLC/HMI en conditions réelles.
 
-## 4. Install service
+## 4. Installer le service
 
 ```bash
 sudo ./deploy/install-systemd.sh
 ```
 
-## 5. Verify
+## 5. Vérifier
 
 ```bash
 systemctl status lng-ot-lab
@@ -44,28 +44,28 @@ systemctl status lng-ot-lab
 journalctl -u lng-ot-lab -f
 ```
 
-## Remote access
+## Accès à distance
 
-The default Compose ports bind to `127.0.0.1`. Keep them that way on an Internet-accessible server. Use SSH port forwarding or a hardened authenticated reverse proxy/VPN rather than exposing OpenPLC/FUXA/InfluxDB directly.
+Les ports Compose par défaut sont liés à `127.0.0.1`. Garde-les ainsi sur un serveur accessible depuis Internet. Utilise le transfert de ports SSH ou un reverse proxy/VPN authentifié durci plutôt que d'exposer OpenPLC/FUXA/InfluxDB directement.
 
-Example:
+Exemple :
 
 ```bash
 ssh -L 8500:127.0.0.1:8500 -L 3000:127.0.0.1:3000 user@server
 ```
 
-## Resource sizing evidence
+## Preuves de dimensionnement des ressources
 
-Do not turn a laptop/server guess into a published requirement. After commissioning, collect steady-state and representative experiment evidence:
+Ne transforme pas une estimation d'ordinateur portable/serveur en exigence publiée. Après la mise en service, collecte des preuves en régime permanent et des preuves d'expérience représentatives :
 
 ```bash
 ./labctl profile-resources --samples 24 --interval 5
 ```
 
-The profiler records Docker CPU/memory/network/block-I/O/PID observations with the Git commit and release-manifest hash. It deliberately does **not** synthesize limits. Resource limits are admitted only after repeated baseline and experiment measurements on the target server.
+Le profileur enregistre les observations Docker CPU/mémoire/réseau/E-S de bloc/PID avec le commit Git et le hachage du manifeste de release. Il ne synthétise **pas** volontairement de limites. Les limites de ressources ne sont admises qu'après des mesures répétées de baseline et d'expérience sur le serveur cible.
 
-Inside a Gates A–G run, use `./labctl commission run <run-dir> --gate G --samples 24 --interval 5` so the resource data is retained and indexed by the final dossier.
+Dans le cadre d'un run Gates A–G, utilise `./labctl commission run <run-dir> --gate G --samples 24 --interval 5` afin que les données de ressources soient conservées et indexées par le dossier final.
 
-## Readiness levels
+## Niveaux de préparation
 
-`config/readiness-contract.json` separates **process alive → reachable → commissioned → semantic ready**. A green container or open TCP port is never used as proof that PLC logic, OPC UA identities, historian timestamps, or operator semantics are correct.
+`config/readiness-contract.json` sépare **process alive → reachable → commissioned → semantic ready**. Un conteneur vert ou un port TCP ouvert n'est jamais utilisé comme preuve que la logique PLC, les identités OPC UA, les horodatages du historian ou la sémantique de l'opérateur sont corrects.

@@ -1,27 +1,27 @@
-# Cargo Process Model — From LNG Reference to Executable Equations
+# Modèle de processus Cargo — De la référence LNG aux équations exécutables
 
-## Visual tour
+## Visite visuelle
 
-For the real LNG context, use Wärtsilä Gas Solutions and SIGTTO cargo/ESD material. For the executable model, plot actual Modelica outputs from a run: valve position, pump speed, measured flow, ship-tank level and pump electrical demand.
+Pour le contexte LNG réel, utilise le matériel cargo/ESD de Wärtsilä Gas Solutions et SIGTTO. Pour le modèle exécutable, trace les sorties Modelica réelles d'une exécution : position de valve, vitesse de pompe, débit mesuré, niveau de citerne de navire et demande électrique de la pompe.
 
-Reference: https://www.wartsila.com/marine/products/gas-solutions
+Référence : https://www.wartsila.com/marine/products/gas-solutions
 
-The executable Cargo plant is a **dynamic teaching model**, not a collection of scripted values.
+L'installation Cargo exécutable est un **modèle pédagogique dynamique**, pas une collection de valeurs scriptées.
 
-## Real-world anchor
+## Ancrage dans le réel
 
-Wärtsilä's public reference for a typical 138,000 m³ LNG tanker describes four membrane cargo tanks with two 1700 m³/h electric submerged pumps per tank. That gives a public equipment anchor of:
+La référence publique de Wärtsilä pour un méthanier typique de 138 000 m³ décrit quatre citernes cargo à membrane avec deux pompes immergées électriques de 1700 m³/h par citerne. Cela donne un ancrage matériel public de :
 
 ```text
 4 tanks × 2 pumps × 1700 m³/h = 13,600 m³/h
 ```
 
-The software model aggregates that eight-pump bank into one equivalent transfer train. The public reference anchors the **capacity concept**; pump head, efficiency, tank geometry and control time constants are explicitly teaching assumptions.
+Le modèle logiciel agrège ce parc de huit pompes en un seul train de transfert équivalent. La référence publique ancre le **concept de capacité** ; la hauteur de pompe, le rendement, la géométrie des citernes et les constantes de temps de commande sont explicitement des hypothèses pédagogiques.
 
-Official reference:
+Référence officielle :
 https://www.wartsila.com/encyclopedia/term/cargo-handling-equipment-of-a-typical-138-000m3-lng-tanker
 
-## What the model contains
+## Ce que contient le modèle
 
 ```text
 Source tank
@@ -36,44 +36,44 @@ Motorized transfer valve
 Destination tank
 ```
 
-State and measured values include:
+L'état et les valeurs mesurées incluent :
 
-- source/destination tank level,
-- source/destination hydrostatic teaching pressure,
-- actual aggregate flow,
-- lagged measured flow,
-- pump-bank speed,
-- valve position,
-- pump electrical demand,
-- high-high / low-low conditions.
+- le niveau de citerne source/destination,
+- la pression hydrostatique pédagogique source/destination,
+- le débit agrégé réel,
+- le débit mesuré avec retard,
+- la vitesse du parc de pompes,
+- la position de valve,
+- la demande électrique de la pompe,
+- les conditions high-high / low-low.
 
-## Pump dynamics
+## Dynamique de pompe
 
-A commanded pump does not jump instantly to 100% speed:
+Une pompe commandée ne saute pas instantanément à 100 % de vitesse :
 
 ```text
 d(pumpSpeed)/dt = (target - pumpSpeed) / τpump
 ```
 
-The target becomes zero if:
+La cible devient zéro si :
 
-- power is unavailable,
-- an instructor pump failure is active,
-- the command is removed.
+- la puissance est indisponible,
+- une panne de pompe d'instructeur est active,
+- la commande est retirée.
 
-That makes a power-system event visible as a physical Cargo transient rather than a dashboard-only Boolean.
+Cela rend un événement du système de puissance visible comme un transitoire Cargo physique plutôt qu'un simple booléen de tableau de bord.
 
-## Valve dynamics
+## Dynamique de valve
 
 ```text
 d(valvePosition)/dt = (valveCommand - valvePosition) / τvalve
 ```
 
-A valve-stuck fault freezes the actuator state deliberately. No random failure is generated.
+Une panne de valve bloquée fige volontairement l'état de l'actionneur. Aucune panne aléatoire n'est générée.
 
-## Flow relationship
+## Relation de débit
 
-The model calculates available pump head from pump speed and liquid-level difference. Aggregate flow then depends on:
+Le modèle calcule la hauteur de pompe disponible à partir de la vitesse de pompe et de la différence de niveau de liquide. Le débit agrégé dépend ensuite de :
 
 ```text
 nominal pump-bank capacity
@@ -81,7 +81,7 @@ nominal pump-bank capacity
 × available-head factor
 ```
 
-The model therefore produces causal behavior:
+Le modèle produit donc un comportement causal :
 
 ```text
 valve closed        → no transfer
@@ -90,15 +90,15 @@ power removed       → pump decelerates → flow decays
 source level falls  → hydraulic conditions change
 ```
 
-## Measurement dynamics
+## Dynamique de mesure
 
-The measured-flow signal is a separate state with first-order response:
+Le signal de débit mesuré est un état séparé avec une réponse du premier ordre :
 
 ```text
 d(flowMeasured)/dt = (biasedActualFlow - flowMeasured) / τsensor
 ```
 
-This lets the course distinguish:
+Cela permet au cours de distinguer :
 
 ```text
 actual process value
@@ -106,40 +106,40 @@ vs
 measured / reported value
 ```
 
-A sensor-bias exercise changes only the measurement path; it does not magically change the true process flow.
+Un exercice de biais de capteur ne modifie que le chemin de mesure ; il ne change pas magiquement le vrai débit de processus.
 
-## Tank balance
+## Équilibre de citerne
 
-For the aggregate source and receiving tanks:
+Pour les citernes agrégées source et réceptrice :
 
 ```text
 d(levelSource)/dt      = -flow / areaSource
 d(levelDestination)/dt =  flow / areaDestination
 ```
 
-The model therefore conserves transferred liquid volume under its simplified geometry.
+Le modèle conserve donc le volume de liquide transféré dans sa géométrie simplifiée.
 
-## Pressure
+## Pression
 
-Hydrostatic teaching pressure is:
+La pression hydrostatique pédagogique est :
 
 ```text
 p = ρgh
 ```
 
-This is useful for understanding measurement/control causality but is not an LNG containment-pressure model.
+C'est utile pour comprendre la causalité mesure/commande, mais ce n'est pas un modèle de pression de confinement LNG.
 
-## Pump electrical demand
+## Demande électrique de pompe
 
-The model derives approximate pump load from hydraulic power:
+Le modèle déduit la charge approximative de la pompe de la puissance hydraulique :
 
 ```text
 P ≈ ρ g Q H / η
 ```
 
-That calculated `pumpPowerKW` becomes a **real input to the PMS model through the Vessel Coordinator**.
+Ce `pumpPowerKW` calculé devient une **entrée réelle du modèle de PMS via le Vessel Coordinator**.
 
-So the integrated chain is:
+Ainsi la chaîne intégrée est :
 
 ```text
 Cargo equations
@@ -150,45 +150,45 @@ Cargo equations
 → Cargo equations
 ```
 
-## Verify the model before the PLC
+## Vérifier le modèle avant le PLC
 
-Run:
+Exécute :
 
 ```bash
 ./labctl build
 ./labctl demo cargo
 ```
 
-During the demo, verify the sequence rather than just watching numbers move:
+Pendant la démo, vérifie la séquence plutôt que de seulement regarder les nombres bouger :
 
-1. valve command changes,
-2. valve position moves over time,
-3. valve feedback becomes true,
-4. pump command changes,
-5. pump speed rises over time,
-6. measured flow rises after the process responds,
-7. source level falls,
-8. destination level rises,
-9. pump electrical demand rises.
+1. la commande de valve change,
+2. la position de valve évolue dans le temps,
+3. le retour de valve devient vrai,
+4. la commande de pompe change,
+5. la vitesse de pompe monte dans le temps,
+6. le débit mesuré monte après que le processus répond,
+7. le niveau source baisse,
+8. le niveau destination monte,
+9. la demande électrique de la pompe monte.
 
-Capture Modbus in another terminal:
+Capture Modbus dans un autre terminal :
 
 ```bash
 ./labctl capture cargo modbus
 ```
 
-Then prove one value end to end with `docs/08-reference/generated-io-map.md`.
+Prouve ensuite une valeur de bout en bout avec `docs/08-reference/generated-io-map.md`.
 
-## Explicit limitations
+## Limites explicites
 
-This model does not claim fidelity for:
+Ce modèle ne revendique pas de fidélité pour :
 
-- cryogenic thermodynamics,
-- tank membrane heat transfer,
-- BOG generation/reliquefaction,
-- real pump curves/NPSH/cavitation,
-- surge/water hammer,
-- terminal loading-arm hydraulics,
-- class-approved ESD timing.
+- la thermodynamique cryogénique,
+- le transfert de chaleur de la membrane de citerne,
+- la génération/réliquéfaction de BOG,
+- les vraies courbes de pompe/NPSH/cavitation,
+- le coup de bélier/le water hammer,
+- l'hydraulique des bras de chargement de terminal,
+- le minutage ESD approuvé par la classification.
 
-Those limitations are part of the lesson, not hidden behind the UI.
+Ces limites font partie de la leçon, pas cachées derrière l'interface.

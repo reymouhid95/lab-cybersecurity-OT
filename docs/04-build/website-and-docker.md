@@ -1,89 +1,99 @@
-# Website and Docker delivery
+# Livraison du site web et de Docker
 
-Publish the **course**, not your live control network. This project has three
-different interfaces with different trust boundaries:
+Publie le **cours**, pas ton réseau de commande en direct. Ce projet comporte trois
+interfaces différentes avec des frontières de confiance différentes :
 
-| Delivery | Audience | Contains |
+| Livraison | Public | Contenu |
 |---|---|---|
-| Static MkDocs website | Public readers and learners | Course, references, local-only practice tracking |
-| Standalone course container | Self-hosted readers | The same static website, served by unprivileged nginx |
-| Private Compose lab | Authorized local engineers | Process models, PLCs, software I/O, FUXA, historian and evidence tools |
+| Site web MkDocs statique | Lecteurs et apprenants publics | Cours, références, suivi de pratique en local uniquement |
+| Conteneur de cours autonome | Lecteurs auto-hébergés | Le même site web statique, servi par nginx non privilégié |
+| Laboratoire Compose privé | Ingénieurs locaux autorisés | Modèles de processus, PLC, E/S logicielles, FUXA, historian et outils de preuve |
 
-The Learning Portal inside the OT stack is a separate runtime teaching interface.
-It is not the public documentation site. The course container has no lab mounts,
-credentials, shared OT networks or API reverse proxy.
+Le Learning Portal à l'intérieur de la pile OT est une interface d'enseignement
+d'exécution distincte. Ce n'est pas le site de documentation public. Le conteneur
+de cours ne contient ni montage de lab, ni identifiants, ni réseau OT partagé, ni
+reverse proxy d'API.
 
-## Read the website with Docker
+## Consulter le site web avec Docker
 
-From a checkout with Docker Compose v2 and daemon access:
+Depuis un checkout avec Docker Compose v2 et un accès au démon :
 
 ```bash
 ./labctl docs up
 ```
 
-Open **http://127.0.0.1:8088**. This command does not need `.env` or start the
-26-service lab. It uses a separate Compose project and an explicit standalone
-file. Startup waits for the course healthcheck. Stop only this project with:
+Ouvre **http://127.0.0.1:8088**. Cette commande n'a pas besoin de `.env` et ne
+démarre pas le lab à 26 services. Elle utilise un projet Compose séparé et un
+fichier autonome explicite. Le démarrage attend le healthcheck du cours. Arrête
+uniquement ce projet avec :
 
 ```bash
 ./labctl docs down
 ```
 
-Do **not** combine `compose.docs.yml` with `docker-compose.yml`; it is not a lab
-overlay. The private stack remains Docker Compose v2 plus systemd on Linux.
+Ne **combine pas** `compose.docs.yml` avec `docker-compose.yml` ; ce n'est pas un
+overlay de lab. La pile privée reste Docker Compose v2 plus systemd sur
+Linux.
 
-## Build a static website without Docker
+## Construire un site statique sans Docker
 
-With the documentation requirements installed in your active virtual environment:
+Avec les exigences de documentation installées dans ton environnement virtuel actif :
 
 ```bash
 ./labctl docs build
 ```
 
-The generated `site/` directory is the deployable public artifact. Deploy **only
-that directory** to static hosting. Do not upload the repository, `.env`, FUXA
-state, raw packet captures, backups or commissioning evidence. The static course
-has no server API, no analytics and no account requirement. Practice progress is
-self-reported, stored in the reader's browser and exportable as a local JSON file.
-Clearing browser data removes that device-local progress.
+Le répertoire `site/` généré est l'artefact public déployable. Déploie **uniquement
+ce répertoire** sur un hébergement statique. Ne téléverse ni le dépôt, ni `.env`,
+ni l'état FUXA, ni les captures de paquets brutes, ni les sauvegardes, ni les
+preuves de mise en service. Le cours statique n'a ni API serveur, ni analytiques,
+ni exigence de compte. La progression de pratique est auto-déclarée, stockée dans le
+navigateur du lecteur et exportable en fichier JSON local. Effacer les données du
+navigateur supprime cette progression locale à l'appareil.
 
-The learning script resolves assets and chapter links relative to the deployed
-site root, including a repository subpath. MkDocs search and local fonts do not
-require a third-party font service; external reference links still require network
-access and are not bundled as locally licensed assets.
+Le script d'apprentissage résout les ressources et les liens de chapitres par
+rapport à la racine du site déployé, y compris un sous-chemin de dépôt. La
+recherche MkDocs et les polices locales ne nécessitent pas de service de polices
+tiers ; les liens de référence externes nécessitent toujours un accès réseau et ne
+sont pas embarqués en tant que ressources sous licence locale.
 
-## Container boundary and provenance
+## Frontière du conteneur et provenance
 
-The multi-stage build copies only public build inputs. A Dockerfile-specific
-ignore file excludes other repository contents and common private artifacts.
-The final image contains only built course pages and nginx configuration, runs
-as UID/GID 101, drops Linux capabilities under Compose, has a read-only root
-filesystem and uses temporary memory-backed storage. Its healthcheck proves
-the course server responds, **not that the OT lab is commissioned**.
+La construction multi-étapes ne copie que les entrées de construction publiques. Un
+fichier d'exclusion spécifique au Dockerfile exclut les autres contenus du dépôt et
+les artefacts privés courants. L'image finale ne contient que les pages de cours
+construites et la configuration nginx, s'exécute sous UID/GID 101, abandonne les
+capacités Linux sous Compose, possède un système de fichiers racine en lecture seule
+et utilise un stockage temporaire en mémoire. Son healthcheck prouve que le serveur
+de cours répond, **pas que le lab OT est mis en service**.
 
-The course uses the existing Python 3.12 builder family and pinned direct MkDocs
-requirement. The static server tag `nginx:1.30.4-alpine` was selected from the
-[official image listing](https://hub.docker.com/_/nginx). Image tags and transitive
-Python dependencies are not immutable digests; record resolved image digests and
-dependency inventories with an actual release build. Do not claim bit-for-bit
-reproducibility from a version tag alone.
+Le cours utilise la famille de construction Python 3.12 existante et l'exigence
+MkDocs directe épinglée. La tag d'image du serveur statique `nginx:1.30.4-alpine` a
+été choisie dans la [liste officielle des images](https://hub.docker.com/_/nginx).
+Les tags d'image et les dépendances Python transitives ne sont pas des digests
+immutables ; enregistre les digests d'image résolus et les inventaires de
+dépendances avec une construction de release réelle. Ne revendique pas une
+reproductibilité bit à bit à partir d'un simple tag de version.
 
-For Internet hosting, use a managed static host or a separately administered TLS
-reverse proxy that serves **only the course**. Keep the local default binding.
-Changing it to all interfaces is not a security review. Never proxy PLC, FUXA,
-Grafana, InfluxDB or process-control endpoints into the public course site.
+Pour un hébergement Internet, utilise un hébergeur statique managé ou un reverse
+proxy TLS administré séparément qui ne sert **que le cours**. Garde le lien
+d'écoute (binding) local par défaut. Le changer pour toutes les interfaces ne
+constitue pas une revue de sécurité. Ne mets jamais en reverse proxy les points
+d'entrée PLC, FUXA, Grafana, InfluxDB ou de commande de processus vers le site
+public du cours.
 
-## Publication checklist
+## Checklist de publication
 
-- Run source review, the learning contract check and strict MkDocs build.
-- Run the course-container CI job and check health, chapter and asset routes.
-- Review attribution/reuse permissions and any screenshots before publication.
-- Record the source commit, image digest and tests that actually ran.
-- State separately whether the private lab has passed Gates A–G.
-- Keep a previous static build/image for rollback; do not reset private lab volumes.
+- Exécute la revue des sources, le contrôle du contrat d'apprentissage et la construction MkDocs stricte.
+- Exécute le job CI du conteneur de cours et vérifie les routes de santé, de chapitres et de ressources.
+- Révise les autorisations d'attribution/réutilisation et toute capture d'écran avant publication.
+- Enregistre le commit source, le digest de l'image et les tests réellement exécutés.
+- Indique séparément si le lab privé a passé les Gates A–G.
+- Conserve une construction/image statique précédente pour le retour arrière ; ne remets pas à zéro les volumes du lab privé.
 
-This upgrade prepares a container and static website build. It does not itself
-create a hosted site, publish a registry image or promote a stable lab release.
+Cette mise à niveau prépare une construction de conteneur et de site statique. Elle
+ne crée pas elle-même un site hébergé, ne publie pas une image de registre et ne
+promeut pas une release stable du lab.
 
-Implementation references: [Docker build contexts and ignore files](https://docs.docker.com/build/concepts/context/)
-and [MkDocs configuration](https://www.mkdocs.org/user-guide/configuration/).
+Références d'implémentation : [contextes de construction et fichiers d'exclusion Docker](https://docs.docker.com/build/concepts/context/)
+et [configuration de MkDocs](https://www.mkdocs.org/user-guide/configuration/).

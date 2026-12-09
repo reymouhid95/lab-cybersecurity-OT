@@ -1,35 +1,35 @@
-# OpenPLC Editor Commissioning
+# Mise en service avec OpenPLC Editor
 
-OpenPLC Runtime is headless and OpenPLC Editor is the engineering workstation used to create, map and deploy the controller projects.
+OpenPLC Runtime est sans interface graphique (headless) et OpenPLC Editor est la station d'ingénierie utilisée pour créer, cartographier et déployer les projets de contrôleur.
 
-The current dependency notes are kept in `DEPENDENCIES.md`.
+Les notes de dépendances actuelles sont conservées dans `DEPENDENCIES.md`.
 
-## Source-of-truth mapping
+## Correspondance source de vérité
 
-Before creating I/O groups, keep these two files open:
+Avant de créer les groupes d'E/S, garde ces deux fichiers ouverts :
 
 ```text
 docs/08-reference/generated-io-map.md
 openplc/mapping_contract.json
 ```
 
-The generated map gives the process variable, Modbus object/address/scaling and corresponding PLC symbol. The mapping contract is machine-checked so a normal I/O point cannot silently exist in the process model without a documented PLC symbol.
+La carte générée donne la variable de processus, l'objet/l'adresse/l'échelle Modbus et le symbole PLC correspondant. Le contrat de cartographie est vérifié par machine afin qu'un point d'E/S ordinaire ne puisse pas exister silencieusement dans le modèle de processus sans un symbole PLC documenté.
 
-## Cargo runtime
+## Runtime Cargo
 
-Start:
+Démarrage :
 
 ```bash
 docker compose up -d openplc-cargo cargo-io cargo-plant
 ```
 
-Editor target:
+Cible de l'Editor :
 
 ```text
 https://127.0.0.1:8443
 ```
 
-Remote I/O:
+E/S distantes :
 
 ```text
 Host: cargo-io
@@ -37,35 +37,35 @@ Port: 5020
 Unit ID: 1
 ```
 
-### Cargo I/O groups
+### Groupes d'E/S Cargo
 
-| Area | Address | Raw representation | Meaning | Direction |
+| Zone | Adresse | Représentation brute | Signification | Direction |
 |---|---:|---|---|---|
-| Coil | 0 | BOOL | cargo pump-bank command | PLC → I/O |
-| Holding | 0 | 0–1000 | valve command permille | PLC → I/O |
-| Discrete | 0 | BOOL | valve-open feedback | I/O → PLC |
-| Discrete | 1 | BOOL | pump-run feedback | I/O → PLC |
+| Coil | 0 | BOOL | commande du parc de pompes Cargo | PLC → I/O |
+| Holding | 0 | 0–1000 | commande de valve en millièmes | PLC → I/O |
+| Discrete | 0 | BOOL | retour valve ouverte | I/O → PLC |
+| Discrete | 1 | BOOL | retour pompe en marche | I/O → PLC |
 | Discrete | 2 | BOOL | destination high-high | I/O → PLC |
 | Discrete | 3 | BOOL | source low-low | I/O → PLC |
-| Input Reg | 0 | mm | source level | I/O → PLC |
-| Input Reg | 1 | mm | destination level | I/O → PLC |
-| Input Reg | 2 | m³/h | measured cargo flow | I/O → PLC |
-| Input Reg | 3 | kPa ×10 | source hydrostatic pressure | I/O → PLC |
-| Input Reg | 4 | 0–1000 | actual valve position | I/O → PLC |
-| Input Reg | 5 | 0–1000 | actual pump-bank speed | I/O → PLC |
-| Input Reg | 6 | kW | calculated pump-bank electrical load | I/O → PLC |
+| Input Reg | 0 | mm | niveau source | I/O → PLC |
+| Input Reg | 1 | mm | niveau destination | I/O → PLC |
+| Input Reg | 2 | m³/h | débit Cargo mesuré | I/O → PLC |
+| Input Reg | 3 | kPa ×10 | pression hydrostatique source | I/O → PLC |
+| Input Reg | 4 | 0–1000 | position réelle de valve | I/O → PLC |
+| Input Reg | 5 | 0–1000 | vitesse réelle du parc de pompes | I/O → PLC |
+| Input Reg | 6 | kW | charge électrique calculée du parc de pompes | I/O → PLC |
 
-Addresses 20+ are instructor-fault channels and should not be exposed as ordinary operator controls.
+Les adresses 20+ sont des canaux de panne d'instructeur et ne doivent pas être exposés comme commandes ordinaires d'opérateur.
 
-## Power Management runtime
+## Runtime Power Management
 
-Editor target:
+Cible de l'Editor :
 
 ```text
 https://127.0.0.1:8444
 ```
 
-Remote I/O:
+E/S distantes :
 
 ```text
 Host: pms-io
@@ -73,30 +73,30 @@ Port: 5021
 Unit ID: 1
 ```
 
-Core mapping:
+Correspondance principale :
 
-- Coils 0–3: generator start/breaker commands
-- Coils 4–5: load-shed commands
-- Holding 0–2: standalone training load-demand flags
-- Input 0: frequency ×100
-- Input 1: voltage p.u. ×1000
-- Input 2–5: generator power, load and reserve in kW
-- Input 6–7: generator speed p.u. ×1000
-- Input 8: coupled Cargo electrical load in kW
-- Input 9: coupled propulsion auxiliary load in kW
-- Discrete 0–8: readiness, breakers, under-frequency, blackout, sync permissives and bus state
+- Coils 0–3 : commandes de démarrage/disjoncteur des générateurs
+- Coils 4–5 : commandes de délestage
+- Holding 0–2 : indicateurs de demande de charge d'entraînement autonome
+- Input 0 : fréquence ×100
+- Input 1 : tension p.u. ×1000
+- Input 2–5 : puissance, charge et réserve des générateurs en kW
+- Input 6–7 : vitesse du générateur p.u. ×1000
+- Input 8 : charge électrique couplée Cargo en kW
+- Input 9 : charge auxiliaire de propulsion couplée en kW
+- Discrete 0–8 : disponibilité, disjoncteurs, sous-fréquence, blackout, permissions de synchronisation et état du bus
 
-The cross-system kW inputs are written into the PMS **process model** by the Vessel Coordinator. They are not instructor dashboard values.
+Les entrées kW inter-systèmes sont écrites dans le **modèle de processus** du PMS par le Vessel Coordinator. Ce ne sont pas des valeurs de tableau de bord d'instructeur.
 
-## Propulsion runtime
+## Runtime Propulsion
 
-Editor target:
+Cible de l'Editor :
 
 ```text
 https://127.0.0.1:8445
 ```
 
-Remote I/O:
+E/S distantes :
 
 ```text
 Host: propulsion-io
@@ -104,44 +104,44 @@ Port: 5022
 Unit ID: 1
 ```
 
-Core mapping:
+Correspondance principale :
 
-- Coil 0: pre-lube command
-- Coil 1: engine enable
-- Holding 0: fuel command permille
-- Holding 1: propeller-pitch command permille
-- Input 0: RPM ×10
-- Input 1: lube pressure bar ×100
-- Input 2: coolant °C ×10
-- Input 3: vessel speed kn ×100
-- Input 4: engine load % ×10
-- Input 5: propeller torque, 10 N·m per count
-- Input 6: electrical auxiliary load kW
-- Discrete 0–3: running / low lube / high coolant / overspeed
+- Coil 0 : commande de pré-lubrification
+- Coil 1 : autorisation moteur
+- Holding 0 : commande de carburant en millièmes
+- Holding 1 : commande de pas d'hélice en millièmes
+- Input 0 : RPM ×10
+- Input 1 : pression de lubrification bar ×100
+- Input 2 : coolant °C ×10
+- Input 3 : vitesse du navire kn ×100
+- Input 4 : charge du moteur % ×10
+- Input 5 : couple de l'hélice, 10 N·m par compte
+- Input 6 : charge auxiliaire électrique kW
+- Discrete 0–3 : marche / lubrification basse / coolant élevé / survitesse
 
 ## OPC UA
 
-For each PLC project:
+Pour chaque projet PLC :
 
-1. add an OPC UA server in the Editor,
-2. choose endpoint / namespace settings,
-3. select the variables required by the HMI and historian,
-4. choose and document the security policy/mode,
-5. deploy,
-6. browse the address space with an OPC UA client,
-7. record exact NodeIds, data types, Quality and timestamp behavior,
-8. only then configure FUXA and Telegraf.
+1. ajoute un serveur OPC UA dans l'Editor,
+2. choisis les réglages d'endpoint / de namespace,
+3. sélectionne les variables requises par l'HMI et le historian,
+4. choisis et documente la policy/mode de sécurité,
+5. déploie,
+6. parcours l'espace d'adresses avec un client OPC UA,
+7. enregistre les NodeId exacts, les types de données, la Quality et le comportement d'horodatage,
+8. configure seulement ensuite FUXA et Telegraf.
 
-Do not treat sample NodeIds in the repository as commissioned truth.
+Ne traite pas les NodeId d'exemple du dépôt comme une vérité mise en service.
 
-## Failure test
+## Test de panne
 
-Stop one controller while the process model remains running.
+Arrête un contrôleur alors que le modèle de processus continue de tourner.
 
-Expected:
+Attendu :
 
-- controller-to-I/O polling stops,
-- OPC UA freshness stops,
-- underlying process-model state remains observable through the Learning Portal,
-- alarm stale-data logic activates after its configured delay,
-- the learner can distinguish **controller failure**, **process failure** and **visibility failure**.
+- l'interrogation contrôleur → E/S s'arrête,
+- la fraîcheur OPC UA s'arrête,
+- l'état sous-jacent du modèle de processus reste observable à travers le Learning Portal,
+- la logique d'alarme sur données périmées s'active après son délai configuré,
+- l'apprenant peut distinguer **la panne de contrôleur**, **la panne de processus** et **la panne de visibilité**.

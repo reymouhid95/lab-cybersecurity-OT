@@ -1,12 +1,12 @@
-# Historian — Commission Live OPC UA Data
+# Historian — Mise en service de données OPC UA en direct
 
-## Visual rule
+## Règle visuelle
 
-Use a live OPC UA browser screenshot and a matching Grafana/Influx sample captured during commissioning. The project refuses to ship a fabricated “healthy historian” screenshot.
+Utilise une capture d'écran d'un navigateur OPC UA en direct et un échantillon Grafana/Influx correspondant, capturés pendant la mise en service. Le projet refuse de publier une capture d'écran fabriquée d'un « historian sain ».
 
-The historian is deliberately **empty of OPC UA inputs at repository checkout**.
+Le historian est volontairement **vide d'entrées OPC UA au moment du checkout du dépôt**.
 
-That is a design decision. A NodeId belongs to the deployed PLC address space, so the lab refuses to pretend an example NodeId is a commissioned tag.
+C'est une décision de conception. Un NodeId appartient à l'espace d'adresses du PLC déployé ; le lab refuse donc de faire semblant qu'un NodeId d'exemple est un tag mis en service.
 
 ## Architecture
 
@@ -26,47 +26,47 @@ InfluxDB
 Grafana
 ```
 
-## Step 1 — discover Cargo OPC UA
+## Étape 1 — découvrir l'OPC UA de Cargo
 
 ```bash
 ./labctl opcua cargo
 ```
 
-This browses the **running** OpenPLC server and records:
+Cet outil parcourt le serveur OpenPLC **en cours d'exécution** et enregistre :
 
 - NodeId,
 - BrowseName / DisplayName,
-- data type,
+- le type de données,
 - StatusCode / Quality,
-- source timestamp,
-- server timestamp.
+- l'horodatage source,
+- l'horodatage serveur.
 
-Evidence is written to:
+Les preuves sont écrites dans :
 
 ```text
 evidence/opcua/cargo-opcua-discovery.json
 evidence/opcua/cargo-opcua-discovery.md
 ```
 
-Repeat with `pms` and `propulsion`.
+Répète l'opération avec `pms` et `propulsion`.
 
-## Step 2 — resolve the teaching tags
+## Étape 2 — résoudre les tags pédagogiques
 
 ```bash
 ./labctl bind-plan cargo
 ```
 
-The resolver compares the **documented PLC symbol intent** against discovered live variables.
+Le résolveur compare **l'intention documentée du symbole PLC** aux variables en direct découvertes.
 
-It passes only when each required teaching tag resolves to exactly one node.
+Il réussit uniquement lorsque chaque tag pédagogique requis se résout en exactement un nœud.
 
-It fails if a tag is:
+Il échoue si un tag est :
 
-- missing,
-- ambiguous,
-- or the discovery contains no matching live variable.
+- manquant,
+- ambigu,
+- ou si la découverte ne contient aucune variable en direct correspondante.
 
-Outputs:
+Sorties :
 
 ```text
 evidence/opcua/cargo-binding-plan.json
@@ -74,25 +74,25 @@ evidence/opcua/cargo-binding-plan.md
 evidence/opcua/cargo-telegraf-fragment.conf
 ```
 
-## Step 3 — install the verified fragment
+## Étape 3 — installer le fragment vérifié
 
 ```bash
 ./labctl hist-install cargo
 ```
 
-The command refuses to install an incomplete binding plan.
+La commande refuse d'installer un plan de liaison incomplet.
 
-On success it copies the generated fragment to:
+En cas de succès, elle copie le fragment généré vers :
 
 ```text
 historian/generated/cargo.conf
 ```
 
-and restarts the historian services when Docker is available.
+et redémarre les services du historian lorsque Docker est disponible.
 
-The generated file is ignored by Git because it belongs to **your deployed PLC namespace**, not to the generic repository.
+Le fichier généré est ignoré par Git car il appartient à **ton espace de noms PLC déployé**, pas au dépôt générique.
 
-Repeat:
+Répète :
 
 ```bash
 ./labctl opcua pms
@@ -104,11 +104,11 @@ Repeat:
 ./labctl hist-install propulsion
 ```
 
-## Step 4 — verify one value end-to-end
+## Étape 4 — vérifier une valeur de bout en bout
 
-Pick one tag, for example Cargo measured flow.
+Choisis un tag, par exemple le débit mesuré de Cargo.
 
-Compare it at the same operating moment in:
+Compare-le au même instant de fonctionnement dans :
 
 ```text
 OpenPLC online variable
@@ -122,11 +122,11 @@ InfluxDB sample
 Grafana trend
 ```
 
-Record the NodeId and timestamps in your evidence notes.
+Note le NodeId et les horodatages dans tes notes de preuve.
 
-## Step 5 — supervisory-path failure test
+## Étape 5 — test de panne du chemin de supervision
 
-Do **not** stop the Cargo PLC. That would mix controller/control loss with the supervisory failure we are trying to measure. First prove the historian is fresh, then isolate only the PLC operations-network attachment:
+Ne **stoppe pas** le PLC Cargo. Cela mélangerait la perte du contrôleur ou de la commande avec la panne de supervision que nous essayons de mesurer. Prouve d'abord que le historian est à jour, puis isole uniquement le rattachement du PLC au réseau des opérations :
 
 ```bash
 ./labctl hist-fresh cargo --threshold 5 --out evidence/runs/<run-dir>/freshness-before.json
@@ -139,22 +139,22 @@ Do **not** stop the Cargo PLC. That would mix controller/control loss with the s
 ./labctl verify-run evidence/runs/<run-dir>
 ```
 
-Expected:
+Attendu :
 
-- the Cargo PLC remains attached to the fixed `cargo_control` Modbus conduit,
-- the operations-side OPC UA path becomes unreachable,
-- the run-scoped outage record retains the isolation start, `control_preserved=true`, and restore time,
-- a timed Cargo Modbus PCAP is captured during the supervisory outage and Zeek proves at least one Modbus transaction inside that window,
-- Telegraf cannot obtain new Cargo samples and the historian becomes stale,
-- no service manufactures replacement fresh values,
-- restore reconnects the recorded operations network with the same fixed IP.
+- le PLC Cargo reste rattaché au conduit Modbus fixe `cargo_control`,
+- le chemin OPC UA côté opérations devient injoignable,
+- l'enregistrement de panne limité à l'exécution conserve le début de l'isolation, `control_preserved=true` et l'heure de restauration,
+- un PCAP Modbus Cargo minuté est capturé pendant la panne de supervision et Zeek prouve au moins une transaction Modbus dans cette fenêtre,
+- Telegraf ne peut pas obtenir de nouveaux échantillons Cargo et le historian devient périmé,
+- aucun service ne fabrique de valeurs fraîches de remplacement,
+- la restauration reconnecte le réseau des opérations enregistré avec la même IP fixe.
 
-The outage helper refuses to proceed if the control path is already absent, because that would invalidate the experiment.
+L'outil de panne refuse de continuer si le chemin de commande est déjà absent, car cela invaliderait l'expérience.
 
-## Why this matters
+## Pourquoi c'est important
 
-`LevelSource_m` is a human concept.
+`LevelSource_m` est un concept humain.
 
-`ns=...;s=...` is the concrete identity exposed by a particular running server.
+`ns=...;s=...` est l'identité concrète exposée par un serveur particulier en cours d'exécution.
 
-Commissioning is the engineering act that proves those two refer to the same thing.
+La mise en service est l'acte d'ingénierie qui prouve que ces deux choses désignent la même réalité.

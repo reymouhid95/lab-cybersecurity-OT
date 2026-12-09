@@ -1,47 +1,43 @@
-# Safe first run
+# Première exécution sûre
 
-Your first goal is concrete: **open the right interface and observe one Cargo
-signal change for an explainable reason**. Complete one route at a time.
+Ton premier objectif est concret : **ouvrir la bonne interface et observer un signal Cargo changer pour une raison explicable**. Complète une route à la fois.
 
-You can read this entire guide on GitHub. The two course-preview sections are
-optional; to run the lab, go from **Get a checkout** to **Prepare the lab host**.
+Tu peux lire ce guide entier sur GitHub. Les deux sections d'aperçu du cours sont facultatives ; pour exécuter le lab, va de **Obtenir un checkout** à **Préparer l'hôte du lab**.
 
-There are two different milestones:
+Il y a deux jalons différents :
 
-| Milestone | What works | What does not follow from that |
+| Jalon | Ce qui fonctionne | Ce qui ne découle pas de cela |
 |---|---|---|
-| First process exercise | Models and software I/O run; a teaching client commands the pump directly | The PLC, operator HMI and historian are not yet commissioned |
-| Full commissioning | Controllers, displays, history, experiments and recovery have retained passing evidence | The simulation is still not a real vessel or certified safety system |
+| Premier exercice de processus | Les modèles et les E/S logiciels tournent ; un client pédagogique commande la pompe directement | Le PLC, la HMI opérateur et l'historian ne sont pas encore mis en service |
+| Mise en service complète | Les contrôleurs, les affichages, l'historique, les expériences et la reprise ont des preuves de réussite conservées | La simulation n'est toujours pas un vrai navire ni un système de sécurité certifié |
 
-Do not run all command blocks on this page blindly. Choose a fresh or existing
-checkout, prepare the host, then choose a learning session or formal acceptance.
+N'exécute pas tous les blocs de commandes de cette page aveuglément. Choisis un checkout neuf ou existant, prépare l'hôte, puis choisis une session d'apprentissage ou une acceptation formelle.
 
-## Which stack runs today?
+## Quelle pile tourne aujourd'hui ?
 
-Both stacks live in the same `docker-compose.yml`:
+Les deux piles vivent dans le même `docker-compose.yml` :
 
-- the **M2 OT lab** (OpenPLC, OPC UA, MQTT, Zeek, HMI) has no profile and starts
-  with `./scripts/start.sh` (or `make start`);
-- the **vessel services** used by `./labctl build`, `./labctl smoke`,
-  `./labctl demo` and `./labctl commission` carry the `vessel` profile.
-  `./labctl up` starts both stacks; a plain `docker compose up` starts the M2
-  lab only.
+- le **lab OT M2** (OpenPLC, OPC UA, MQTT, Zeek, HMI) n'a pas de profile et démarre
+  avec `./scripts/start.sh` (ou `make start`) ;
+- les **services vessel** utilisés par `./labctl build`, `./labctl smoke`,
+  `./labctl demo` et `./labctl commission` portent le profile `vessel`.
+  `./labctl up` démarre les deux piles ; un simple `docker compose up` ne démarre que le lab M2.
 
-Check what the current checkout would start before reporting a missing service:
+Vérifie ce que le checkout courant démarrerait avant de signaler un service manquant :
 
 ```bash
 docker compose config --services                  # default: the M2 lab
 docker compose --profile vessel config --services # plus the vessel stack
 ```
 
-The first run also creates a private `.env` (random local credentials, mode
-`0600`) because the vessel historian services require explicit values.
+La première exécution crée aussi un `.env` privé (identifiants locaux aléatoires, mode
+`0600`) car les services historian du navire exigent des valeurs explicites.
 
-Everything below describes the full vessel commissioning route.
+Tout ce qui suit décrit la route complète de mise en service du navire.
 
-## Get a checkout
+## Obtenir un checkout
 
-For a new installation, run this from the directory where you keep projects:
+Pour une nouvelle installation, exécute ceci depuis le dossier où tu gardes tes projets :
 
 ```bash
 git clone https://github.com/Alqaly/lng-carrier-ot-cybersecurity-lab.git
@@ -49,16 +45,13 @@ cd lng-carrier-ot-cybersecurity-lab
 git status --short
 ```
 
-The last command should print nothing. All commands below run from this
-repository directory unless a step says otherwise.
+La dernière commande ne devrait rien imprimer. Toutes les commandes ci-dessous s'exécutent depuis ce répertoire du dépôt, sauf indication contraire d'une étape.
 
-### Existing checkout with local changes
+### Checkout existant avec modifications locales
 
-If pulling reports that `deploy/preflight.sh` would be overwritten, repeating
-`git pull` cannot resolve it. `git stash pop` does not create a stash.
+Si un pull signale que `deploy/preflight.sh` serait écrasé, répéter `git pull` ne peut pas résoudre le problème. `git stash pop` ne crée pas de stash.
 
-The simplest way to read/review the new source while preserving every old file
-is a separate checkout. From your existing repository directory:
+La façon la plus simple de lire/réviser les nouvelles sources tout en préservant chaque ancien fichier est un checkout séparé. Depuis le répertoire de ton dépôt existant :
 
 ```bash
 cd ..
@@ -67,18 +60,15 @@ cd lng-carrier-review
 git status --short
 ```
 
-If that destination already exists, choose an unused name. Your original folder,
-edits, `.env` and FUXA state remain in the original location. This does **not**
-migrate an existing deployment. Do not start a second full lab beside a running
-one: host ports conflict, and named volumes are not copied by Git. Use
-[backup and recovery](backup-and-recovery.md) when upgrading a commissioned instance.
+Si cette destination existe déjà, choisis un nom non utilisé. Ton dossier d'origine, tes modifications, ton `.env` et l'état FUXA restent à l'emplacement d'origine. Cela ne **migre** pas un déploiement existant. Ne démarre pas un second lab complet à côté d'un lab en cours : les ports de l'hôte entrent en conflit, et les volumes nommés ne sont pas copiés par Git. Utilise
+[la sauvegarde et la récupération](backup-and-recovery.md) pour mettre à jour une instance mise en service.
 
-A clean existing checkout on `main` can use `git pull --ff-only origin main`.
-An upgrade requires a new commissioning run at the new commit; preserve older evidence.
+Un checkout existant propre sur `main` peut utiliser `git pull --ff-only origin main`.
+Une mise à niveau nécessite une nouvelle exécution de mise en service au nouveau commit ; préserve les anciennes preuves.
 
-## Read the course with Docker
+## Lire le cours avec Docker
 
-Prerequisites: Git, Docker, Compose v2 and a reachable daemon. Check them first:
+Prérequis : Git, Docker, Compose v2 et un daemon joignable. Vérifie-les d'abord :
 
 ```bash
 docker compose version
@@ -86,22 +76,22 @@ docker info
 ./labctl docs up
 ```
 
-Open **http://127.0.0.1:8088** on the host running Docker.
-You should see the course title, a Cargo process illustration and links to the visual guide.
-This route needs no lab `.env`, PLC project or HMI credentials.
-To stop the course: `./labctl docs down`.
+Ouvre **http://127.0.0.1:8088** sur l'hôte qui exécute Docker.
+Tu devrais voir le titre du cours, une illustration de processus Cargo et des liens vers le guide visuel.
+Cette route n'a besoin d'aucun `.env` de lab, de projet PLC ni d'identifiants HMI.
+Pour arrêter le cours : `./labctl docs down`.
 
-## Read the course without Docker
+## Lire le cours sans Docker
 
-Use Python 3.12 or 3.13 with venv support; these match the course builder/CI families.
-On Kali/Debian/Ubuntu, the basic tools can be installed with:
+Utilise Python 3.12 ou 3.13 avec support venv ; ceux-ci correspondent aux familles build/CI du cours.
+Sur Kali/Debian/Ubuntu, les outils de base peuvent être installés avec :
 
 ```bash
 sudo apt update
 sudo apt install git python3 python3-venv curl
 ```
 
-From the repository:
+Depuis le dépôt :
 
 ```bash
 python3 -m venv .venv
@@ -110,30 +100,30 @@ python -m pip install -r requirements-docs.txt
 python -m mkdocs serve --dev-addr 127.0.0.1:8000
 ```
 
-Open **http://127.0.0.1:8000**. Keep that terminal running; Ctrl-C stops the preview.
-A browser website is now available, but the process models are not running.
-Start with the [visual guide](../00-learning/visual-guide.md).
+Ouvre **http://127.0.0.1:8000**. Garde ce terminal ouvert ; Ctrl-C arrête l'aperçu.
+Un site web navigateur est maintenant disponible, mais les modèles de processus ne tournent pas.
+Commence par le [guide visuel](../00-learning/visual-guide.md).
 
-## Prepare the lab host
+## Préparer l'hôte du lab
 
-The reference deployment is Linux with Docker Engine, Compose v2 and systemd.
-OpenPLC Editor and Wireshark are needed for later control/packet work, not simply to read the course.
-Hardware sizing is still unmeasured: image downloads, FMU compilation and retained evidence
-need available memory/disk. Record actual consumption during target commissioning.
+Le déploiement de référence est Linux avec Docker Engine, Compose v2 et systemd.
+OpenPLC Editor et Wireshark sont nécessaires pour les travaux de contrôle/paquets ultérieurs, pas simplement pour lire le cours.
+Le dimensionnement matériel n'est toujours pas mesuré : téléchargement d'images, compilation FMU et preuves conservées
+nécessitent de la mémoire/disque disponible. Enregistre la consommation réelle pendant la mise en service cible.
 
-If Docker is missing, follow the official instructions for your host:
+Si Docker est absent, suis les instructions officielles pour ton hôte :
 [Kali](https://www.kali.org/docs/containers/installing-docker-on-kali/),
-[Debian](https://docs.docker.com/engine/install/debian/) or
-[other Linux distributions](https://docs.docker.com/engine/install/).
-Use one package source consistently. This project requires `docker compose` v2;
-the older `docker-compose` executable is insufficient.
+[Debian](https://docs.docker.com/engine/install/debian/) ou
+[autres distributions Linux](https://docs.docker.com/engine/install/).
+Utilise une seule source de paquets de manière cohérente. Ce projet exige `docker compose` v2 ;
+l'exécutable plus ancien `docker-compose` est insuffisant.
 
-For Docker socket permissions, use the
-[official Linux post-install guide](https://docs.docker.com/engine/install/linux-postinstall/).
-Docker group membership grants root-level host privileges; do not make the socket world-writable.
-After changing group membership, log out/in and verify `docker info` without sudo.
+Pour les permissions du socket Docker, utilise le
+[guide post-install Linux officiel](https://docs.docker.com/engine/install/linux-postinstall/).
+L'appartenance au groupe Docker accorde des privilèges de niveau root sur l'hôte ; ne rends pas le socket accessible en écriture à tous.
+Après avoir changé l'appartenance au groupe, déconnecte/reconnecte-toi et vérifie `docker info` sans sudo.
 
-Create/activate the review environment if you have not already done so:
+Crée/active l'environnement de révision si tu ne l'as pas déjà fait :
 
 ```bash
 python3 -m venv .venv
@@ -144,103 +134,103 @@ python -m pip install -r requirements-ci.txt -r requirements-docs.txt
 docker info
 ```
 
-**Continue when:** review passes, doctor finds the tools and reaches the Docker
-daemon, and `docker info` returns server information. If it fails, fix the daemon
-or your access before building; a Docker version string alone is not enough.
+**Continue quand :** la révision passe, doctor trouve les outils et atteint le daemon
+Docker, et `docker info` renvoie les informations du serveur. Si cela échoue, répare le daemon
+ou ton accès avant de construire ; une simple chaîne de version Docker ne suffit pas.
 
-Initialize private credentials:
+Initialise les identifiants privés :
 
 ```bash
 ./labctl setup
 ./labctl preflight
 ```
 
-Setup creates a private `.env` with random credentials, mode `0600`, and validates it.
-An existing file is preserved byte for byte. It does not rotate credentials in initialized
-InfluxDB/Grafana volumes. If validation fails, edit the existing private file locally
-and run `./labctl secrets-check`. Do not copy an example file over working credentials.
+La configuration crée un `.env` privé avec des identifiants aléatoires, mode `0600`, et le valide.
+Un fichier existant est préservé octet pour octet. Elle ne fait pas tourner les identifiants dans les volumes
+InfluxDB/Grafana initialisés. Si la validation échoue, modifie localement le fichier privé existant
+et exécute `./labctl secrets-check`. Ne recopie pas un fichier d'exemple par-dessus des identifiants fonctionnels.
 
-## Start the process and I/O layer
+## Démarrer la couche processus et E/S
 
-For a learning session, run:
+Pour une session d'apprentissage, exécute :
 
 ```bash
 ./labctl build
 ./labctl smoke
 ```
 
-Build compiles the three FMUs and starts the process, I/O, coordinator, alarm and portal services.
-An FMU is the compiled process model that the Python runtime executes. Build now
-waits up to 180 seconds for started services to become running/healthy; this is
-a readiness timeout, not a promised total download/compilation duration. If it
-times out, retain the output and inspect service logs. Do not delete volumes.
-**Continue when:** smoke reports Cargo, PMS, Propulsion and Vessel PASS.
-Open the Learning Portal at **http://127.0.0.1:8500**. It starts on **Guided
-start**, not on a wall of dashboards. Follow all seven steps in order. Each
-step explains the current layer, gives one safe learning action, names the
-expected observation and provides a troubleshooting branch. The portal does
-not send control commands; commands shown there must be run deliberately in a
-repository terminal on the isolated lab.
+Build compile les trois FMU et démarre les services de processus, E/S, coordinateur, alarmes et portail.
+Une FMU est le modèle de processus compilé que le runtime Python exécute. Build attend
+désormais jusqu'à 180 secondes que les services démarrés deviennent running/healthy ; c'est
+un délai d'attente de disponibilité, pas une durée totale garantie de téléchargement/compilation. S'il
+expire, conserve le contenu et inspecte les journaux des services. Ne supprime pas les volumes.
+**Continue quand :** smoke rapporte Cargo, PMS, Propulsion et Vessel PASS.
+Ouvre le portail pédagogique sur **http://127.0.0.1:8500**. Il démarre sur **Guided
+start**, pas sur un mur de tableaux de bord. Suis les sept étapes dans l'ordre. Chaque
+étape explique la couche courante, donne une action d'apprentissage sûre, nomme
+l'observation attendue et fournit une branche de dépannage. Le portail n'envoie
+pas de commandes de contrôle ; les commandes qui y sont affichées doivent être exécutées délibérément dans un
+terminal du dépôt sur le lab isolé.
 
-The guided session establishes PMS power before requesting Cargo flow and then
-links the result to the detailed
-[first Cargo investigation](../06-scenarios/first-cargo-investigation.md).
-Unavailable live values remain labelled unavailable rather than being rendered
-as zero or OFF.
+La session guidée établit l'alimentation PMS avant de demander le flux Cargo puis relie
+le résultat à la
+[première investigation Cargo](../06-scenarios/first-cargo-investigation.md).
+Les valeurs en direct indisponibles restent étiquetées indisponibles plutôt que d'être rendues
+comme zéro ou OFF.
 
-For formal acceptance, choose `./labctl commission start` instead of the
-individual build/demo route. It runs Gates A/B with retained logs, then requires
-live PLC evidence. Preserve its printed run directory and use
+Pour l'acceptation formelle, choisis `./labctl commission start` à la place de la
+route build/demo individuelle. Il exécute les Gate A/B avec journaux conservés, puis exige
+des preuves PLC en direct. Conserve son répertoire d'exécution imprimé et utilise
 [status/resume/record](commissioning-orchestrator.md).
-A manual-evidence pause is expected; it is not a complete commissioning result.
-Gate B establishes PMS power before testing Cargo and stops at the first failed
-step. A successful Cargo demo requires positive measured flow together with
-valve-open and pump-running feedback; a printed empty register list is not success.
+Une pause de preuve manuelle est attendue ; ce n'est pas un résultat de mise en service complet.
+La Gate B établit l'alimentation PMS avant de tester Cargo et s'arrête à la première étape
+échouée. Une démo Cargo réussie exige un débit mesuré positif conjointement aux
+retours vanne-ouverte et pompe-en-marche ; une liste de registres vide imprimée n'est pas un succès.
 
-## Which page should open?
+## Quelle page devrait s'ouvrir ?
 
-| Interface | Local URL | When available | What you should see |
+| Interface | URL locale | Quand disponible | Ce que tu devrais voir |
 |---|---|---|---|
-| Docker course | http://127.0.0.1:8088 | After `docs up` | Static lessons, images and search |
-| Native course | http://127.0.0.1:8000 | While MkDocs serves | The same lessons |
-| Learning Portal | http://127.0.0.1:8500 | After process build | Model values, provenance and teaching views |
-| Cargo process | http://127.0.0.1:8100/state | After process build | JSON with `ready`, `time_s`, `flowMeasured`, levels and commands |
-| Cargo/PMS/Propulsion PLC | https://127.0.0.1:8443 / 8444 / 8445 | After starting those runtimes | Runtime engineering interface; project commissioning remains |
-| FUXA | http://127.0.0.1:1881 | After starting FUXA | Operator/editor surface; live bindings must be configured |
-| Grafana | http://127.0.0.1:3000 | After starting Grafana | Trends only after historian data is commissioned |
+| Cours Docker | http://127.0.0.1:8088 | Après `docs up` | Leçons statiques, images et recherche |
+| Cours natif | http://127.0.0.1:8000 | Pendant que MkDocs sert | Les mêmes leçons |
+| Portail pédagogique | http://127.0.0.1:8500 | Après le build processus | Valeurs de modèle, provenance et vues pédagogiques |
+| Processus Cargo | http://127.0.0.1:8100/state | Après le build processus | JSON avec `ready`, `time_s`, `flowMeasured`, niveaux et commandes |
+| PLC Cargo/PMS/Propulsion | https://127.0.0.1:8443 / 8444 / 8445 | Après le démarrage de ces runtimes | Interface d'ingénierie du runtime ; la mise en service du projet reste à faire |
+| FUXA | http://127.0.0.1:1881 | Après le démarrage de FUXA | Surface opérateur/éditeur ; les liaisons en direct doivent être configurées |
+| Grafana | http://127.0.0.1:3000 | Après le démarrage de Grafana | Des tendances seulement une fois les données historian mises en service |
 
-A blank/unbound FUXA screen is not the Learning Portal and does not prove the plant failed.
-For a remote server, `127.0.0.1` in your laptop browser means your laptop.
-Forward only the interface you need, for example:
+Un écran FUXA vide/non lié n'est pas le portail pédagogique et ne prouve pas que l'usine a échoué.
+Pour un serveur distant, `127.0.0.1` dans le navigateur de ton portable signifie ton portable.
+Transfère seulement l'interface dont tu as besoin, par exemple :
 
 ```bash
 ssh -L 8500:127.0.0.1:8500 your-user@your-server
 ```
 
-Replace the SSH destination with your real server account; then open the local portal URL.
-[Full endpoint reference](../08-reference/endpoints-and-interfaces.md)
+Remplace la destination SSH par le compte de ton vrai serveur ; puis ouvre l'URL locale du portail.
+[Référence complète des points d'accès](../08-reference/endpoints-and-interfaces.md)
 
-## If a step fails
+## Si une étape échoue
 
-| Symptom | Inspect | Next action |
+| Symptôme | À inspecter | Action suivante |
 |---|---|---|
-| Pull would overwrite a file | `git status --short` | Preserve the old checkout; use the separate-checkout route above |
-| Python venv unavailable | Python/venv installation | Install your distribution's venv package |
-| Existing venv points to a missing Python | `.venv/bin/python` | Preserve/rename that venv and recreate it with installed Python |
-| Compose v2 unavailable | `docker compose version` | Install the Compose plugin matching your Docker installation |
-| Cannot connect to daemon | `docker info` | Check daemon status and user access before lab commands |
-| Port is occupied | `ss -ltn` and `docker compose ps` | Identify the existing service; do not kill unrelated processes |
-| FMU missing or build failed | Builder output; `docker compose logs --tail=80 cargo-plant` | Resolve the first build/runtime error; smoke must pass before demos |
-| Cargo pump command on, flow zero | PMS bus and `powerAvailable` | Establish supply as shown in the first exercise; then check feedback/faults |
-| Stale historian after PLC stop | OPC UA Quality/timestamps | Follow the commissioned outage/recovery procedure |
-| Source-drift error | Run's recorded commit | Resume with matching source or start a new run; never rewrite provenance |
+| Un pull écraserait un fichier | `git status --short` | Préserve l'ancien checkout ; utilise la route du checkout séparé ci-dessus |
+| Python venv indisponible | Installation Python/venv | Installe le paquet venv de ta distribution |
+| Un venv existant pointe vers un Python manquant | `.venv/bin/python` | Préserve/renomme ce venv et recrée-le avec le Python installé |
+| Compose v2 indisponible | `docker compose version` | Installe le plugin Compose correspondant à ton installation Docker |
+| Impossible de joindre le daemon | `docker info` | Vérifie l'état du daemon et l'accès de l'utilisateur avant les commandes du lab |
+| Le port est occupé | `ss -ltn` et `docker compose ps` | Identifie le service existant ; ne tue pas de processus sans rapport |
+| FMU manquante ou build échoué | Sortie du builder ; `docker compose logs --tail=80 cargo-plant` | Résous la première erreur build/runtime ; smoke doit passer avant les démos |
+| Commande pompe Cargo active, débit nul | Bus PMS et `powerAvailable` | Établis l'alimentation comme montré dans le premier exercice ; puis vérifie les retours/pannes |
+| Historian périmé après arrêt d'un PLC | Qualité/horodatages OPC UA | Suis la procédure d'interruption/reprise mise en service |
+| Erreur de dérive de source | Commit enregistré de l'exécution | Reprends avec des sources correspondantes ou démarre une nouvelle exécution ; ne réécris jamais la provenance |
 
-Stop a temporary learning lab with `docker compose stop`; it retains containers and volumes.
-Do not remove volumes to fix an unexplained error. For a systemd-managed deployment,
-use the [daemon guide](server-daemon-deployment.md) so the manager does not restart it unexpectedly.
+Arrête un lab d'apprentissage temporaire avec `docker compose stop` ; cela conserve conteneurs et volumes.
+Ne supprime pas les volumes pour corriger une erreur inexpliquée. Pour un déploiement géré par systemd,
+utilise le [guide du daemon](server-daemon-deployment.md) afin que le gestionnaire ne le redémarre pas de manière inattendue.
 
-When reporting a failure, include the failing command, its error, `git rev-parse HEAD`,
-`docker compose version` and relevant service logs. Redact credentials and private addresses.
+Lorsque tu signales un échouement, incluis la commande en échec, son erreur, `git rev-parse HEAD`,
+`docker compose version` et les journaux de services pertinents. Masque les identifiants et les adresses privées.
 
-Your next milestone is one explained Cargo observation. Full acceptance later requires
-live PLC/OPC UA/HMI/historian commissioning, 21 verified experiment runs, reboot and restore evidence.
+Ton prochain jalon est une observation Cargo expliquée. L'acceptation complète exige plus tard
+une mise en service PLC/OPC UA/HMI/historian en direct, 21 exécutions d'expériences vérifiées, des preuves de redémarrage et de restauration.

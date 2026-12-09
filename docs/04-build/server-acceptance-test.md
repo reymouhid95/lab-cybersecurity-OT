@@ -1,17 +1,17 @@
-# Server Acceptance Test
+# Test d'acceptation du serveur
 
-This is the sequence to run on the server before calling the lab commissioned.
+Voici la séquence à exécuter sur le serveur avant de déclarer le lab mis en service.
 
-The canonical execution interface is the resumable orchestrator:
+L'interface d'exécution canonique est l'orchestrateur reprenable :
 
 ```bash
 ./labctl commission start
 ./labctl commission resume evidence/commissioning/<run>
 ```
 
-It executes the machine-verifiable work below, stops at live engineering checkpoints, and packages supplied evidence with commit provenance and SHA-256 hashes. The detailed gates remain here so the acceptance meaning stays reviewable. See `commissioning-orchestrator.md` for recording examples and recovery after interruption.
+Il exécute le travail vérifiable par machine ci-dessous, s'arrête aux points de contrôle d'ingénierie en conditions réelles, puis emballe les preuves fournies avec la provenance du commit et les hachages SHA-256. Les jalons détaillés restent ici pour que le sens de l'acceptation reste revuable. Voir `commissioning-orchestrator.md` pour des exemples d'enregistrement et la récupération après interruption.
 
-## Gate A — host and source
+## Gate A — hôte et sources
 
 ```bash
 ./labctl preflight
@@ -19,9 +19,9 @@ It executes the machine-verifiable work below, stops at live engineering checkpo
 ./labctl config-check
 ```
 
-Pass condition: no failed static/research/pedagogy/traceability gate and rendered Compose config is valid.
+Condition de réussite : aucun jalon statique/recherche/pédagogie/traçabilité en échec et la configuration Compose rendue est valide.
 
-## Gate B — physics and I/O
+## Gate B — physique et E/S
 
 ```bash
 ./labctl build
@@ -32,23 +32,23 @@ Pass condition: no failed static/research/pedagogy/traceability gate and rendere
 ./labctl demo vessel
 ```
 
-These demos deliberately bypass the PLC. Pass condition: each dynamic model responds causally and the software I/O carries the expected Modbus values.
+Ces démos contournent délibérément le PLC. Condition de réussite : chaque modèle dynamique répond de manière causale et les E/S logiciels portent les valeurs Modbus attendues.
 
-## Gate C — controller commissioning
+## Gate C — mise en service du contrôleur
 
-Commission the three OpenPLC projects using the documented mapping. For every domain, verify online command, feedback and measurement tags.
+Mets en service les trois projets OpenPLC en utilisant le mapping documenté. Pour chaque domaine, vérifie les balises de commande en ligne, de retour et de mesure.
 
-Then capture at least one normal control transaction:
+Capture ensuite au moins une transaction de commande normale :
 
 ```bash
 ./labctl capture cargo modbus
 ```
 
-Pass condition: the packet, I/O map and PLC online state tell the same story.
+Condition de réussite : le paquet, le mapping E/S et l'état en ligne du PLC racontent la même histoire.
 
-## Gate D — supervisory path
+## Gate D — voie de supervision
 
-For each domain:
+Pour chaque domaine :
 
 ```bash
 ./labctl opcua cargo
@@ -56,38 +56,38 @@ For each domain:
 ./labctl hist-install cargo
 ```
 
-Repeat for PMS and propulsion.
+Répète pour PMS et la propulsion.
 
-Pass condition: no missing/ambiguous required binding; historian samples match live PLC values and preserve useful timing/status information.
+Condition de réussite : aucun binding requis manquant ou ambigu ; les échantillons du historian correspondent aux valeurs PLC en direct et préservent les informations utiles de temporisation et d'état.
 
-## Gate E — operator HMI
+## Gate E — HMI opérateur
 
-Bootstrap/bind FUXA, then:
+Amorce et lie FUXA, puis :
 
 ```bash
 ./labctl fuxa export
 ./labctl fuxa validate
 ```
 
-Capture screenshots for normal Cargo, PMS and propulsion operation. The screen must be operator/task oriented; protocol diagnostics belong in engineering views.
+Prends des captures d'écran pour le fonctionnement normal Cargo, PMS et propulsion. L'écran doit être orienté opérateur et tâche ; les diagnostics de protocole appartiennent aux vues d'ingénierie.
 
-## Gate F — research experiments
+## Gate F — expériences de recherche
 
-Run all IDs in `experiments/manifest.json`. A run is complete only when required evidence is present and the evaluator can compute/report the declared result or explicitly explain why a metric is unavailable.
+Exécute tous les IDs dans `experiments/manifest.json`. Un run n'est complet que quand les preuves requises sont présentes et que l'évaluateur peut calculer ou rapporter le résultat déclaré, ou expliquer explicitement pourquoi une métrique est indisponible.
 
-Minimum publication evidence should include:
+Les preuves de publication minimales doivent inclure :
 
-- normal Cargo baseline,
-- blocked-flow Cargo event,
-- flow-sensor integrity event,
-- generator-trip/cross-system response,
-- propulsion cooling fault,
-- unexpected Modbus source,
-- OPC UA supervisory outage.
+- la baseline Cargo normale,
+- l'événement Cargo à flux bloqué,
+- l'événement d'intégrité du capteur de débit,
+- la réponse déclenchement générateur/inter-systèmes,
+- la panne de refroidissement de la propulsion,
+- une source Modbus inattendue,
+- une interruption de supervision OPC UA.
 
-## Gate G — persistence and recovery
+## Gate G — persistance et récupération
 
-Install the daemon, reboot the server and verify service recovery:
+Installe le daemon, redémarre le serveur et vérifie la récupération du service :
 
 ```bash
 sudo ./deploy/install-systemd.sh
@@ -97,28 +97,28 @@ systemctl status lng-ot-lab
 ./labctl smoke
 ```
 
-After the PLC, OPC UA, historian and HMI have been commissioned, run the post-commissioning service probe:
+Une fois le PLC, l'OPC UA, le historian et la HMI mis en service, exécute la sonde de service post-mise en service :
 
 ```bash
 ./labctl runtime-verify
 ```
 
-This verifies process health plus reachability of the three Modbus I/O endpoints, three OpenPLC management endpoints, three OPC UA endpoints, InfluxDB, Grafana, FUXA, the alarm chronicle, learning portal and vessel coordinator. It is a reachability gate—not a substitute for semantic tag/experiment evidence.
+Cela vérifie la santé du processus ainsi que l'accessibilité des trois points de terminaison E/S Modbus, des trois points de terminaison de gestion OpenPLC, des trois points de terminaison OPC UA, d'InfluxDB, de Grafana, de FUXA, de la chronique d'alarmes, du portail pédagogique et du coordinateur du navire. C'est un jalon d'accessibilité — pas un substitut aux preuves sémantiques de balises et d'expériences.
 
-Then:
+Puis :
 
 ```bash
 ./labctl backup
 ```
 
-Restore the backup on a clean test host before claiming recovery readiness.
+Restaure la sauvegarde via `./labctl restore` sur un hôte de test vierge avant de déclarer la récupération prête.
 
-## Final acceptance statement
+## Déclaration d'acceptation finale
 
-Do not write “fully tested” until Gates A–G are completed on the target server and the evidence is stored with the release/experiment record.
+N'écris pas « entièrement testé » tant que les Gates A–G ne sont pas tous complétés sur le serveur cible et que les preuves ne sont pas stockées avec l'enregistrement de release et d'expérience.
 
 ```bash
 ./labctl commission finalize evidence/commissioning/<run>
 ```
 
-Finalization exits nonzero if an artifact merely exists but lacks semantic PASS, has the wrong Gate/filename identity, references another Git commit, points outside the run, or has a mismatched evidence hash.
+La finalisation sort avec un code non nul si un artefact existe seulement mais manque de PASS sémantique, a une identité Gate ou de nom de fichier erronée, référence un autre commit Git, pointe hors du run ou a un hachage de preuve incohérent.

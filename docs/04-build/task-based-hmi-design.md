@@ -1,15 +1,15 @@
-# Task-Based Cargo HMI Design
+# Conception de HMI Cargo fondée sur les tâches
 
-SIGTTO's public Cargo Control Room HMI guidance recommends a human-centred design process and specifically discusses task-based displays for operations such as loading.
+Les recommandations publiques de SIGTTO sur la HMI de salle de contrôle Cargo recommandent un processus de conception centré sur l'humain et discutent spécifiquement des affichages fondés sur les tâches pour des opérations comme le chargement.
 
-Official source:
+Source officielle :
 https://www.sigtto.org/publications/recommendations-for-cargo-control-room-hmi/
 
-The lab therefore designs screens around **operator tasks**, not around “show every tag on one dashboard.”
+Le lab conçoit donc les écrans autour des **tâches de l'opérateur**, et non autour de « afficher chaque balise sur un seul tableau de bord ».
 
-## Cargo loading task display
+## Affichage de la tâche de chargement Cargo
 
-The operator needs to answer quickly:
+L'opérateur doit répondre rapidement :
 
 ```text
 Are we permitted to transfer?
@@ -21,52 +21,52 @@ Are pressure and level trends moving in the expected direction?
 Are there active alarms/trips?
 ```
 
-The recommended screen contains:
+L'écran recommandé contient :
 
-- source/destination tank levels,
-- transfer line,
-- actual valve position + command state,
-- pump command + running feedback,
-- flow and short trend,
-- pressure,
-- transfer-permit state,
-- safety/trip state,
-- highest-priority active alarms.
+- les niveaux des cuves source/destination,
+- la ligne de transfert,
+- la position réelle de la vanne + l'état de commande,
+- la commande de pompe + le retour de marche,
+- le débit et sa tendance courte,
+- la pression,
+- l'état du permissif de transfert,
+- l'état sécurité/déclenchement,
+- les alarmes actives de priorité la plus haute.
 
-It does **not** need raw MBAP fields or NodeIds. Those belong on diagnostic/engineering screens.
+Il n'a **pas** besoin des champs MBAP bruts ou des NodeIds. Ceux-ci appartiennent aux écrans de diagnostic/d'ingénierie.
 
-## Display hierarchy used by the project
+## Hiérarchie d'affichage utilisée par le projet
 
-### Level 1 — Vessel / system overview
+### Niveau 1 — Vue d'ensemble navire / système
 
-Only the important state of Cargo, Power, Propulsion, Safety and Communications.
+Uniquement l'état important de Cargo, Power, Propulsion, Safety et Communications.
 
-### Level 2 — Domain/task overview
+### Niveau 2 — Vue d'ensemble domaine / tâche
 
-Cargo loading, power-management overview or propulsion overview.
+Le chargement Cargo, la vue d'ensemble de la gestion de puissance ou la vue d'ensemble de la propulsion.
 
-### Level 3 — Detailed control
+### Niveau 3 — Contrôle détaillé
 
-Permissives, controller values, equipment detail and trends.
+Les permissifs, les valeurs du contrôleur, le détail des équipements et les tendances.
 
-### Level 4 — Engineering diagnostics
+### Niveau 4 — Diagnostics d'ingénierie
 
-I/O map, Modbus addresses, OPC UA metadata, packet capture and timing.
+Le mapping E/S, les adresses Modbus, les métadonnées OPC UA, la capture de paquets et la temporisation.
 
-## Color philosophy
+## Philosophie de la couleur
 
-Normal state is visually quiet.
+L'état normal est visuellement calme.
 
-Color is reserved primarily for abnormal state / attention, supported by text and shape so color is not the only cue.
+La couleur est réservée principalement à l'état anormal et à l'attention, soutenue par du texte et des formes afin que la couleur ne soit pas l'unique indice.
 
-The project uses this high-performance-HMI principle as design guidance; it does not claim ISA-101 or SIGTTO compliance.
+Le projet utilise ce principe de HMI haute performance comme guide de conception ; il ne prétend pas à la conformité ISA-101 ou SIGTTO.
 
-## FUXA implementation
+## Implémentation FUXA
 
-Import/use the supplied SVG assets in `fuxa/widgets/` and bind them to the commissioned OpenPLC OPC UA nodes.
+Importe/utilise les ressources SVG fournies dans `fuxa/widgets/` et lies-les aux nœuds OPC UA d'OpenPLC mis en service.
 
-Use FUXA as the operator surface.
+Utilise FUXA comme surface opérateur.
 
-Use the Learning Portal for protocol/source explanations.
+Utilise le portail pédagogique pour les explications de protocole et de sources.
 
-Do not merge those two roles.
+Ne fusionne pas ces deux rôles.

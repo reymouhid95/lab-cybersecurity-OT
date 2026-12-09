@@ -1,24 +1,24 @@
-# Power Management System — Dynamic Electrical Dependency
+# Power Management System — Dépendance électrique dynamique
 
-## Visual tour — real LNGC PMS test bed
+## Visite visuelle — banc d'essai PMS LNGC réel
 
-Use Lee (2024), especially Figures 3, 9, 10 and 11: https://www.mdpi.com/2077-1312/12/7/1236
+Utilise Lee (2024), en particulier les figures 3, 9, 10 et 11 : https://www.mdpi.com/2077-1312/12/7/1236
 
-**Notice:** generator/consumer simulation, target PMS/MSBD, network configuration and condition-monitoring GUI. **Lab mapping:** our PMS plant, OpenPLC controller, Modbus I/O and FUXA/historian separate the same teaching roles. **Limitation:** ours is software-defined, not hardware HIL.
+**Remarque :** simulation générateur/consommateur, PMS/MSBD cible, configuration réseau et IHM de suivi de condition. **Correspondance au lab :** notre installation PMS, le contrôleur OpenPLC, les E/S Modbus et FUXA/historian séparent les mêmes rôles pédagogiques. **Limite :** le nôtre est défini par logiciel, pas un HIL matériel.
 
-The PMS module exists because Cargo, automation and machinery auxiliaries depend on electrical availability. It is not a decorative `frequency = 59.8` tag.
+Le module PMS existe parce que le Cargo, l'automatisation et les auxiliaires de machinerie dépendent de la disponibilité électrique. Ce n'est pas un tag décoratif `frequency = 59.8`.
 
-## Real marine reference
+## Référence marine réelle
 
-ABB describes marine PEMS as an integrated vessel power/energy management layer connected with switchboards, protection devices and controllers. Kongsberg's public K-Chief material likewise shows integration with vessel electric-plant control.
+ABB décrit les PEMS maritimes comme une couche intégrée de gestion de puissance/énergie du navire connectée aux tableaux de distribution, aux dispositifs de protection et aux contrôleurs. Le matériel public K-Chief de Kongsberg montre de même l'intégration avec la commande de l'installation électrique du navire.
 
-Official references:
+Références officielles :
 - https://new.abb.com/marine/systems-and-solutions/digital/control-and-monitoring/PEMS
 - https://www.kongsberg.com/contentassets/8718109b78554cd0820b221c499a3442/k-chief-data-sheet.pdf
 
-The executable model is vendor-neutral and does not reproduce ABB/Kongsberg proprietary logic.
+Le modèle exécutable est neutre vis-à-vis des fournisseurs et ne reproduit pas la logique propriétaire ABB/Kongsberg.
 
-## What is modelled
+## Ce qui est modélisé
 
 ```text
 Gen 1 prime mover ─► breaker ─┐
@@ -27,24 +27,24 @@ Gen 2 prime mover ─► breaker ─┘          ├──► Cargo electrical l
                                          └──► machinery auxiliary load
 ```
 
-Dynamic state includes:
+L'état dynamique comprend :
 
-- generator prime-mover run-up,
-- ready feedback,
-- simplified synchronizing permissive,
-- breaker command/feedback,
-- generator kW response,
-- total load,
-- bus frequency,
-- simplified voltage,
-- spinning reserve,
-- under-frequency,
-- blackout,
-- load shedding.
+- le démarrage du prime mover du générateur,
+- le retour de disponibilité,
+- la permission de synchronisation simplifiée,
+- la commande/le retour du disjoncteur,
+- la réponse en kW du générateur,
+- la charge totale,
+- la fréquence du bus,
+- la tension simplifiée,
+- la réserve tournante,
+- la sous-fréquence,
+- le blackout,
+- le délestage de charge.
 
-## Power balance
+## Équilibre de puissance
 
-The central teaching relationship is:
+La relation pédagogique centrale est :
 
 ```text
 generation - demand - frequency damping
@@ -52,19 +52,19 @@ generation - demand - frequency damping
               d(frequency)/dt
 ```
 
-If load exceeds the online generation response, frequency falls. Bringing additional generation online increases available capacity/reserve.
+Si la charge dépasse la réponse de génération en ligne, la fréquence baisse. Mettre de la génération supplémentaire en ligne augmente la capacité/réserve disponible.
 
-## Why the Cargo model matters here
+## Pourquoi le modèle Cargo compte ici
 
-The PMS does not need a hard-coded `Cargo = 2500 kW` in the integrated vessel exercise.
+Le PMS n'a pas besoin d'un `Cargo = 2500 kW` en dur dans l'exercice intégré du navire.
 
-The Vessel Coordinator writes the **calculated Cargo pump load** into:
+Le Vessel Coordinator écrit **la charge de pompe Cargo calculée** dans :
 
 ```text
 externalCargoLoadKW
 ```
 
-The PMS then computes:
+Le PMS calcule ensuite :
 
 ```text
 cargoLoadActualKW
@@ -73,11 +73,11 @@ spinningReserveKW
 frequencyHz
 ```
 
-If Cargo shedding is commanded, `cargoLoadActualKW` becomes zero and the coordinator removes Cargo power availability.
+Si un délestage du Cargo est commandé, `cargoLoadActualKW` devient zéro et le coordinateur retire la disponibilité de puissance du Cargo.
 
-## First-generator / second-generator sequence
+## Séquence générateur 1 / générateur 2
 
-The supplied IEC 61131-3 teaching logic uses:
+La logique pédagogique IEC 61131-3 fournie utilise :
 
 ```text
 Plant Enable
@@ -95,93 +95,93 @@ load / reserve evaluated
 Gen 2 starts only when required
 ```
 
-This avoids the common lab error where `reserve = 0` on a dead bus immediately starts every generator.
+Cela évite l'erreur de lab courante où `reserve = 0` sur un bus mort démarre immédiatement tous les générateurs.
 
-## Synchronizing boundary
+## Frontière de synchronisation
 
-The model exposes a **simplified frequency-match permissive**. It does not implement a full generator synchronizer with:
+Le modèle expose une **permission de correspondance de fréquence simplifiée**. Il n'implémente pas un synchroniseur de générateur complet avec :
 
-- phase-angle matching,
-- detailed voltage matching,
-- AVR dynamics,
-- synchronism-check relay behavior.
+- l'appariement d'angle de phase,
+- l'appariement de tension détaillé,
+- la dynamique d'AVR,
+- le comportement du relais de contrôle de synchronisme.
 
-The PLC must see the simplified permissive before closing the second generator breaker.
+Le PLC doit voir la permission simplifiée avant de fermer le disjoncteur du deuxième générateur.
 
-## Load shedding
+## Délestage de charge
 
-The teaching controller uses staged frequency thresholds:
+Le contrôleur pédagogique utilise des seuils de fréquence par paliers :
 
 ```text
 frequency < 57.5 Hz → shed Cargo
 frequency < 57.0 Hz → shed hotel/auxiliary load
 ```
 
-These are **lab thresholds**, not real vessel settings.
+Ce sont des **seuils de lab**, pas des réglages de navire réels.
 
-## Pre-PLC commissioning walkthrough
+## Démarche de mise en service avant PLC
 
-Run:
+Exécute :
 
 ```bash
 ./labctl build
 ./labctl demo pms
 ```
 
-Trace this sequence:
+Suis cette séquence :
 
-1. Generator 1 start command.
-2. Prime-mover speed rises rather than switching instantly.
-3. `gen1Ready` becomes true.
-4. Breaker command is applied.
-5. Bus becomes energized at the teaching reference frequency.
-6. Hotel load is applied.
-7. Cargo demand is added.
-8. Total load rises and spinning reserve falls.
-9. Generator 2 starts.
-10. Generator 2 reaches ready/sync state.
-11. Second breaker closes.
-12. Available capacity/reserve increases.
+1. La commande de démarrage du générateur 1.
+2. La vitesse du prime mover monte au lieu de basculer instantanément.
+3. `gen1Ready` devient vrai.
+4. La commande du disjoncteur est appliquée.
+5. Le bus devient sous tension à la fréquence de référence pédagogique.
+6. La charge hotel est appliquée.
+7. La demande Cargo est ajoutée.
+8. La charge totale monte et la réserve tournante baisse.
+9. Le générateur 2 démarre.
+10. Le générateur 2 atteint l'état prêt/synchronisé.
+11. Le deuxième disjoncteur se ferme.
+12. La capacité/réserve disponible augmente.
 
-Capture:
+Capture :
 
 ```bash
 ./labctl capture pms modbus
 ```
 
-Then inspect register meaning in `docs/08-reference/generated-io-map.md`.
+Inspecte ensuite la signification des registres dans `docs/08-reference/generated-io-map.md`.
 
-## Integrated power-loss exercise
+## Exercice intégré de perte de puissance
 
-After the standalone sequence, run:
+Après la séquence autonome, exécute :
 
 ```bash
 ./labctl demo vessel
 ```
 
-The key lesson is cross-system diagnosis:
+La leçon clé est le diagnostic inter-systèmes :
 
 ```text
 Cargo flow disappears
 ```
 
-may be explained by:
+peut s'expliquer par :
 
 ```text
 PMS bus lost / Cargo load shed
 ```
 
-rather than a Cargo PLC or pump fault.
+plutôt que par une panne du PLC Cargo ou de la pompe.
 
-## Explicit limitations
+## Limites explicites
 
-The model does not perform:
+Le modèle ne réalise pas :
 
-- short-circuit studies,
-- protection-relay coordination,
-- electromagnetic machine transients,
-- harmonic/power-quality studies,
-- real synchronizer/AVR control,
-- proprietary load-sharing algorithms.
+- d'études de court-circuit,
+- de coordination de relais de protection,
+- de transitoires électromagnétiques de machine,
+- d'études d'harmoniques/qualité de puissance,
+- de commande réelle de synchroniseur/AVR,
+- d'algorithmes de partage de charge propriétaires.
 
-It is a dynamic operations/cybersecurity teaching model.
+C'est un modèle pédagogique d'exploitation et de cybersécurité dynamique.

@@ -1,80 +1,80 @@
-# Commissioning Orchestrator
+# Orchestrateur de mise en service
 
-The commissioning orchestrator turns the target-server acceptance test into a resumable evidence run. It executes every machine-verifiable step, stops at observations that require the live OpenPLC or HMI, copies the supplied evidence into the run, hashes it, and refuses final acceptance until every Gate A–G artifact is valid.
+L'orchestrateur de mise en service transforme le test d'acceptation du serveur cible en une exécution de preuves reprenable. Il exécute chaque étape vérifiable machine, s'arrête aux observations qui nécessitent l'OpenPLC ou la HMI en direct, copie les preuves fournies dans l'exécution, produit leur hachage et refuse l'acceptation finale tant que chaque artefact des Gate A à G n'est pas valide.
 
-It does **not** make OpenPLC Editor actions, screenshots, reboots or restore tests disappear. Those are real commissioning work. It makes the remaining work explicit and prevents a service-health check or handwritten `PASS` from being promoted into evidence.
+Il ne fait **pas** disparaître les actions d'OpenPLC Editor, les captures d'écran, les redémarrages ou les tests de restauration. Ce sont de vrais travaux de mise en service. Il rend le travail restant explicite et empêche qu'un contrôle de santé de service ou un `PASS` écrit à la main soit promu en preuve.
 
-## Before starting
+## Avant de commencer
 
-Use a clean clone of the intended Git commit. Configure `.env`, set its mode to `0600`, and keep the services on their loopback/private-management bindings.
+Utilise un clone propre du commit Git visé. Configure `.env`, mets son mode à `0600` et garde les services sur leurs liaisons en boucle locale / gestion privée.
 
 ```bash
 git status --short
 ./labctl setup
 ```
 
-The orchestrator refuses a dirty Git tree. Each run snapshots the Git commit/tree, release manifest, commissioning plan and dossier contract. Later commands stop if any of those inputs change.
+L'orchestrateur refuse un arbre Git sale. Chaque exécution prend un instantané (snapshot) du commit/arbre Git, du manifeste de release, du plan de mise en service et du contrat de dossier. Les commandes suivantes s'arrêtent si l'une de ces entrées change.
 
-Setup preserves existing credentials and validates the private file. For a new
-host or a checkout with local edits, complete [safe first run](first-run.md) first.
+La configuration préserve les identifiants existants et valide le fichier privé. Pour un nouvel
+hôte ou un checkout avec des modifications locales, complète d'abord la [première exécution sûre](first-run.md).
 
-## Start Gates A and B
+## Démarre les Gate A et B
 
 ```bash
 ./labctl commission start
 ```
 
-This creates `evidence/commissioning/<timestamp>-gates-a-g/` and runs:
+Cela crée `evidence/commissioning/<timestamp>-gates-a-g/` et exécute :
 
-- Gate A: preflight, complete static/research gates, rendered Compose validation without interpolating secrets;
-- Gate B: FMU/container build, runtime smoke, **PMS first to establish power**, Cargo, Propulsion, and the cross-domain demo. A failed step stops this sequence.
+- Gate A : preflight, gates statiques/recherche complets, validation Compose rendue sans interpolation de secrets ;
+- Gate B : build FMU/conteneur, smoke du runtime, **d'abord le PMS pour établir l'alimentation**, Cargo, Propulsion, et la démo inter-domaines. Une étape échouée arrête cette séquence.
 
-The command prints the run directory. Preserve that exact path for every following command:
+La commande imprime le répertoire d'exécution. Conserve ce chemin exact pour toutes les commandes suivantes :
 
 ```bash
 RUN=evidence/commissioning/<timestamp>-gates-a-g
 ./labctl commission status "$RUN"
 ```
 
-Exit status `0` means the invoked automatic step completed, `2` means a validation failed, and `3` means the next gate requires live/manual evidence.
+Un code de sortie `0` signifie que l'étape automatique invoquée s'est terminée, `2` signifie qu'une validation a échoué, et `3` signifie que la gate suivante nécessite des preuves en direct/manuelles.
 
-## Preserve and diagnose a partial run
+## Préserve et diagnostique une exécution partielle
 
-Do not select a run merely because its directory is newest. Use the exact path
-printed when you started that acceptance session. `status` is read-only and
-reports retained evidence; it is not a new live health check. Its exit code is
-not the acceptance decision—read the gate lines and final result.
+Ne sélectionne pas une exécution simplement parce que son répertoire est le plus récent. Utilise le chemin exact
+imprimé quand tu as commencé cette session d'acceptation. `status` est en lecture seule et
+rapporte les preuves conservées ; ce n'est pas un nouveau contrôle de santé en direct. Son code de sortie
+n'est pas la décision d'acceptation — lis les lignes de gate et le résultat final.
 
-Before CLI `run`, `resume`, `record` or `finalize` changes an existing run, it
-copies that entire run to `evidence/commissioning/history/<run-name>/before-*/run`.
-This preserves previous logs, hashes and attachments before a retry or deliberate
-replacement. These are independent copies, not hard links. Allow disk space for
-each copy; a failed copy aborts the operation. Keep one operator per run—concurrent
-commissioning commands are not supported. History is private, ignored by Git,
-and must be included in your evidence-retention/backup policy.
+Avant que la commande CLI `run`, `resume`, `record` ou `finalize` ne modifie une exécution existante, elle
+copie cette exécution entière vers `evidence/commissioning/history/<run-name>/before-*/run`.
+Cela préserve les journaux, hachages et pièces jointes précédents avant une nouvelle tentative ou un remplacement
+délibéré. Ce sont des copies indépendantes, pas des liens durs. Prévois de l'espace disque pour
+chaque copie ; une copie échouée annule l'opération. Garde un seul opérateur par exécution — les commandes de mise en service
+concurrentes ne sont pas prises en charge. L'historique est privé, ignoré par Git,
+et doit être inclus dans ta politique de rétention/sauvegarde des preuves.
 
-If a checkpoint fails:
+Si un point de contrôle échoue :
 
 ```bash
 ./labctl commission status "$RUN"
 ```
 
-Inspect the failed artifact's `commands` list for the nonzero `exit_code` and its
-run-relative `log` path. Review logs locally and redact credentials before sharing.
-Fix the cause, then `./labctl commission resume "$RUN"`. Failed resource profiles
-are retried; invalid manual evidence is reported instead of silently skipped.
-No recorder can determine whether your screenshot observation is truthful:
-the operator must inspect it, and should not copy the example observation text
-unless it describes what actually happened.
+Inspecte la liste `commands` de l'artefact échoué pour l'`exit_code` non nul et son
+chemin `log` relatif à l'exécution. Examine les journaux localement et masque les identifiants avant de partager.
+Corrige la cause, puis `./labctl commission resume "$RUN"`. Les profils de ressources
+échoués sont retentés ; les preuves manuelles invalides sont signalées au lieu d'être silencieusement ignorées.
+Aucun enregistreur ne peut déterminer si ton observation de capture d'écran est véridique :
+l'opérateur doit l'inspecter, et ne doit pas copier le texte d'exemple d'observation
+s'il ne décrit pas ce qui s'est réellement passé.
 
-Do not pull or change source during a run. `finalize` and `resume` now explicitly
-check the current clean source against the frozen snapshot, including when every
-stored gate already says PASS. A source change needs a new commissioning run;
-never edit the old run's provenance to make it match.
+Ne fais pas de pull ni ne modifie les sources pendant une exécution. `finalize` et `resume` vérifient maintenant explicitement
+les sources actuelles propres par rapport à l'instantané figé, y compris quand chaque
+gate déjà stockée dit PASS. Un changement de source nécessite une nouvelle exécution de mise en service ;
+ne modifie jamais la provenance de l'ancienne exécution pour la faire correspondre.
 
-## Gate C — record live PLC evidence
+## Gate C — enregistrer les preuves PLC en direct
 
-Deploy and run the three OpenPLC projects using the generated I/O map. Retain online-state exports/screenshots and a normal Modbus packet capture. Then record the evidence with labels enforced by `commissioning/commissioning-plan.json`:
+Déploie et exécute les trois projets OpenPLC en utilisant la carte E/S générée. Conserve les exports/captures d'écran d'état en ligne et une capture de paquet Modbus normale. Puis enregistre les preuves avec les libellés imposés par `commissioning/commissioning-plan.json` :
 
 ```bash
 ./labctl commission record "$RUN" plc-commissioning.json \
@@ -93,19 +93,19 @@ Deploy and run the three OpenPLC projects using the generated I/O map. Retain on
   --note "Every commissioned Editor address was compared with the generated map and no address drift remained."
 ```
 
-The source files are copied under the run's `attachments/` directory. Their hashes—not the original paths—become acceptance evidence.
+Les fichiers sources sont copiés sous le répertoire `attachments/` de l'exécution. Leurs hachages — pas les chemins originaux — deviennent des preuves d'acceptation.
 
-## Gate D — discover and bind live OPC UA
+## Gate D — découvrir et lier l'OPC UA en direct
 
 ```bash
 ./labctl commission resume "$RUN"
 ```
 
-After Gate C passes, `resume` runs live discovery, binding-plan generation, historian installation/recreation and freshness checks for Cargo, PMS and Propulsion. All discovery and binding outputs are written inside this commissioning run. A missing or ambiguous teaching tag blocks Gate D.
+Une fois la Gate C passée, `resume` exécute la découverte en direct, la génération du plan de liaison (binding-plan), l'installation/recréation de l'historian et les contrôles de fraîcheur pour Cargo, PMS et Propulsion. Toutes les sorties de découverte et de liaison sont écrites à l'intérieur de cette exécution de mise en service. Une balise pédagogique manquante ou ambiguë bloque la Gate D.
 
-## Gate E — record HMI and normal baseline
+## Gate E — enregistrer la HMI et la baseline normale
 
-Bind FUXA to the same discovered live nodes, export the project, and retain task-oriented screenshots plus a verified normal Cargo run:
+Lie FUXA aux mêmes nœuds en direct découverts, exporte le projet et conserve des captures d'écran orientées tâches plus une exécution Cargo normale vérifiée :
 
 ```bash
 ./labctl commission record "$RUN" hmi-alarm-review.json \
@@ -123,25 +123,25 @@ Bind FUXA to the same discovered live nodes, export the project, and retain task
   --note "EXP-CARGO-NORMAL completed with file-backed evidence and passed semantic evaluation."
 ```
 
-The normal-baseline recorder verifies the complete `EXP-CARGO-NORMAL` run,
-checks that it came from this commissioning run's clean commit, and retains a
-hashed copy of the entire directory. Three metadata files without their raw
-evidence are not an accepted baseline. The repeated-run gate likewise retains
-full verified run directories; allow disk space for these acceptance copies.
+L'enregistreur de baseline normale vérifie l'exécution complète `EXP-CARGO-NORMAL`,
+vérifie qu'elle provient du commit propre de cette exécution de mise en service, et conserve une
+copie hachée du répertoire entier. Trois fichiers de métadonnées sans leurs preuves brutes
+ne constituent pas une baseline acceptée. La gate d'exécution répétée conserve de la même manière des
+répertoires d'exécution complets vérifiés ; prévois de l'espace disque pour ces copies d'acceptation.
 
-## Gate F — index repeated experiments
+## Gate F — indexer les expériences répétées
 
-Run all seven registered experiments at least three times from the same clean Git commit. Evaluate and verify every run. Then:
+Exécute les sept expériences enregistrées au moins trois fois depuis le même commit Git propre. Évalue et vérifie chaque exécution. Puis :
 
 ```bash
 ./labctl commission run "$RUN" --gate F --experiment-root evidence/runs
 ```
 
-The orchestrator rejects dirty runs, mixed commits, missing evidence indexes and failed evaluations. It re-runs integrity verification, aggregates each experiment separately, preserves unavailable metrics and requires the configured minimum repetition count. The minimum publication set is therefore 21 verified runs, not seven one-off demonstrations.
+L'orchestrateur rejette les exécutions sales, les commits mélangés, les index de preuves manquants et les évaluations échouées. Il relance la vérification d'intégrité, agrège chaque expérience séparément, préserve les métriques indisponibles et exige le nombre minimal de répétitions configuré. L'ensemble minimal de publication est donc de 21 exécutions vérifiées, pas sept démonstrations ponctuelles.
 
-## Gate G — persistence, restore and resources
+## Gate G — persistance, restauration et ressources
 
-Install the daemon, retain the before/after reboot observations, run `runtime-verify`, perform a cold backup and verify a restore on a clean test host. Record the evidence:
+Installe le daemon, conserve les observations d'avant/après redémarrage, exécute `runtime-verify`, effectue une sauvegarde à froid et vérifie une restauration sur un hôte de test propre. Enregistre les preuves :
 
 ```bash
 ./labctl commission record "$RUN" reboot-persistence.json \
@@ -162,24 +162,24 @@ Install the daemon, retain the before/after reboot observations, run `runtime-ve
 ./labctl commission run "$RUN" --gate G --samples 24 --interval 5
 ```
 
-Resource profiling records measurements only; it does not invent deployment limits.
+Le profilage des ressources enregistre uniquement des mesures ; il n'invente pas de limites de déploiement.
 
-## Finalize
+## Finalisation
 
 ```bash
 ./labctl commission finalize "$RUN"
 ```
 
-Finalization validates every required JSON artifact, its Gate and filename identity, `pass=true`, the frozen Git commit, every retained evidence path and every SHA-256 hash. It writes `acceptance-dossier.json` and exits nonzero unless Gates A–G all pass.
+La finalisation valide chaque artefact JSON requis, son identité de Gate et de nom de fichier, `pass=true`, le commit Git figé, chaque chemin de preuve conservé et chaque hachage SHA-256. Elle écrit `acceptance-dossier.json` et sort avec un code non nul sauf si les Gate A–G passent toutes.
 
-If work is interrupted, use:
+Si le travail est interrompu, utilise :
 
 ```bash
 ./labctl commission resume "$RUN"
 ```
 
-`resume` executes the next safe automatic gate or prints the exact evidence labels required for the next live checkpoint.
+`resume` exécute la gate automatique sûre suivante ou imprime les libellés de preuve exacts requis pour le prochain point de contrôle en direct.
 
-## Claim boundary
+## Limite de la revendication
 
-A completed dossier supports the statement that this commit passed the documented target-server acceptance process with retained evidence. It does not make the models class-approved, validate production PKI, prove every cybersecurity claim or replace repeated experimental analysis.
+Un dossier complet permet d'affirmer que ce commit a passé le processus d'acceptation du serveur cible documenté avec preuves conservées. Cela ne rend pas les modèles approuvés par un classement (class-approved), ne valide pas la PKI de production, ne prouve pas chaque affirmation de cybersécurité et ne remplace pas l'analyse expérimentale répétée.
