@@ -86,16 +86,16 @@ flowchart LR
   O[OpenPLC<br/>172.20.0.10] -->|Modbus TCP| R[registre des tags]
   O -->|MQTT| M[Mosquitto<br/>172.20.0.30]
   P[Serveur OPC UA<br/>172.20.0.20] -->|lecture Modbus| O
-  Z[Zeek<br/>172.20.0.40] -->|captures| N[usine-net]
+  O -. namespace réseau partagé .- Z[Zeek sidecar]
   H[HMI / SCADA<br/>172.20.0.50] -->|API état / commande locale| O
   Z -->|volume de logs en lecture seule| H
-  O --> N
+  O --> N[usine-net<br/>172.20.0.0/24]
   P --> N
   M --> N
   H --> N
 ```
 
-Tous les services sont attachés au réseau Docker `usine-net`.
+Les services OT et la HMI sont attachés au réseau Docker `usine-net`. Zeek partage le namespace réseau d'OpenPLC pour capturer ses échanges entrants et sortants ; il n'a donc pas d'adresse IP séparée.
 
 ```text
 Subnet : 172.20.0.0/24
@@ -148,7 +148,7 @@ Alternatives : `make start`, `make status`, `make test`.
 | openplc | 172.20.0.10 | Simulateur et Modbus |
 | opcua | 172.20.0.20 | Serveur OPC UA |
 | mqtt | 172.20.0.30 | Courtier Mosquitto |
-| zeek | 172.20.0.40 | Capture réseau |
+| zeek | namespace réseau OpenPLC (`172.20.0.10`) | Analyse du trafic entrant/sortant d'OpenPLC |
 | hmi | 172.20.0.50 | Vue de supervision et consultation des journaux applicatifs et Zeek |
 
 Ports hôtes : API `127.0.0.1:8080`, Modbus `127.0.0.1:502`, OPC UA `127.0.0.1:4840`, MQTT `127.0.0.1:1883`, HMI `127.0.0.1:8090`.
@@ -190,10 +190,10 @@ make capture
 docker compose exec zeek ls -lh /logs
 docker compose exec zeek cat /logs/conn.log
 docker compose exec zeek cat /logs/modbus.log
-docker compose exec zeek cat /logs/mqtt.log
+docker compose exec zeek cat /logs/mqtt_publish.log
 ```
 
-Zeek produit `conn.log`, `modbus.log` et `mqtt.log`. Une capture de 60 secondes est écrite dans `/logs/capture_YYYYMMDD_HHMMSS.pcap` avec une limite prévue de 100 Mo. OPC UA n’a pas de parseur natif : ses sessions apparaissent dans `conn.log`.
+Zeek partage l'interface réseau d'OpenPLC afin d'observer le trafic Modbus et MQTT qui entre ou sort de ce service. Il ignore les checksums incorrects dus à l'offload réseau de Docker Desktop (`-C`). Zeek 8 sépare les traces MQTT en fichiers tels que `mqtt_publish.log`, `mqtt_connect.log` et `mqtt_subscribe.log`. Le point de capture observe les flux vers et depuis OpenPLC ; il ne constitue pas une capture de tout le réseau Docker. OPC UA n'a pas de parseur natif : les sessions traversant OpenPLC apparaissent dans `conn.log`. Une capture de 60 secondes est écrite dans `/logs/capture_YYYYMMDD_HHMMSS.pcap` avec une limite prévue de 100 Mo.
 
 ## Exercices Master 2
 

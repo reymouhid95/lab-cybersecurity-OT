@@ -23,7 +23,7 @@ LOG_FILES = {
     "hmi-log": (HMI_LOG_DIR, "hmi.log"),
     "conn": (LOG_DIR, "conn.log"),
     "modbus": (LOG_DIR, "modbus.log"),
-    "zeek-mqtt": (LOG_DIR, "mqtt.log"),
+    "zeek-mqtt": (LOG_DIR, "mqtt_publish.log"),
     "notice": (LOG_DIR, "notice.log"),
 }
 OPENPLC = os.getenv("OPENPLC_URL", "http://openplc:8080")

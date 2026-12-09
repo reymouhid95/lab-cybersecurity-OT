@@ -35,7 +35,6 @@ LAB_ADDRESSES = {
     "openplc": "172.20.0.10",
     "opcua": "172.20.0.20",
     "mqtt": "172.20.0.30",
-    "zeek": "172.20.0.40",
     "hmi": "172.20.0.50",
 }
 LAB_HOST_PORTS = {
@@ -66,10 +65,19 @@ def test_lab_network_and_fixed_addresses():
     assert "usine-net" in d["networks"]
     assert d["networks"]["usine-net"]["ipam"]["config"][0]["subnet"] == "172.20.0.0/24"
     addresses = {
-        name: d["services"][name]["networks"]["usine-net"]["ipv4_address"]
-        for name in LAB_SERVICES
+        name: svc["networks"]["usine-net"]["ipv4_address"]
+        for name, svc in d["services"].items()
+        if name in LAB_SERVICES and "networks" in svc
     }
     assert addresses == LAB_ADDRESSES
+
+
+def test_lab_zeek_captures_through_the_openplc_namespace():
+    """Zeek must see OpenPLC traffic: a bridge does not mirror other flows."""
+    zeek = load()["services"]["zeek"]
+    assert zeek.get("network_mode") == "service:openplc"
+    assert "networks" not in zeek
+    assert zeek["depends_on"]["openplc"]["condition"] == "service_healthy"
 
 
 def test_lab_ports_are_loopback_only_and_match_the_documented_map():

@@ -76,7 +76,7 @@ docker compose exec zeek /bin/sh
 ls -la /logs
 ```
 
-Générer du trafic puis vérifier `conn.log`, `modbus.log` et `mqtt.log`.
+Générer du trafic puis vérifier `conn.log`, `modbus.log` et `mqtt_publish.log`.
 
 ## Mémoire insuffisante
 

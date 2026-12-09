@@ -13,4 +13,4 @@ VOLUME ["/logs"]
 
 WORKDIR /logs
 
-CMD ["zeek", "-i", "eth0", "local"]
+CMD ["zeek", "-C", "-i", "eth0", "local"]

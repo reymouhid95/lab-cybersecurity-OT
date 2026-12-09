@@ -34,7 +34,7 @@ usine/tank_level
 → registre Modbus 40001 écrit par le simulateur openplc
 → nœud OPC UA Usine/tank_level lu depuis Modbus
 → topic MQTT usine/tank_level publié chaque seconde
-→ entrée Zeek conn.log / modbus.log / mqtt.log
+→ entrée Zeek conn.log / modbus.log / mqtt_publish.log
 → tuile de la HMI
 ```
 

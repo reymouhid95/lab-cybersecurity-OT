@@ -23,7 +23,7 @@ echo "=== Adresses attendues ==="
 printf "openplc : 172.20.0.10\n"
 printf "opcua   : 172.20.0.20\n"
 printf "mqtt    : 172.20.0.30\n"
-printf "zeek    : 172.20.0.40\n"
+printf "zeek    : partage le namespace réseau OpenPLC (172.20.0.10)\n"
 printf "hmi     : 172.20.0.50\n"
 
 echo

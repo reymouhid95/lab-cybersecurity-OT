@@ -112,9 +112,10 @@ services:
     build:
       context: ./zeek
     container_name: zeek
-    networks:
-      usine-net:
-        ipv4_address: 172.20.0.40
+    network_mode: "service:openplc"
+    depends_on:
+      openplc:
+        condition: service_healthy
     volumes:
     - zeek-logs:/logs
     cap_drop:

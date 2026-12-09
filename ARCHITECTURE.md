@@ -11,16 +11,18 @@ Ce laboratoire propose une usine générique simulée pour des étudiants de Mas
 | openplc | 172.20.0.10 | Simulation des tags et serveur Modbus |
 | opcua | 172.20.0.20 | Serveur OPC UA |
 | mqtt | 172.20.0.30 | Courtier Mosquitto |
-| zeek | 172.20.0.40 | Capture réseau et journalisation |
+| zeek | Namespace réseau OpenPLC (`172.20.0.10`) | Sidecar de capture des échanges OpenPLC |
 
 ## Réseau
 
-Tous les conteneurs utilisent `usine-net` :
+Les services OT et la HMI utilisent `usine-net` :
 
 ```text
 Subnet : 172.20.0.0/24
 Gateway Docker : 172.20.0.1
 ```
+
+Zeek partage le namespace réseau d'OpenPLC afin d'observer les paquets qui entrent ou sortent de son interface. Il n'a pas d'adresse IP séparée.
 
 ## Ports
 
@@ -72,18 +74,16 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  O[openplc] --> Z[Zeek]
-  P[opcua] --> Z
-  M[mqtt] --> Z
+  O[openplc interface] --> Z[Zeek sidecar]
   Z --> C[conn.log]
   Z --> D[modbus.log]
-  Z --> Q[mqtt.log]
+  Z --> Q[mqtt_publish.log]
   Z --> V[/volume zeek-logs/]
 ```
 
 ## Communications
 
-Les conteneurs communiquent par leurs noms DNS : `openplc`, `opcua`, `mqtt` et `zeek`. Les adresses fixes permettent aussi les tests réseau.
+Les services communiquent par leurs noms DNS : `openplc`, `opcua` et `mqtt`. Zeek partage le réseau d'OpenPLC et n'a pas de nom ou d'adresse réseau indépendante pour recevoir du trafic applicatif.
 
 ## OPC UA
 
@@ -95,7 +95,7 @@ Paho MQTT publie les trois valeurs toutes les secondes. MQTT 3.1.1, QoS 0, réte
 
 ## Zeek
 
-Zeek surveille `eth0` et produit `conn.log`, `modbus.log` et `mqtt.log`. OPC UA n’est pas décodé dans un log applicatif natif.
+Zeek surveille `eth0` dans le namespace réseau d'OpenPLC, ignore les checksums incorrects de l'offload Docker avec `-C`, puis produit `conn.log`, `modbus.log` et les journaux MQTT dédiés comme `mqtt_publish.log`. Le point de capture ne couvre pas tout le réseau Docker. OPC UA n'est pas décodé dans un log applicatif natif.
 
 ## Volumes
 
