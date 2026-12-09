@@ -33,7 +33,7 @@
 
       target.replaceChildren();
       const controls = element("div", undefined, "journey-controls");
-      const label = element("label", "Choose your path");
+      const label = element("label", "Choisissez votre parcours");
       label.htmlFor = "journey-track";
       const select = element("select");
       select.id = "journey-track";
@@ -42,11 +42,11 @@
       });
       controls.append(label, select);
       const summary = element("p"); summary.setAttribute("aria-live", "polite");
-      const progress = element("progress"); progress.setAttribute("aria-label", "Self-reported practice progress");
+      const progress = element("progress"); progress.setAttribute("aria-label", "Progrès de pratique auto-déclaré");
       const next = element("p", undefined, "journey-next");
       const notice = element("p", undefined, "journey-notice"); notice.setAttribute("role", "status");
       const cards = element("div", undefined, "journey-cards");
-      const exportButton = element("button", "Export my practice record"); exportButton.type = "button";
+      const exportButton = element("button", "Exporter mon relevé de pratique"); exportButton.type = "button";
       exportButton.addEventListener("click", function () {
         const record = { journey: data.id, exported_at: new Date().toISOString(), completed: Array.from(completed).sort(), claim_boundary: data.claim_boundary };
         const url = URL.createObjectURL(new Blob([JSON.stringify(record, null, 2)], {type: "application/json"}));
@@ -58,11 +58,11 @@
       function updateSummary() {
         const visible = data.modules.filter(function (m) { return m.tracks.includes(track); });
         const count = visible.filter(function (m) { return completed.has(m.id); }).length;
-        summary.textContent = count + " of " + visible.length + " practice checkpoints self-reported on this path.";
+        summary.textContent = count + " sur " + visible.length + " points de pratique auto-déclarés sur ce parcours.";
         progress.max = visible.length; progress.value = count;
         const recommendation = visible.find(function (m) { return !completed.has(m.id) && m.prerequisites.every(function (id) { return completed.has(id); }); });
-        next.textContent = recommendation ? "Next recommended: " + recommendation.id + " — " + recommendation.title : (count === visible.length ? "Revisit an explanation without notes, then try the next path." : "Review the listed prerequisites before the next checkpoint.");
-        notice.textContent = persistent ? "Stored only in this browser. Export a copy before clearing browser data." : "Browser storage is unavailable. Progress lasts for this page visit; export a copy before leaving.";
+        next.textContent = recommendation ? "Prochaine recommandée : " + recommendation.id + " — " + recommendation.title : (count === visible.length ? "Reprenez une explication sans notes, puis essayez le parcours suivant." : "Révisez les prérequis listés avant le prochain point de contrôle.");
+        notice.textContent = persistent ? "Stocké uniquement dans ce navigateur. Exportez une copie avant d'effacer les données du navigateur." : "Le stockage du navigateur est indisponible. Le progrès ne dure que pour cette visite de la page ; exportez une copie avant de partir.";
       }
 
       function renderCards() {
@@ -74,10 +74,10 @@
           const link = element("a", module.title);
           link.href = new URL(module.chapter.replace(/\.md$/, "/"), siteRoot).href;
           heading.append(link); card.append(heading, element("p", module.objective));
-          card.append(element("p", "Before this: " + (module.prerequisites.join(", ") || "No prerequisite"), "journey-prerequisites"));
-          const details = element("details"); details.append(element("summary", "Practice, evidence and explain-back"));
-          [["Practice", module.practice], ["Retain", module.evidence], ["Explain", module.explain]].forEach(function (part) {
-            const paragraph = element("p"); paragraph.append(element("strong", part[0] + ": "), document.createTextNode(part[1])); details.append(paragraph);
+          card.append(element("p", "Préalable : " + (module.prerequisites.join(", ") || "Aucun"), "journey-prerequisites"));
+          const details = element("details"); details.append(element("summary", "Pratique, preuves et ré-explication"));
+          [["Pratique", module.practice], ["Preuves", module.evidence], ["Explication", module.explain]].forEach(function (part) {
+            const paragraph = element("p"); paragraph.append(element("strong", part[0] + " : "), document.createTextNode(part[1])); details.append(paragraph);
           });
           card.append(details);
           const checkLabel = element("label", undefined, "journey-check");
@@ -94,5 +94,5 @@
       select.addEventListener("change", function () { track = select.value; renderCards(); });
       renderCards();
     })
-    .catch(function () { target.replaceChildren(element("p", "The interactive path could not load. All ten chapters and the study method remain available below.")); });
+    .catch(function () { target.replaceChildren(element("p", "Le parcours interactif n'a pas pu se charger. Les dix chapitres et la méthode d'étude restent disponibles ci-dessous.")); });
 })();

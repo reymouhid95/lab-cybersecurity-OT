@@ -2,9 +2,9 @@
   'use strict';
   const KEY = 'lng-first-session-v1:notes';
   function number(value, scale = 1, places = 2) {
-    return typeof value === 'number' && Number.isFinite(value) ? (value * scale).toFixed(places) : 'unavailable';
+    return typeof value === 'number' && Number.isFinite(value) ? (value * scale).toFixed(places) : 'indisponible';
   }
-  function flag(value) { return value === true ? 'AVAILABLE' : value === false ? 'UNAVAILABLE' : 'UNKNOWN'; }
+  function flag(value) { return value === true ? 'DISPONIBLE' : value === false ? 'INDISPONIBLE' : 'INCONNU'; }
   function cleanProgress(value, count) {
     if (!value || typeof value !== 'object') return {step: 0, notes: {}};
     const step = Number.isInteger(value.step) && value.step >= 0 && value.step < count ? value.step : 0;
@@ -19,13 +19,13 @@
     const pms = snapshot?.pms?.ready === true ? snapshot.pms : {};
     const vessel = snapshot?.vessel?.ready === true ? snapshot.vessel.links || {} : {};
     return [
-      ['Bus supply', flag(vessel.busAvailable)], ['Cargo power', flag(vessel.cargoPowerAvailable)],
-      ['Bus frequency (Hz)', number(pms.frequencyHz)], ['Spinning reserve (kW)', number(pms.spinningReserveKW, 1, 0)],
-      ['Pump request', typeof cargo.pumpCmd === 'boolean' ? String(cargo.pumpCmd) : 'unknown'],
-      ['Pump feedback', typeof cargo.pumpFeedback === 'boolean' ? String(cargo.pumpFeedback) : 'unknown'],
-      ['Source level (m)', number(cargo.levelSource)], ['Destination level (m)', number(cargo.levelDestination)],
-      ['Actual model flow (m³/s)', number(cargo.flow)], ['Measured model flow (m³/s)', number(cargo.flowMeasured)],
-      ['Converted flow (m³/h)', number(cargo.flowMeasured, 3600, 0)]
+      ['Alimentation du bus', flag(vessel.busAvailable)], ['Puissance cargo', flag(vessel.cargoPowerAvailable)],
+      ['Fréquence du bus (Hz)', number(pms.frequencyHz)], ['Réserve tournante (kW)', number(pms.spinningReserveKW, 1, 0)],
+      ['Commande de pompe', typeof cargo.pumpCmd === 'boolean' ? String(cargo.pumpCmd) : 'inconnu'],
+      ['Retour de pompe', typeof cargo.pumpFeedback === 'boolean' ? String(cargo.pumpFeedback) : 'inconnu'],
+      ['Niveau source (m)', number(cargo.levelSource)], ['Niveau destination (m)', number(cargo.levelDestination)],
+      ['Débit réel du modèle (m³/s)', number(cargo.flow)], ['Débit mesuré du modèle (m³/s)', number(cargo.flowMeasured)],
+      ['Débit converti (m³/h)', number(cargo.flowMeasured, 3600, 0)]
     ];
   }
   const api = {number, flag, cleanProgress, telemetry};
@@ -49,40 +49,40 @@
       let state = cleanProgress(saved, course.steps.length);
       function save() {
         try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) { persistent = false; }
-        storage.textContent = persistent ? 'Private practice notes stay in this browser. They are not verified evidence. Export before clearing browser data.' : 'Browser storage unavailable: notes last for this visit only. Export to keep them.';
+        storage.textContent = persistent ? 'Les notes de pratique privées restent dans ce navigateur. Elles ne constituent pas une preuve vérifiée. Exportez-les avant d’effacer les données du navigateur.' : 'Stockage du navigateur indisponible : les notes ne durent que pour cette visite. Exportez-les pour les conserver.';
       }
       const title = el('h1', course.title);
       const summary = el('p', course.outcome, 'guided-lead');
       const boundary = el('p', `${course.evidence_boundary} ${course.claim_boundary}`, 'guided-evidence-boundary');
-      const nav = el('nav', undefined, 'guided-steps'); nav.setAttribute('aria-label', 'First session steps');
+      const nav = el('nav', undefined, 'guided-steps'); nav.setAttribute('aria-label', 'Étapes de la première session');
       const article = el('article', undefined, 'guided-card');
       const heading = el('h2'); heading.tabIndex = -1;
       const why = el('p'); const figure = el('img'); figure.src = '/static/diagrams/first-session.svg';
-      figure.alt = 'Liquid moves from ship tank through pump and valve to shore. PMS supplies pump power. Commands and feedback cross Modbus; PLC publication through OPC UA to HMI/history is a separate commissioned path.';
+      figure.alt = 'Le liquide passe du réservoir du navire à terre via une pompe et un clapet. Le PMS alimente la pompe. Les commandes et les retours traversent Modbus ; la publication PLC via OPC UA vers l’HMI et l’historique est un chemin mis en service séparément.';
       figure.className = 'guided-diagram';
       const layer = el('p', undefined, 'guided-layer');
       const action = el('p'); const command = el('pre', undefined, 'code');
-      const expect = el('p'); const trouble = el('details'); trouble.append(el('summary', 'If the result is different')); const troubleText = el('p'); trouble.append(troubleText);
+      const expect = el('p'); const trouble = el('details'); trouble.append(el('summary', 'Si le résultat est différent')); const troubleText = el('p'); trouble.append(troubleText);
       const packet = el('div', undefined, 'guided-packet');
-      packet.append(el('h3', 'Illustrative response — not your live capture'), el('pre', '00 01 | 00 00 | 00 05 | 01 | 04 | 02 | 07 08', 'code'), el('p', 'Transaction 1 · protocol 0 · length 5 · unit 1 · function 04 · 2 data bytes · value 1800. The requested address is in the request, not repeated in this response.'));
-      const live = el('section', undefined, 'guided-live'); live.append(el('h3', 'Live model observation — separate from the illustration'));
-      const freshness = el('p', 'Waiting for live model data. Lessons remain available.'); freshness.setAttribute('role', 'status');
+      packet.append(el('h3', 'Réponse illustrée — pas votre capture en direct'), el('pre', '00 01 | 00 00 | 00 05 | 01 | 04 | 02 | 07 08', 'code'), el('p', 'Transaction 1 · protocole 0 · longueur 5 · unité 1 · fonction 04 · 2 octets de données · valeur 1800. L’adresse demandée figure dans la demande, elle n’est pas répétée dans cette réponse.'));
+      const live = el('section', undefined, 'guided-live'); live.append(el('h3', 'Observation du modèle en direct — distincte de l’illustration'));
+      const freshness = el('p', 'En attente des données du modèle en direct. Les leçons restent disponibles.'); freshness.setAttribute('role', 'status');
       const values = el('dl', undefined, 'guided-values'); live.append(freshness, values);
       const question = el('label'); question.htmlFor = 'guided-notes';
       const notes = el('textarea'); notes.id = 'guided-notes'; notes.rows = 4; notes.maxLength = 8000;
-      notes.placeholder = 'Your explanation, observation and uncertainty. Do not enter credentials.';
-      const reference = el('a', 'Read the detailed lesson on GitHub');
+      notes.placeholder = 'Votre explication, vos observations et vos incertitudes. N’entrez pas d’identifiants.';
+      const reference = el('a', 'Lire la leçon détaillée sur GitHub');
       const controls = el('div', undefined, 'guided-controls');
-      const previous = el('button', 'Previous'); const next = el('button', 'Next step');
+      const previous = el('button', 'Précédent'); const next = el('button', 'Étape suivante');
       previous.type = next.type = 'button'; controls.append(previous, next);
       const storage = el('p', undefined, 'note');
-      const exportButton = el('button', 'Export practice notes'); exportButton.type = 'button';
+      const exportButton = el('button', 'Exporter les notes de pratique'); exportButton.type = 'button';
       exportButton.addEventListener('click', () => {
-        const data = {journey: course.id, exported_at: new Date().toISOString(), ...state, boundary: 'Self-reported practice, not runtime acceptance evidence'};
+        const data = {journey: course.id, exported_at: new Date().toISOString(), ...state, boundary: 'Pratique auto-déclarée, pas une preuve d’acceptation d’exécution'};
         const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'}));
         const a = el('a'); a.href = url; a.download = 'lng-first-session-notes.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
-      article.append(heading, why, figure, layer, el('h3', 'Do this'), action, command, el('h3', 'Expected observation'), expect, packet, trouble, live, el('h3', 'Explain it in your own words'), question, notes, reference, controls);
+      article.append(heading, why, figure, layer, el('h3', 'À faire'), action, command, el('h3', 'Observation attendue'), expect, packet, trouble, live, el('h3', 'Expliquez-le avec vos propres mots'), question, notes, reference, controls);
       target.replaceChildren(title, summary, boundary, nav, article, storage, exportButton);
       const buttons = course.steps.map((step, i) => {
         const b = el('button', `${i + 1}. ${step.title}`); b.type = 'button';
@@ -90,14 +90,14 @@
       });
       function render(focus) {
         const step = course.steps[state.step];
-        heading.textContent = `Step ${state.step + 1} of ${course.steps.length} — ${step.title}`;
-        why.textContent = step.why; layer.textContent = `Focus in the diagram: ${step.layer}. Arrows describe relationships, not captured traffic.`;
+        heading.textContent = `Étape ${state.step + 1} sur ${course.steps.length} — ${step.title}`;
+        why.textContent = step.why; layer.textContent = `Repère dans le diagramme : ${step.layer}. Les flèches décrivent des relations, pas du trafic capturé.`;
         action.textContent = step.action; command.textContent = step.command; command.hidden = !step.command;
         expect.textContent = step.expect; troubleText.textContent = step.trouble; trouble.open = false;
         packet.hidden = step.id !== 'packet'; question.textContent = step.explain; notes.value = state.notes[state.step] || '';
         reference.href = 'https://github.com/Alqaly/lng-carrier-ot-cybersecurity-lab/blob/main/' + step.reference;
         previous.disabled = state.step === 0; next.disabled = state.step === course.steps.length - 1;
-        next.textContent = next.disabled ? 'First-session path finished — review your explanation' : 'Next step';
+        next.textContent = next.disabled ? 'Chemin de la première session terminé — relisez votre explication' : 'Étape suivante';
         buttons.forEach((b, i) => { b.setAttribute('aria-current', i === state.step ? 'step' : 'false'); });
         save(); if (focus) heading.focus();
       }
@@ -113,16 +113,16 @@
           if (!response.ok) throw new Error('Snapshot unavailable');
           const snapshot = await response.json();
           values.replaceChildren(); telemetry(snapshot).forEach(([label, value]) => { values.append(el('dt', label), el('dd', value)); });
-          freshness.textContent = snapshot?.cargo?.ready === true ? `Model response received at ${new Date().toLocaleTimeString()}. This is not a PLC, PCAP or historian freshness check.` : 'Cargo model unavailable or not ready. Unknown values are not zero; the lesson remains readable.';
+          freshness.textContent = snapshot?.cargo?.ready === true ? `Réponse du modèle reçue à ${new Date().toLocaleTimeString()}. Ceci n’est pas un contrôle de fraîcheur PLC, PCAP ou historien.` : 'Modèle cargo indisponible ou pas prêt. Les valeurs inconnues ne sont pas zéro ; la leçon reste lisible.';
         } catch (_) {
           values.replaceChildren();
-          freshness.textContent = 'Live observation unavailable. Previous readings cleared; no simulated sample has been substituted. You can continue reading.';
+          freshness.textContent = 'Observation en direct indisponible. Relevés précédents effacés ; aucun échantillon simulé n’a été substitué. Vous pouvez poursuivre la lecture.';
         }
         setTimeout(poll, 2500); // No overlapping requests, even with slow upstreams.
       }
       poll();
     } catch (_) {
-      target.replaceChildren(el('p', 'The guided lesson could not load. Read the first Cargo investigation using the GitHub link below. No live evidence or progress has been inferred.'));
+      target.replaceChildren(el('p', 'La leçon guidée n’a pas pu se charger. Lisez la première investigation Cargo via le lien GitHub ci-dessous. Aucune preuve en direct ni progression n’a été déduite.'));
     }
   }
   start();

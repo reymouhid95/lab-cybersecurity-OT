@@ -44,44 +44,44 @@
     const historyNode = doc.getElementById('alarm-history');
     historyNode.replaceChildren();
     if (history === null || history.length === 0) {
-      const row = el('tr'), cell = el('td', history === null ? 'Alarm history unavailable.' : 'No transitions recorded.');
+      const row = el('tr'), cell = el('td', history === null ? 'Historique des alarmes indisponible.' : 'Aucune transition enregistrée.');
       cell.colSpan = 5; row.append(cell); historyNode.append(row);
     } else {
       for (const item of history.slice(0, 20)) {
         const row = el('tr');
         const date = typeof item.ts === 'number' && Number.isFinite(item.ts) ? new Date(item.ts * 1000) : null;
-        const time = date && Number.isFinite(date.getTime()) ? date.toLocaleTimeString() : 'Unknown time';
-        for (const text of [time, item.id, item.transition, item.priority, item.domain]) row.append(el('td', text ?? 'Unknown'));
+        const time = date && Number.isFinite(date.getTime()) ? date.toLocaleTimeString() : 'Heure inconnue';
+        for (const text of [time, item.id, item.transition, item.priority, item.domain]) row.append(el('td', text ?? 'Inconnu'));
         historyNode.append(row);
       }
     }
     const mini = doc.getElementById('alarm-mini');
     mini.replaceChildren();
-    if (alarms === null) mini.append(el('p', 'Alarm state unavailable — do not infer no active alarms.'));
+    if (alarms === null) mini.append(el('p', 'État des alarmes indisponible — n’en déduisez pas l’absence d’alarmes actives.'));
     else {
       const active = alarms.filter(item => item.active === true || item.active === 1);
-      if (active.length === 0) mini.append(el('p', 'No active alarms reported by the chronicle.'));
+      if (active.length === 0) mini.append(el('p', 'Aucune alarme active signalée par la chronique.'));
       for (const item of active.slice(0, 5)) {
         const node = el('div', undefined, item.priority === 'MEDIUM' ? 'alarm medium' : 'alarm');
-        node.append(el('strong', (item.priority ?? 'Unknown') + ' — ' + (item.message ?? 'Unknown alarm')));
+        node.append(el('strong', (item.priority ?? 'Inconnu') + ' — ' + (item.message ?? 'Alarme inconnue')));
         const ack = item.acked === true || item.acked === 1 ? 'ACK' : item.acked === false || item.acked === 0 ? 'UNACK' : 'ACK UNKNOWN';
-        node.append(el('p', (item.domain ?? 'Unknown domain') + ' · ' + ack));
-        if (item.rationalization?.operator_response) node.append(el('p', 'First response: ' + item.rationalization.operator_response));
+        node.append(el('p', (item.domain ?? 'Domaine inconnu') + ' · ' + ack));
+        if (item.rationalization?.operator_response) node.append(el('p', 'Première réponse : ' + item.rationalization.operator_response));
         mini.append(node);
       }
     }
     const catalogue = doc.getElementById('alarm-catalog');
     catalogue.replaceChildren();
-    if (catalog === null || catalog.length === 0) catalogue.append(el('p', catalog === null ? 'Alarm catalogue unavailable.' : 'No catalogue entries returned.'));
+    if (catalog === null || catalog.length === 0) catalogue.append(el('p', catalog === null ? 'Catalogue d’alarmes indisponible.' : 'Aucune entrée de catalogue retournée.'));
     else for (const item of catalog) {
       const node = el('div', undefined, item.priority === 'MEDIUM' ? 'alarm medium' : 'alarm');
-      node.append(el('strong', (item.id ?? 'Unknown') + ' · ' + (item.priority ?? 'Unknown') + ' · ' + (item.title ?? 'Unknown')));
-      node.append(el('p', 'Consequence: ' + (item.consequence ?? 'Unavailable')));
-      node.append(el('p', 'Operator response: ' + (item.operator_response ?? 'Unavailable')));
-      node.append(el('p', 'Timing: on ' + numeric(item.activation_delay_s) + 's / clear ' + numeric(item.clear_delay_s) + 's'));
+      node.append(el('strong', (item.id ?? 'Inconnu') + ' · ' + (item.priority ?? 'Inconnu') + ' · ' + (item.title ?? 'Inconnu')));
+      node.append(el('p', 'Conséquence : ' + (item.consequence ?? 'Indisponible')));
+      node.append(el('p', 'Réponse opérateur : ' + (item.operator_response ?? 'Indisponible')));
+      node.append(el('p', 'Calendrier : activation ' + numeric(item.activation_delay_s) + 's / effacement ' + numeric(item.clear_delay_s) + 's'));
       catalogue.append(node);
     }
-    put('clock', snapshot ? 'Response received ' + new Date().toLocaleTimeString() + ' · see each source state' : 'Live data unavailable');
+    put('clock', snapshot ? 'Réponse reçue ' + new Date().toLocaleTimeString() + ' · voir l’état de chaque source' : 'Données en direct indisponibles');
   }
   if (typeof module !== 'undefined') module.exports = {render, records, numeric};
   if (!root.document) return;
@@ -109,7 +109,7 @@
     let values = {};
     try { values = await getJSON('/api/contracts'); } catch (_) {}
     for (const name of ['cargo', 'pms', 'propulsion']) {
-      doc.getElementById('contract-' + name).textContent = JSON.stringify(values[name] || {ready: false, error: 'Contract unavailable'}, null, 2);
+      doc.getElementById('contract-' + name).textContent = JSON.stringify(values[name] || {ready: false, error: 'Contrat indisponible'}, null, 2);
     }
     setTimeout(contracts, 10000);
   }

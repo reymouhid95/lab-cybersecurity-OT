@@ -36,12 +36,12 @@ test('populated alarm responses show active alarms, history and catalogue as tex
 test('unavailable alarm sources are not presented as empty healthy lists', () => {
   const doc = document();
   render(doc, {alarms: {ready: false}, history: {ready: false}, catalog: {ready: false}});
-  assert.match(text(doc, 'alarm-mini'), /Alarm state unavailable/);
-  assert.match(text(doc, 'alarm-history'), /unavailable/);
-  assert.match(text(doc, 'alarm-catalog'), /unavailable/);
+  assert.match(text(doc, 'alarm-mini'), /État des alarmes indisponible/);
+  assert.match(text(doc, 'alarm-history'), /indisponible/);
+  assert.match(text(doc, 'alarm-catalog'), /indisponible/);
   render(doc, {alarms: [], history: [], catalog: []});
-  assert.match(text(doc, 'alarm-mini'), /No active alarms reported/);
-  assert.match(text(doc, 'alarm-history'), /No transitions recorded/);
+  assert.match(text(doc, 'alarm-mini'), /Aucune alarme active signalée/);
+  assert.match(text(doc, 'alarm-history'), /Aucune transition enregistrée/);
 });
 
 test('a lost response clears earlier readings, alarm metrics and history', () => {
@@ -53,7 +53,7 @@ test('a lost response clears earlier readings, alarm metrics and history', () =>
   assert.equal(text(doc, 'am_active'), '—');
   assert.equal(text(doc, 'am_flood'), 'UNKNOWN');
   assert.doesNotMatch(text(doc, 'alarm-history'), /OLD/);
-  assert.equal(text(doc, 'clock'), 'Live data unavailable');
+  assert.equal(text(doc, 'clock'), 'Données en direct indisponibles');
 });
 
 test('not-ready models and null flow never look like live zeros', () => {
@@ -70,7 +70,7 @@ test('not-ready models and null flow never look like live zeros', () => {
 test('malformed lists and missing timestamps retain an explicit uncertainty', () => {
   const doc = document();
   render(doc, {alarms: [null], catalog: [[]], history: [{id: 'event'}]});
-  assert.match(text(doc, 'alarm-mini'), /unavailable/);
-  assert.match(text(doc, 'alarm-catalog'), /unavailable/);
-  assert.match(text(doc, 'alarm-history'), /Unknown time/);
+  assert.match(text(doc, 'alarm-mini'), /indisponible/);
+  assert.match(text(doc, 'alarm-catalog'), /indisponible/);
+  assert.match(text(doc, 'alarm-history'), /Heure inconnue/);
 });

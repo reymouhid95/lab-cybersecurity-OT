@@ -43,10 +43,11 @@ def test_learning_contract_rejects_paths_outside_docs_and_unknown_tracks():
 
 
 def test_learning_cli_does_not_require_docker():
+    boundary = json.loads(MANIFEST.read_text())["claim_boundary"]
     for args in (["check"], ["show", "06"], []):
         result = subprocess.run(["bash", str(ROOT / "labctl"), "learn", *args], cwd="/tmp", text=True, capture_output=True)
         assert result.returncode == 0, result.stderr
-        assert "not verified evidence" in result.stdout
+        assert boundary in result.stdout
 
 
 def test_setup_creates_private_distinct_credentials_without_output(tmp_path, capsys):

@@ -49,7 +49,7 @@ test("checkbox updates local practice and next recommendation", async () => {
   const check = target.all().find(n => n.type === "checkbox");
   check.checked = true; check.events.change();
   assert.equal(writes.length, 1); assert.equal(writes[0][1], '["01"]');
-  assert.ok(target.all().some(n => n.textContent.startsWith("Next recommended: 02")));
+  assert.ok(target.all().some(n => n.textContent.startsWith("Prochaine recommandée : 02")));
 });
 test("investigator track renders all ten modules", async () => {
   const {target} = await mount();
@@ -60,7 +60,7 @@ test("investigator track renders all ten modules", async () => {
 test("unavailable browser storage does not prevent learning", async () => {
   const {target} = await mount({brokenStorage: true});
   assert.equal(target.all().filter(n => n.tag === "article").length, 8);
-  assert.ok(target.all().some(n => n.textContent.includes("storage is unavailable")));
+  assert.ok(target.all().some(n => n.textContent.includes("stockage du navigateur est indisponible")));
 });
 test("malformed saved progress is ignored without crashing", async () => {
   const {target} = await mount({saved: '"invalid-state"'});
@@ -68,5 +68,5 @@ test("malformed saved progress is ignored without crashing", async () => {
 });
 test("failed asset retrieval leaves an explicit chapter fallback", async () => {
   const {target} = await mount({brokenFetch: true});
-  assert.ok(target.all().some(n => n.textContent.includes("available below")));
+  assert.ok(target.all().some(n => n.textContent.includes("disponibles ci-dessous")));
 });

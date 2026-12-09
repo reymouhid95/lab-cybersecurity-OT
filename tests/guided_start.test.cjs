@@ -116,9 +116,9 @@ test('the first session is a seven-step causal path', () => {
 });
 
 test('the portal opens on the guide and does not coerce missing live data to zero', () => {
-  assert.match(portal, /data-tab="learn" class="active">Guided start/);
+  assert.match(portal, /data-tab="learn" class="active">Démarrage guidé/);
   assert.match(portal, /<section id="learn" class="page active">/);
-  assert.match(portal, /<summary>Explore reference panels<\/summary>/);
+  assert.match(portal, /<summary>Explorer les panneaux de référence<\/summary>/);
   assert.doesNotMatch(portal, /Number\(n\?\?0\)/);
   assert.doesNotMatch(portal, /flowMeasured\|\|0/);
 });
@@ -140,12 +140,12 @@ test('the lesson names evidence and publication boundaries', () => {
 
 test('formatters do not turn unavailable telemetry into zero or false', () => {
   const { number, flag } = require('../portal/static/guided-start.js');
-  assert.equal(number(undefined), 'unavailable');
-  assert.equal(number(Number.NaN), 'unavailable');
+  assert.equal(number(undefined), 'indisponible');
+  assert.equal(number(Number.NaN), 'indisponible');
   assert.equal(number(0, 1, 1), '0.0');
-  assert.equal(flag(undefined), 'UNKNOWN');
-  assert.equal(flag(false), 'UNAVAILABLE');
-  assert.equal(flag(true), 'AVAILABLE');
+  assert.equal(flag(undefined), 'INCONNU');
+  assert.equal(flag(false), 'INDISPONIBLE');
+  assert.equal(flag(true), 'DISPONIBLE');
 });
 
 test('saved notes are restored only for known steps', () => {
@@ -164,27 +164,27 @@ test('telemetry distinguishes live, unavailable and constructed values', () => {
     pms: { ready: true, frequencyHz: 60.0, spinningReserveKW: 850 },
     vessel: { ready: true, links: { busAvailable: true, cargoPowerAvailable: false } },
   }));
-  assert.equal(live['Converted flow (m³/h)'], '1800');
-  assert.equal(live['Bus frequency (Hz)'], '60.00');
-  assert.equal(live['Bus supply'], 'AVAILABLE');
+  assert.equal(live['Débit converti (m³/h)'], '1800');
+  assert.equal(live['Fréquence du bus (Hz)'], '60.00');
+  assert.equal(live['Alimentation du bus'], 'DISPONIBLE');
 
   const unavailable = Object.fromEntries(telemetry({}));
-  assert.equal(unavailable['Converted flow (m³/h)'], 'unavailable');
-  assert.equal(unavailable['Bus frequency (Hz)'], 'unavailable');
-  assert.equal(unavailable['Bus supply'], 'UNKNOWN');
+  assert.equal(unavailable['Débit converti (m³/h)'], 'indisponible');
+  assert.equal(unavailable['Fréquence du bus (Hz)'], 'indisponible');
+  assert.equal(unavailable['Alimentation du bus'], 'INCONNU');
 });
 
 test('the mounted guide starts at step one and supports next-step navigation', async () => {
   const { mountNode } = await mount({ snapshot: { ready: true } });
-  assert.match(mountNode.textContent, /First, follow the liquid/);
-  const next = all(mountNode).find((node) => node.textContent === 'Next step');
+  assert.match(mountNode.textContent, /D'abord, suivez le liquide/);
+  const next = all(mountNode).find((node) => node.textContent === 'Étape suivante');
   assert.ok(next, 'next-step button was not rendered');
   next.listeners.click();
-  assert.match(mountNode.textContent, /Give the pump electrical power/);
+  assert.match(mountNode.textContent, /Alimenter électriquement la pompe/);
 });
 
 test('the guide remains usable when the live snapshot is offline', async () => {
   const { mountNode } = await mount({ fetchError: new Error('offline') });
-  assert.match(mountNode.textContent, /First, follow the liquid/);
-  assert.match(mountNode.textContent, /Live observation unavailable/);
+  assert.match(mountNode.textContent, /D'abord, suivez le liquide/);
+  assert.match(mountNode.textContent, /Observation en direct indisponible/);
 });
