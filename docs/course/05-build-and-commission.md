@@ -1,40 +1,40 @@
-# 05 — Build and Commission the Lab Like an Engineer
+# 05 — Mettre le lab en service comme un ingénieur
 
-## Why this matters
+## Pourquoi c'est important
 
-Starting containers is deployment. **Commissioning** proves that interfaces mean what you think they mean.
+Démarrer des conteneurs, c'est du déploiement. La **mise en service** prouve que les interfaces signifient bien ce que tu crois qu'elles signifient.
 
-## Visual tour — test object vs simulator
+## Visite visuelle — objet de test et simulateur
 
-Use Lee (2024) Figure 9, the integrated LNGC PMS-HIL test bed: https://www.mdpi.com/2077-1312/12/7/1236
+Utilise la figure 9 de Lee (2024), le banc de test intégré LNGC PMS-HIL : https://www.mdpi.com/2077-1312/12/7/1236
 
-**Notice:** the target PMS/MSBD and the simulation/control side are distinct. That separation is the mindset we preserve in software.
+**Remarque :** le PMS/MSBD cible et le côté simulation/commande sont distincts. Cette séparation est la mentalité que tu conserves dans le logiciel.
 
-## Memory hook
+## Accroche mémoire
 
 ```text
 MODEL FIRST → I/O SECOND → PLC THIRD → SUPERVISION FOURTH
 ```
 
-Do not debug all four at once.
+Ne débogue pas les quatre en même temps.
 
-## Lab action — staged commissioning
+## Action de laboratoire — mise en service par étapes
 
-New to the repository? Complete [safe first run](../04-build/first-run.md) first.
-It includes cloning, prerequisites, credentials, expected pages and troubleshooting.
-For one guided learning session, use the [first Cargo investigation](../06-scenarios/first-cargo-investigation.md).
-For retained acceptance, the orchestrator below already runs the build/demo stages;
-the later phases explain those layers rather than requiring a duplicate run.
+Nouveau dans le dépôt ? Termine d'abord le [premier lancement sûr](../04-build/first-run.md).
+Il couvre le clonage, les prérequis, les identifiants, les pages attendues et le dépannage.
+Pour une session d'apprentissage guidée, utilise la [première investigation Cargo](../06-scenarios/first-cargo-investigation.md).
+Pour l'acceptation conservée, l'orchestrateur ci-dessous exécute déjà les étapes build/demo ;
+les phases suivantes expliquent ces couches plutôt que d'exiger un second run.
 
-### Phase 1 — server
+### Phase 1 — serveur
 
 ```bash
 ./labctl commission start
 ```
 
-This freezes source provenance, preserves logs and executes the server plus pre-PLC gates as one resumable acceptance run.
+Cela fige la provenance du code source, conserve les journaux et exécute le serveur ainsi que les jalons pré-PLC en un seul run d'acceptation reprenable.
 
-### Phase 2 — prove model + I/O before PLC
+### Phase 2 — prouver le modèle + I/O avant le PLC
 
 ```bash
 ./labctl build
@@ -43,36 +43,33 @@ This freezes source provenance, preserves logs and executes the server plus pre-
 ./labctl demo propulsion
 ```
 
-These commissioning demos intentionally drive the software I/O directly. They answer: *does process + I/O + Modbus work before PLC logic is introduced?*
+Ces démonstrations de mise en service pilotent volontairement l'I/O côté logiciel. Elles répondent à la question : *le processus + I/O + Modbus fonctionnent-ils avant l'introduction de la logique PLC ?*
 
-Then prove that the propulsion cooling alarm is physically reachable rather
-than merely declared in code:
+Prouve ensuite que l'alarme de refroidissement de la propulsion est physiquement atteignable plutôt que simplement déclarée dans le code :
 
 ```bash
 ./labctl demo propulsion-cooling
 ```
 
-The command fails if the deterministic temperature threshold is not reached and
-saves a named pre-PLC timeline. It does not claim the PLC protective shutdown;
-that requires the later commissioned experiment.
+La commande échoue si le seuil de température déterministe n'est pas atteint et enregistre une chronologie nommée pré-PLC. Elle ne revendique pas l'arrêt de protection du PLC, car cela requiert l'expérience mise en service prévue plus tard.
 
-### Phase 3 — commission OpenPLC
+### Phase 3 — mettre OpenPLC en service
 
-For each domain:
+Pour chaque domaine :
 
-1. import/use the Structured Text,
-2. configure the documented Modbus remote I/O endpoint,
-3. map symbols to the register/data contract,
-4. deploy to the correct runtime,
-5. verify online values.
+1. importer/utiliser le Structured Text,
+2. configurer le point de terminaison Modbus documenté pour l'I/O distant,
+3. faire correspondre les symboles au contrat registre/données,
+4. déployer sur le bon runtime,
+5. vérifier les valeurs en ligne.
 
-### Phase 4 — OPC UA binding gate
+### Phase 4 — jalon de binding OPC UA
 
 ```bash
 ./labctl commission resume evidence/commissioning/<run>
 ```
 
-After the required live PLC evidence is recorded, `resume` performs run-scoped discovery, binding and historian freshness checks for all three domains. The historian is not allowed to trust guessed NodeIds.
+Une fois les preuves PLC en direct requises enregistrées, `resume` effectue une découverte, un binding et des vérifications de fraîcheur du historian, tous limités au run, pour les trois domaines. On n'autorise pas le historian à faire confiance à des NodeIds devinés.
 
 ### Phase 5 — HMI
 
@@ -90,24 +87,24 @@ sudo ./deploy/install-systemd.sh
 systemctl status lng-ot-lab
 ```
 
-Retain the reboot, restore and resource evidence, then require:
+Conserve les preuves de redémarrage, de restauration et de ressources, puis exige :
 
 ```bash
 ./labctl commission finalize evidence/commissioning/<run>
 ```
 
-## What you should see
+## Ce que tu dois voir
 
-If a layer fails, stop and fix it. Do not hide the gap with substitute data.
+Si une couche échoue, arrête-toi et corrige-la. Ne masque pas la lacune avec des données de substitution.
 
-## Explain it in 60 seconds
+## Explique-le en 60 secondes
 
-Why is pre-PLC commissioning useful, and why does it *not* prove the final control loop yet?
+Pourquoi la mise en service pré-PLC est-elle utile, et pourquoi ne prouve-t-elle **pas encore** la boucle de contrôle finale ?
 
-## Go deeper
+## Aller plus loin
 
-- [Full walkthrough](../04-build/software-lab-walkthrough.md)
-- [Commissioning orchestrator](../04-build/commissioning-orchestrator.md)
-- [OpenPLC commissioning](../04-build/openplc-editor-commissioning.md)
-- [OPC UA commissioning](../04-build/opcua-commissioning.md)
-- [Server daemon](../04-build/server-daemon-deployment.md)
+- [Parcours complet](../04-build/software-lab-walkthrough.md)
+- [Orchestrateur de mise en service](../04-build/commissioning-orchestrator.md)
+- [Mise en service d'OpenPLC](../04-build/openplc-editor-commissioning.md)
+- [Mise en service OPC UA](../04-build/opcua-commissioning.md)
+- [Daemon serveur](../04-build/server-daemon-deployment.md)

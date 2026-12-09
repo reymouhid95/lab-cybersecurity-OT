@@ -1,23 +1,23 @@
-# 02 — Understand the LNG Carrier Before Cybersecurity
+# 02 — Comprendre le porte-gaz LNG avant la cybersécurité
 
-## Why this matters
+## Pourquoi c'est important
 
-A packet is operationally meaningless until you know what system it belongs to. An LNG carrier is a **system of systems**, not one flat “OT network”.
+Un paquet n'a aucun sens opérationnel tant que tu ne sais pas à quel système il appartient. Un porte-gaz LNG est un **système de systèmes**, pas un « réseau OT » plat et uniforme.
 
-## Visual tour — real marine automation
+## Visite visuelle — l'automatisation maritime réelle
 
-Use Kongsberg K-Chief 600 public material: https://www.kongsberg.com/globalassets/kongsberg-maritime/km-products/product-documents/k-chief-600-marine-automation-system/
+Utilise le matériel public du Kongsberg K-Chief 600 : https://www.kongsberg.com/globalassets/kongsberg-maritime/km-products/product-documents/k-chief-600-marine-automation-system/
 
-Also review Wärtsilä Gas Solutions: https://www.wartsila.com/marine/products/gas-solutions
+Consulte aussi Wärtsilä Gas Solutions : https://www.wartsila.com/marine/products/gas-solutions
 
-**What to notice**
+**Ce qu'il faut remarquer**
 
-- operator stations are separate from distributed control and I/O,
-- marine automation integrates multiple functions,
-- different equipment vendors/interfaces coexist,
-- alarms, process views and engineering access are distinct concerns.
+- les postes opérateur sont séparés du contrôle distribué et des E/S,
+- l'automatisation maritime intègre plusieurs fonctions,
+- des équipements et des interfaces de fournisseurs différents coexistent,
+- alarmes, vues de processus et accès ingénieur sont des préoccupations distinctes.
 
-## Memory hook
+## Accroche mémoire
 
 ```text
 CARGO — POWER — MACHINERY — SAFETY — NAVIGATION
@@ -25,32 +25,32 @@ CARGO — POWER — MACHINERY — SAFETY — NAVIGATION
               AUTOMATION
 ```
 
-Then add **people/interfaces**: operator, engineer, vendor, terminal/shore.
+Ajoute ensuite **personnes/interfaces** : opérateur, ingénieur, fournisseur, terminal/quai.
 
-## Core concepts
+## Concepts clés
 
 ### Cargo
-Tank state, pumps, valves, transfer sequence, gauging, BOG-related context and ship/shore safety.
+État des réservoirs, pompes, vannes, séquence de transfert, jaugeage, contexte lié au BOG et sécurité navire/quai.
 
 ### Power
-Generators, switchboards, bus availability, load sharing, reserve, shedding and blackout recovery.
+Générateurs, tableaux électriques, disponibilité du bus, partage de charge, réserve, délestage et redressement après blackout.
 
 ### Machinery / propulsion
-Start permissives, lubrication, cooling, engine/shaft state and dependent auxiliaries.
+Autorisations de démarrage, lubrification, refroidissement, état moteur/arbre et auxiliaires dépendants.
 
 ### Safety
-Protective functions such as F&G/ESD must not be collapsed into ordinary process control.
+Les fonctions de protection comme F&G/ESD ne doivent pas être réduites au contrôle de processus ordinaire.
 
 ### Navigation
-GNSS and marine data interfaces have different trust, timing and network models from machinery control.
+Les interfaces GNSS et données maritimes ont des modèles de confiance, de synchronisation et de réseau différents de ceux du contrôle de la machinerie.
 
-## Worked example — why domain context matters
+## Exemple résolu — pourquoi le contexte du domaine compte
 
-You see TCP traffic to a PLC followed by a frequency drop.
+Tu vois du trafic TCP vers un PLC suivi d'une chute de fréquence.
 
-Without vessel context, you might report “PLC network anomaly.”
+Sans le contexte du navire, tu pourrais rapporter une « anomalie réseau PLC ».
 
-With context:
+Avec le contexte :
 
 ```text
 Generator trip
@@ -60,23 +60,23 @@ Generator trip
 → Cargo/Propulsion consequence
 ```
 
-Now the same traffic has an operational story.
+Maintenant ce même trafic a une histoire opérationnelle.
 
-## Lab mapping
+## Correspondance avec le lab
 
-The executable core currently models three coupled domains:
+Le cœur exécutable modélise actuellement trois domaines couplés :
 
-- Cargo unloading profile,
-- Power Management,
-- Propulsion/Machinery.
+- le profil de déchargement du Cargo,
+- le Power Management,
+- la Propulsion/Machinerie.
 
-Navigation and real ship/shore systems are taught with replay/reference boundaries where full implementation would be dishonest.
+La navigation et les vrais systèmes navire/quai sont enseignés avec des frontières de rejeu/référence, là où une implémentation complète serait malhonnête.
 
-## Explain it in 60 seconds
+## Explique-le en 60 secondes
 
-Why is “the ship OT network” an oversimplification? Name five operational domains and one interface between them.
+Pourquoi « le réseau OT du navire » est-il une simplification excessive ? Nomme cinq domaines opérationnels et une interface entre eux.
 
-## Go deeper
+## Aller plus loin
 
 - [LNG Carrier 101](../01-vessel/lng-carrier-101.md)
 - [Marine automation reference](../01-vessel/marine-automation-reference.md)

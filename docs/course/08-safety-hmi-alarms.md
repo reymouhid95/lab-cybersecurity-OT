@@ -1,18 +1,18 @@
-# 08 — Safety, HMI and Alarm Engineering
+# 08 — Sécurité, HMI et conception des alarmes
 
-## Why this matters
+## Pourquoi c'est important
 
-A beautiful dashboard can be a bad operator interface. An alarm can be technically correct and still be operationally useless if it chatters or floods the operator.
+Un tableau de bord séduisant peut être une mauvaise interface pour l'opérateur. Une alarme peut être techniquement correcte et rester pourtant inutile sur le plan opérationnel si elle oscille en boucle ou si elle noie l'opérateur sous les messages.
 
-## Visual tour
+## Visite visuelle
 
-Study:
+Étudie :
 
 - SIGTTO ESD Systems: https://www.sigtto.org/publications/esd-systems/
 - SIGTTO Cargo Control Room HMI guidance: https://www.sigtto.org/publications/recommendations-for-cargo-control-room-hmi/
-- Kongsberg K-Chief operator panel: https://www.kongsberg.com/globalassets/kongsberg-maritime/km-products/product-documents/343101_tcp_datasheet_kchief600.pdf
+- Panneau opérateur Kongsberg K-Chief: https://www.kongsberg.com/globalassets/kongsberg-maritime/km-products/product-documents/343101_tcp_datasheet_kchief600.pdf
 
-## Memory hook
+## Accroche mémoire
 
 ```text
 CONTROL asks “how do we operate?”
@@ -21,59 +21,59 @@ HMI asks “what must the human understand now?”
 ALARM asks “what requires attention/action?”
 ```
 
-## Operator vs engineering view
+## Vue opérateur contre vue ingénieur
 
-The operator should primarily see process meaning:
+L'opérateur doit d'abord voir le sens du processus :
 
-- permit,
-- command,
-- feedback,
-- flow/level/frequency/RPM,
-- active abnormal condition,
-- required action.
+- autorisation,
+- commande,
+- retour,
+- débit/niveau/fréquence/RPM,
+- condition anormale active,
+- action requise.
 
-The engineer can additionally see:
+L'ingénieur peut en plus voir :
 
 - NodeId,
-- register,
-- raw scaling,
-- protocol status,
-- diagnostic details.
+- registre,
+- mise à l'échelle brute,
+- état du protocole,
+- détails de diagnostic.
 
-## Alarm rationalization
+## Rationalisation des alarmes
 
-Each important alarm has:
+Chaque alarme importante possède :
 
-- trigger,
-- activation delay,
-- priority,
-- consequence,
-- operator response,
-- clear behavior.
+- un déclencheur,
+- un délai d'activation,
+- une priorité,
+- une conséquence,
+- la réponse de l'opérateur,
+- un comportement d'effacement.
 
-The **Teaching Alarm Chronicle** is an independent evidence/timeline service. It must not be confused with a certified vessel alarm system.
+La **Teaching Alarm Chronicle** est un service indépendant de preuve et de chronologie. Elle ne doit pas être confondue avec un système d'alarme de navire certifié.
 
-## Worked example — no flow
+## Exemple résolu — pas de débit
 
-A delay prevents transient run-up from creating an immediate false alarm. Only persistent disagreement between running/valve feedback and flow should activate the teaching alarm.
+Un délai empêche la montée en charge transitoire de créer immédiatement une fausse alarme. Seul un désaccord persistant entre le retour pompe/vanne et le débit doit déclencher l'alarme pédagogique.
 
-## Lab action
+## Action de laboratoire
 
-During a Cargo fault run, capture:
+Pendant un run de défaillance Cargo, capture :
 
-1. FUXA operator screen,
-2. alarm chronology,
-3. Modbus packet evidence,
-4. process state timeline.
+1. l'écran opérateur FUXA,
+2. la chronologie des alarmes,
+3. les preuves des paquets Modbus,
+4. la chronologie de l'état du processus.
 
-Check that the visual story and evidence story agree.
+Vérifie que l'histoire visuelle et l'histoire des preuves concordent.
 
-## Explain it in 60 seconds
+## Explique-le en 60 secondes
 
-Why should a security analyst not design the operator HMI around IP addresses and register numbers?
+Pourquoi un analyste en sécurité ne devrait-il pas concevoir la HMI de l'opérateur autour des adresses IP et des numéros de registre ?
 
-## Go deeper
+## Pour aller plus loin
 
-- [HMI & alarm system](../04-build/hmi-and-alarm-system.md)
-- [Alarm rationalization](../04-build/alarm-rationalization.md)
-- [Safety vs control](../02-ot-foundations/safety-vs-control.md)
+- [Système HMI et alarmes](../04-build/hmi-and-alarm-system.md)
+- [Rationalisation des alarmes](../04-build/alarm-rationalization.md)
+- [Sécurité contre contrôle](../02-ot-foundations/safety-vs-control.md)

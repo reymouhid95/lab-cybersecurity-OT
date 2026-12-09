@@ -1,87 +1,73 @@
-# 01 — What Are We Building?
+# 01 — Que construisons-nous ?
 
-## Why this matters
+## Pourquoi c'est important
 
-A cyber range can be impressive while teaching very little. This project has a stricter goal: build a reproducible LNG-carrier-oriented **software-defined cyber-physical OT testbed** where an engineer can trace an event from process dynamics to controller state, protocol traffic, operator visibility and investigation evidence.
+Un cyber range peut être impressionnant tout en enseignant très peu. Ce projet a un objectif plus strict : construire un **banc d'essai OT cyberphysique défini par logiciel**, reproductible et orienté vers le Cargo de type LNG, où un ingénieur peut tracer un événement depuis la dynamique du processus jusqu'à l'état du contrôleur, le trafic des protocoles, la visibilité opérateur et les preuves d'investigation.
 
-## Explain the project before naming the tools
+## Expliquer le projet avant de nommer les outils
 
-Use this explanation:
+Utilise cette explication :
 
-> The lab models a Cargo transfer whose pump depends on the vessel's electrical
-> system. It then creates controlled faults and preserves process, PLC, packet,
-> alarm and historian evidence. The learner has to explain what physically
-> happened and which observations support that conclusion. It is a teaching and
-> research testbed, not a replica of a particular ship.
+> Le lab modélise un transfert de Cargo dont la pompe dépend du système
+> électrique du navire. Il crée ensuite des défautes contrôlées et préserve les
+> preuves du processus, du PLC, des paquets, des alarmes et du historian. L'apprenant doit expliquer ce qui s'est passé physiquement et quelles
+> observations soutiennent cette conclusion. C'est un banc d'enseignement et de
+> recherche, pas la réplique d'un navire en particulier.
 
-If that statement is unclear, do not start with Docker, Modelica or OPC UA. Start
-with the Cargo question below.
+Si cette affirmation n'est pas claire, ne commence pas par Docker, Modelica ou OPC UA. Commence par la question Cargo ci-dessous.
 
-## Visual tour — start from the incident
+## Visite visuelle — commence par l'incident
 
-![The lab's Cargo process, electrical supply and independent control signals](../assets/visuals/cargo-system.svg)
+![Le processus Cargo du lab, l'alimentation électrique et les signaux de contrôle indépendants](../assets/visuals/cargo-system.svg)
 
-This original schematic shows the model you will operate: ship inventory, pump,
-valve and shore receiving boundary. Follow the liquid path, then ask what changes
-if PMS stops supplying pump power. Read the [visual guide](../00-learning/visual-guide.md)
-to trace the same process into a signal and packet before installing anything.
+Ce schéma original montre le modèle que tu vas faire fonctionner : inventaire du navire, pompe, vanne et limite de réception à quai. Suis le trajet du liquide, puis demande-toi ce qui change si le PMS cesse d'alimenter la pompe en électricité. Lis le [guide visuel](../00-learning/visual-guide.md) pour tracer le même processus jusqu'à un signal et un paquet, et ce avant d'installer quoi que ce soit.
 
-## What one paper changed
+## Ce qu'un article a changé
 
-Lee (2024), [*Development of Hardware-in-the-Loop Simulation Test Bed to Verify
-and Validate Power Management System for LNG Carriers*](https://www.mdpi.com/2077-1312/12/7/1236),
-tests load sharing, load-dependent generator start, blackout prevention and
-preferential load behavior.
+Lee (2024), [*Development of Hardware-in-the-Loop Simulation Test Bed to Verify and Validate Power Management System for LNG Carriers*](https://www.mdpi.com/2077-1312/12/7/1236),
+teste le partage de charge, le démarrage des générateurs dépendant de la charge, la prévention du blackout et le comportement de charge préférentiel.
 
-That led to four observable PMS behaviors in this lab:
+Cela a conduit à quatre comportements du PMS observables dans ce lab :
 
-- two online generators share demand;
-- low reserve can start the second generator;
-- the model exposes under-frequency and blackout state;
-- the PLC sheds Cargo before hotel load as frequency falls.
+- deux générateurs en ligne partagent la demande ;
+- une faible réserve peut démarrer le deuxième générateur ;
+- le modèle expose l'état de sous-fréquence et de blackout ;
+- le PLC décharge le Cargo avant la charge hôtel quand la fréquence baisse.
 
-You test those behaviors with `EXP-PMS-GEN-TRIP`; the evaluator requires trip,
-breaker loss, frequency/blackout excursion and downstream vessel consequence in
-that order. The paper did **not** supply the project's generator ratings,
-thresholds or equations. This implementation is software-in-the-loop, not Lee's
-physical HIL test bed.
+Tu testes ces comportements avec `EXP-PMS-GEN-TRIP` ; l'évaluateur exige la coupure, la perte du disjoncteur, la dérive fréquence/blackout et la conséquence navire en aval, dans cet ordre. L'article n'a **pas** fourni les puissances nominales des générateurs, les seuils ni les équations du projet. Cette implémentation est en software-in-the-loop, pas le banc HIL physique de Lee.
 
-The other paper-to-code decisions are listed in
+Les autres décisions « article vers code » sont listées dans
 [What the Research Changed](../09-research/research-to-model-matrix.md).
 
-## Memory hook
+## Accroche mémoire
 
 ```text
 MODEL → CONTROL → COMMUNICATE → OBSERVE → INVESTIGATE
 ```
 
-If one of those five layers is missing, the lab is incomplete.
+Si l'une de ces cinq couches manque, le lab est incomplet.
 
-## Worked example
+## Exemple résolu
 
-Suppose the model API shows `flowMeasured = 0.5 m³/s`, while the PLC shows
-`Flow_m3h = 1800`. These agree: 0.5 × 3600 = 1800. Input register 2 stores whole
-m³/h, so the PLC must not apply that conversion again.
+Suppose que l'API du modèle affiche `flowMeasured = 0.5 m³/s`, tandis que le PLC affiche `Flow_m3h = 1800`. Les deux concordent : 0.5 × 3600 = 1800. Le registre d'entrée 2 stocke des m³/h entiers, donc le PLC ne doit pas appliquer cette conversion une seconde fois.
 
-The [signals lesson](../02-ot-foundations/signals-and-io.md) works through the
-encoding and the [first Cargo investigation](../06-scenarios/first-cargo-investigation.md)
-shows where to find the register in a real capture.
+La [leçon sur les signaux](../02-ot-foundations/signals-and-io.md) détaille l'encodage, et la [première investigation Cargo](../06-scenarios/first-cargo-investigation.md) montre où trouver le registre dans une capture réelle.
 
-This project asks:
+Ce projet demande :
 
-1. Which process equation produced the physical state?
-2. Which virtual I/O register represents the measurement?
-3. Which Modbus response carried the value?
-4. Which PLC symbol consumed it?
-5. Which OPC UA node published it?
-6. Which historian sample stored it?
-7. What independent evidence supports or contradicts it?
+1. Quelle équation de processus a produit l'état physique ?
+2. Quel registre d'E/S virtuel représente la mesure ?
+3. Quelle réponse Modbus a transporté la valeur ?
+4. Quel symbole du PLC l'a consommée ?
+5. Quel nœud OPC UA l'a publiée ?
+6. Quel échantillon du historian l'a stockée ?
+7. Quelle preuve indépendante la soutient ou la contredit ?
 
-That chain is the research artifact.
+Cette chaîne est l'artefact de recherche.
 
-## Lab action
+## Action de laboratoire
 
-Before starting containers:
+Avant de démarrer les conteneurs :
 
 ```bash
 ./labctl preflight
@@ -89,23 +75,23 @@ Before starting containers:
 ./labctl config-check
 ```
 
-Then read `docs/03-architecture/software-realism.md` and classify each major component as simulation, emulation, real software implementation, replay or reference.
+Ensuite, lis `docs/03-architecture/software-realism.md` et classe chaque composant majeur comme simulation, émulation, implémentation logicielle réelle, rejeu ou référence.
 
-## Evidence to collect
+## Preuves à collecter
 
-Create a run with:
+Crée un run avec :
 
 ```bash
 ./labctl new-run EXP-CARGO-NORMAL
 ```
 
-The run directory is not “proof” yet. It is a checklist for evidence you still have to collect.
+Le répertoire du run n'est pas encore une « preuve ». C'est une liste de contrôle des preuves que tu dois encore collecter.
 
-## Explain it in 60 seconds
+## Explique-le en 60 secondes
 
-Explain why this is **not** a digital replica of a specific LNG carrier, but can still be a defensible maritime OT research testbed.
+Explique pourquoi ceci **n'est pas** une réplique numérique d'un porte-gaz LNG précis, mais peut quand même être un banc de recherche OT maritime défendable.
 
-## Go deeper
+## Aller plus loin
 
 - [Research framework](../09-research/research-framework.md)
 - [Software realism](../03-architecture/software-realism.md)

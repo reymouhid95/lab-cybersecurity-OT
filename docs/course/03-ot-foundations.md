@@ -1,16 +1,16 @@
-# 03 — OT Foundations You Must Be Able to Explain
+# 03 — Les fondations OT que tu dois pouvoir expliquer
 
-## Why this matters
+## Pourquoi c'est important
 
-Most confusion in OT starts when command, output, feedback and measurement are treated as the same thing.
+La plupart des confusions en OT commencent quand commande, sortie, retour et mesure sont traités comme la même chose.
 
-## Visual tour — real marine hardware concepts
+## Visite visuelle — concepts réels du matériel maritime
 
-Inspect the K-Chief hardware/type-approval material and note the presence of remote analog/digital I/O and gateways: https://www.kongsberg.com/maritime/contact/certificates/product-certificates/american-bureau-of-shipping-24-00t2541233-pda-cc/
+Inspecte le matériel et les documents d'approbation de type du K-Chief, et note la présence d'E/S analogiques/numériques à distance ainsi que de passerelles : https://www.kongsberg.com/maritime/contact/certificates/product-certificates/american-bureau-of-shipping-24-00t2541233-pda-cc/
 
-Then open the official Modbus specifications: https://www.modbus.org/modbus-specifications
+Ensuite, ouvre les spécifications Modbus officielles : https://www.modbus.org/modbus-specifications
 
-## Memory hook
+## Accroche mémoire
 
 ```text
 COMMAND = what we want
@@ -19,15 +19,13 @@ FEEDBACK= what equipment says it did
 MEASURE = what the process actually looks like
 ```
 
-## Worked example — pump
+## Exemple résolu — pompe
 
-![Cargo signal mapping from physical-model units to register value and PLC engineering units](../assets/visuals/flow-signal.svg)
+![Correspondance des signaux Cargo, des unités du modèle physique jusqu'à la valeur du registre et aux unités d'ingénierie du PLC](../assets/visuals/flow-signal.svg)
 
-The figure uses worked values, not a captured sample. Before comparing two
-screens, compare their units: 0.5 m³/s and 1800 m³/h are the same flow. Follow
-the [signals lesson](../02-ot-foundations/signals-and-io.md) for the exact register mapping.
+La figure utilise des valeurs de calcul, pas un échantillon capturé. Avant de comparer deux écrans, compare leurs unités : 0.5 m³/s et 1800 m³/h sont le même débit. Suis la [leçon sur les signaux](../02-ot-foundations/signals-and-io.md) pour la correspondance exacte des registres.
 
-Assume:
+Suppose :
 
 ```text
 Pump command  = ON
@@ -36,7 +34,7 @@ Pump feedback = ON
 Flow          = 0
 ```
 
-That is **not** the same problem as:
+Ce n'est **pas** le même problème que :
 
 ```text
 Pump command  = ON
@@ -45,40 +43,40 @@ Pump feedback = OFF
 Flow          = 0
 ```
 
-The first can indicate a blocked hydraulic path or misleading flow measurement. The second points toward equipment/actuation/feedback failure.
+Le premier peut indiquer un chemin hydraulique bloqué ou une mesure de débit trompeuse. Le second pointe vers une défaillance d'équipement, d'actionneur ou de retour.
 
-## PLC scan cycle
+## Cycle de balayage du PLC
 
-A simplified PLC scan is:
+Un balayage PLC simplifié est :
 
 ```text
 READ INPUTS → EXECUTE LOGIC → WRITE OUTPUTS → REPEAT
 ```
 
-Timing matters. A PLC does not “think” once; it continually evaluates current state.
+La synchronisation compte. Un PLC ne « réfléchit » pas une seule fois ; il évalue en permanence l'état courant.
 
 ## Interlock vs permissive vs alarm vs trip
 
-- **Permissive:** condition required before an action is allowed.
-- **Interlock:** logic preventing/altering action because conditions are wrong.
-- **Alarm:** information requiring attention.
-- **Trip:** protective action that moves equipment/process toward a safer state.
+- **Permissive :** condition requise avant qu'une action soit autorisée.
+- **Interlock :** logique qui empêche ou altère l'action parce que les conditions sont incorrectes.
+- **Alarm :** information qui demande l'attention.
+- **Trip :** action de protection qui amène l'équipement ou le processus vers un état plus sûr.
 
-## Lab action
+## Action de laboratoire
 
-Open:
+Ouvre :
 
 - `openplc/cargo/CargoControl.st`
 - `io_emulator/configs/cargo.json`
 - `plant/configs/cargo.json`
 
-Pick one signal and trace it across the three files.
+Choisis un signal et suis-le à travers les trois fichiers.
 
-## Explain it in 60 seconds
+## Explique-le en 60 secondes
 
-Explain command vs feedback using the Cargo valve, and give one reason why independent feedback matters for cybersecurity investigation.
+Explique commande vs retour en utilisant la vanne Cargo, et donne une raison pour laquelle un retour indépendant compte pour une investigation en cybersécurité.
 
-## Go deeper
+## Aller plus loin
 
 - [OT From Zero](../02-ot-foundations/ot-from-zero.md)
 - [Signals and I/O](../02-ot-foundations/signals-and-io.md)

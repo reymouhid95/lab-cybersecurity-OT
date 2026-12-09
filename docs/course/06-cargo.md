@@ -1,47 +1,49 @@
-# 06 — Cargo: From Transfer Physics to Evidence
+# 06 — Cargo : de la physique du transfert aux preuves
 
-## Why this matters
+## Pourquoi c'est important
 
-Cargo is where process physics, control sequencing, marine safety context and cybersecurity evidence become one story.
+Le Cargo est l'endroit où la physique du processus, le séquençage des commandes, le contexte de sécurité maritime et les preuves de cybersécurité deviennent un seul récit.
 
-## Operational profile used by the executable model
+## Profil opérationnel utilisé par le modèle exécutable
 
-The core model is explicitly a **ship unloading profile** so the ship cargo-pump electrical demand can be coupled defensibly to PMS.
+Le modèle de base est explicitement un **profil de déchargement de navire** afin que la demande électrique de la pompe de chargement du navire puisse être couplée de façon défendable au PMS.
 
-It is not an ambiguous “tank A → tank B” animation.
+Ce n'est pas une animation ambiguë « cuve A → cuve B ».
 
-## Visual tour — real Cargo HMI and safety context
+## Visite visuelle — vrai HMI Cargo et contexte de sécurité
 
-Use:
+Utilise :
 
-- SIGTTO Cargo Control Room HMI guidance: https://www.sigtto.org/publications/recommendations-for-cargo-control-room-hmi/
-- SIGTTO ESD Systems: https://www.sigtto.org/publications/esd-systems/
-- Wärtsilä Gas Solutions: https://www.wartsila.com/marine/products/gas-solutions
+- Guide SIGTTO pour l'HMI de la salle de contrôle Cargo : https://www.sigtto.org/publications/recommendations-for-cargo-control-room-hmi/
+- Systèmes ESD SIGTTO : https://www.sigtto.org/publications/esd-systems/
+- Wärtsilä Gas Solutions : https://www.wartsila.com/marine/products/gas-solutions
 
-## Memory hook
+## Accroche mémoire
 
 ```text
 PERMIT → VALVE → FEEDBACK → PUMP → FEEDBACK → FLOW → INVENTORY
 ```
 
-## Process model
+Cette chaîne tient dans un seul mot pour chaque étape : on autorise, on ouvre, on observe, on pompe, on observe encore, on mesure le flux, on suit l'inventaire.
 
-The model includes deterministic dynamics such as:
+## Modèle de processus
 
-- valve travel,
-- pump response,
-- head-dependent transfer behavior,
-- sensor lag,
-- ship-tank inventory,
-- source pressure,
-- electrical demand,
-- deterministic blockage/sensor faults.
+Le modèle inclut des dynamiques déterministes telles que :
 
-Every simplification is documented in `model-assumptions.md`.
+- la course de la vanne,
+- la réponse de la pompe,
+- le comportement de transfert dépendant de la hauteur de charge,
+- le retard du capteur,
+- l'inventaire de la cuve du navire,
+- la pression à la source,
+- la demande électrique,
+- des pannes de blocage et de capteur déterministes.
 
-## Worked example — blocked path
+Chaque simplification est documentée dans `model-assumptions.md`.
 
-Fault condition:
+## Exemple résolu — chemin bloqué
+
+Condition de panne :
 
 ```text
 Valve feedback = OPEN
@@ -50,28 +52,28 @@ Measured flow  ≈ 0
 Pump electrical demand > 0
 ```
 
-This is deliberately different from pump failure.
+C'est volontairement différent d'une panne de pompe.
 
-Network evidence can prove the commands were sent. Process evidence shows the commanded operation failed to produce expected hydraulic response.
+Les preuves réseau peuvent prouver que les commandes ont bien été envoyées. Les preuves de processus, elles, montrent que l'opération commandée n'a pas produit la réponse hydraulique attendue.
 
-## Experiment
+## Expérience
 
 ```bash
 ./labctl new-run EXP-CARGO-BLOCKED-FLOW
 ```
 
-Collect the Cargo Modbus capture, state timeline and alarm timeline, then evaluate the run.
+Collecte la capture Modbus du Cargo, la chronologie d'état et la chronologie d'alarme, puis évalue le run.
 
-## Cybersecurity lesson
+## Leçon de cybersécurité
 
-A process-aware investigator asks whether **commanded state, equipment feedback and measured consequence agree**. That is more useful than labeling every unusual register write an “attack.”
+Un investigateur attentif au processus demande si **l'état commandé, le retour des équipements et la conséquence mesurée concordent**. C'est plus utile que d'étiqueter chaque écriture de registre inhabituelle comme une « attaque ».
 
-## Explain it in 60 seconds
+## Explique-le en 60 secondes
 
-Explain the blocked-flow scenario using command, feedback, process response, electrical demand and packet evidence.
+Explique le scénario de flux bloqué en utilisant la commande, le retour, la réponse du processus, la demande électrique et les preuves par paquets.
 
-## Go deeper
+## Aller plus loin
 
-- [Cargo system](../01-vessel/cargo-system.md)
-- [Process model](../04-build/process-model.md)
-- [Process integrity scenario](../06-scenarios/process-integrity.md)
+- [Système Cargo](../01-vessel/cargo-system.md)
+- [Modèle de processus](../04-build/process-model.md)
+- [Scénario d'intégrité de processus](../06-scenarios/process-integrity.md)

@@ -26,17 +26,17 @@ nav:
   - Start Here: start-here.md
   - How to Learn: 00-learning/how-to-use-this-course.md
   - Remember & Explain: 00-learning/memory-and-explain-back.md
-- Course 01–10:
-  - 01 — Project Orientation: course/01-project-orientation.md
-  - 02 — LNG Carrier System: course/02-lng-carrier-system.md
-  - 03 — OT Foundations: course/03-ot-foundations.md
-  - 04 — Architecture: course/04-architecture.md
-  - 05 — Build & Commission: course/05-build-and-commission.md
-  - 06 — Cargo: course/06-cargo.md
-  - 07 — Protocol Academy: course/07-protocol-academy.md
-  - 08 — Safety, HMI & Alarms: course/08-safety-hmi-alarms.md
-  - 09 — Navigation: course/09-navigation.md
-  - 10 — Detection & Reconstruction: course/10-detection-reconstruction.md
+- Cours 01–10:
+  - 01 — Que construisons-nous ? : course/01-project-orientation.md
+  - 02 — Système du méthanier : course/02-lng-carrier-system.md
+  - 03 — Fondamentaux OT : course/03-ot-foundations.md
+  - 04 — Architecture : course/04-architecture.md
+  - 05 — Construire et mettre en service : course/05-build-and-commission.md
+  - 06 — Cargo : course/06-cargo.md
+  - 07 — Académie des protocoles : course/07-protocol-academy.md
+  - 08 — Sécurité, HMI et alarmes : course/08-safety-hmi-alarms.md
+  - 09 — Navigation : course/09-navigation.md
+  - 10 — Détection et reconstitution : course/10-detection-reconstruction.md
 - Vessel:
   - LNG Carrier 101: 01-vessel/lng-carrier-101.md
   - Cargo System: 01-vessel/cargo-system.md

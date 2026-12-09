@@ -9,12 +9,12 @@ for p in course:
     t=p.read_text(errors='ignore')
     lower=t.lower()
     for concept,patterns in {
-      'why':['why this matters'],
-      'visual':['visual tour','visual reference'],
-      'memory':['memory hook'],
-      'practice':['worked example','lab action','experiment'],
-      'explain-back':['explain it in 60 seconds'],
-      'source':['http://','https://'],
+      'why': ['pourquoi c\'est important', 'pourquoi c’est important', 'why this matters'],
+      'visual': ['visite visuelle', 'référence visuelle', 'visual tour', 'visual reference'],
+      'memory': ['accroche mémoire', 'mémoire à long terme', 'memory hook'],
+      'practice': ['exemple résolu', 'action de laboratoire', 'travaux pratiques', 'worked example', 'lab action', 'experiment'],
+      'explain-back': ['explique-le en 60 secondes', 'expliquez-le en 60 secondes', 'explain it in 60 seconds'],
+      'source': ['http://','https://'],
     }.items():
         if not any(x in lower for x in patterns): problems.append(f'{p.name}: missing {concept}')
     if len(re.findall(r'\b\w+\b',t)) < 280: problems.append(f'{p.name}: too shallow')

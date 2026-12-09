@@ -1,19 +1,19 @@
-# 09 — Navigation Interfaces Without Pretending Replay Is a Sensor
+# 09 — Interfaces de navigation sans faire passer le rejeu pour un capteur
 
-## Why this matters
+## Pourquoi c'est important
 
-Navigation systems are cyber-physical too, but their protocols and trust model differ from machinery control.
+Les systèmes de navigation sont eux aussi cyber-physiques, mais leurs protocoles et leur modèle de confiance diffèrent du contrôle machinerie.
 
-## Visual tour
+## Visite visuelle
 
-Use the official NMEA public descriptions:
+Utilise les descriptions publiques officielles de NMEA :
 
 - NMEA 0183: https://www.nmea.org/nmea-0183.html
 - NMEA 2000: https://www.nmea.org/nmea-2000.html
 
-For marine Ethernet security context, review IEC 61162-460:2024 via IEC: https://webstore.iec.ch/en/publication/82336
+Pour le contexte de sécurité Ethernet marine, consulte IEC 61162-460:2024 via IEC: https://webstore.iec.ch/en/publication/82336
 
-## Memory hook
+## Accroche mémoire
 
 ```text
 0183 = SERIAL TALKER
@@ -21,55 +21,55 @@ For marine Ethernet security context, review IEC 61162-460:2024 via IEC: https:/
 450/460 = MARINE ETHERNET CONTEXT
 ```
 
-## NMEA 0183 replay
+## Rejeu NMEA 0183
 
-Without physical GNSS, the lab uses:
+Sans GNSS physique, le lab utilise :
 
 ```text
 recorded NMEA data → gpsfake → gpsd → client
 ```
 
-That is **recorded-data replay**. The transport/parser behavior is real software; the current position is not live sensor truth.
+C'est du **recorded-data replay**. Le comportement du transport et du parseur est du vrai logiciel ; la position courante n'est pas la vérité d'un capteur en direct.
 
-## Worked example
+## Exemple résolu
 
-When a recorded position sentence is replayed, preserve the raw sentence first. Then compare parsed position/time/speed with the source record. This separates:
+Quand une phrase de position enregistrée est rejouée, conserve d'abord la phrase brute. Compare ensuite la position, l'heure et la vitesse analysées à l'enregistrement source. Cela sépare :
 
-- source evidence,
-- transport,
-- parser interpretation.
+- la preuve source,
+- le transport,
+- l'interprétation du parseur.
 
-## NMEA 2000 / CAN boundary
+## Frontière NMEA 2000 / CAN
 
-SocketCAN can teach arbitration, identifiers, frames and capture mechanics. It must not be labeled a complete NMEA 2000 implementation without real compliant devices/standard data definitions.
+SocketCAN peut enseigner l'arbitrage, les identifiants, les trames et la mécanique de capture. Il ne doit pas être présenté comme une implémentation complète de NMEA 2000 sans dispositifs conformes réels ni définitions de données normalisées.
 
-## Security lesson
+## Leçon de sécurité
 
-Before calling navigation data “spoofed,” ask whether the evidence can distinguish:
+Avant d'appeler une donnée de navigation « spoofed », demande-toi si la preuve permet de distinguer :
 
-- bad source,
-- replay,
-- parsing fault,
-- timing/staleness,
-- transport loss,
-- malicious manipulation.
+- une source fautive,
+- un rejeu,
+- une panne d'analyse,
+- un défaut de temporalité ou de fraîcheur,
+- une perte de transport,
+- une manipulation malveillante.
 
-## Lab action
+## Action de laboratoire
 
-Use the GPSD replay workflow documented in `navigation/README.md`. Preserve the original capture, launch replay, connect a client, and save both the raw lines and parsed output. Then deliberately stop replay and observe how the client represents loss/staleness instead of inventing a position.
+Utilise le flux de travail de rejeu GPSD documenté dans `navigation/README.md`. Conserve la capture d'origine, lance le rejeu, connecte un client et enregistre à la fois les lignes brutes et la sortie analysée. Arrête ensuite volontairement le rejeu et observe comment le client représente la perte ou la vétusté au lieu d'inventer une position.
 
-For the CAN extension, create a virtual CAN interface only as a mechanics exercise. Capture frames with standard Linux CAN tooling and explain arbitration/identifier/data fields before discussing any marine higher-layer meaning. The course should always say which layer is being demonstrated.
+Pour l'extension CAN, crée une interface CAN virtuelle uniquement comme exercice de mécanique. Capture les trames avec les outils CAN standard de Linux et explique l'arbitrage ainsi que les champs identifiant et donnée avant d'aborder une quelconque signification des couches supérieures marines. Le cours doit toujours indiquer quelle couche est démontrée.
 
-## Evidence
+## Preuves
 
-Keep three artifacts together: the source recording, the raw replay output and the normalized client output. That makes parser errors distinguishable from source-data anomalies. For CAN, retain the command used to create the virtual interface and the exact frame capture; do not label those frames NMEA 2000 unless they came from a legitimate NMEA 2000 source and licensing permits interpretation.
+Conserve ensemble trois artefacts : l'enregistrement source, la sortie brute du rejeu et la sortie normalisée du client. Rends ainsi les erreurs de parseur distinguables des anomalies des données source. Pour CAN, garde la commande utilisée pour créer l'interface virtuelle et la capture de trames exacte ; ne qualifie pas ces trames de NMEA 2000 à moins qu'elles ne proviennent d'une source NMEA 2000 légitime et que la licence permette leur interprétation.
 
-## Explain it in 60 seconds
+## Explique-le en 60 secondes
 
-Explain why replay is scientifically useful but must be labeled differently from live GNSS data.
+Explique pourquoi le rejeu est scientifiquement utile mais doit être étiqueté différemment des données GNSS en direct.
 
-## Go deeper
+## Pour aller plus loin
 
 - [NMEA](../05-protocols/nmea.md)
 - [IEC 61162-450/460](../05-protocols/iec-61162-450-460.md)
-- [Navigation replay README](https://github.com/Alqaly/lng-carrier-ot-cybersecurity-lab/blob/main/navigation/README.md)
+- [README du rejeu de navigation](https://github.com/Alqaly/lng-carrier-ot-cybersecurity-lab/blob/main/navigation/README.md)
