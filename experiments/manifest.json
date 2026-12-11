@@ -2,9 +2,9 @@
   "experiments": [
     {
       "id": "EXP-CARGO-NORMAL",
-      "title": "Normal ship cargo unloading baseline",
+      "title": "Référence de déchargement cargo normal",
       "domain": "cargo",
-      "hypothesis": "A valid command sequence produces ordered valve feedback, pump feedback, flow rise, ship-tank level fall and measurable electrical demand.",
+      "hypothesis": "Une séquence de commande valide produit un feedback de valve ordonné, un feedback de pump, une montée de débit, une baisse de niveau du tank du navire et une demande électrique mesurable.",
       "metrics": [
         "event_order_accuracy",
         "process_response_time_s"
@@ -17,9 +17,9 @@
     },
     {
       "id": "EXP-CARGO-BLOCKED-FLOW",
-      "title": "Blocked transfer path with pump running",
+      "title": "Chemin de transfert bloqué avec pump en marche",
       "domain": "cargo",
-      "hypothesis": "Pump and valve feedback may remain healthy while measured hydraulic flow collapses; process-aware evidence distinguishes blockage from command failure.",
+      "hypothesis": "Le feedback de pump et de valve peut rester sain alors que le débit hydraulique mesuré s'effondre ; une preuve tenant compte du process distingue un blocage d'une panne de commande.",
       "metrics": [
         "detection_latency_s",
         "cross_layer_reconstruction_completeness"
@@ -32,9 +32,9 @@
     },
     {
       "id": "EXP-CARGO-SENSOR-BIAS",
-      "title": "Flow measurement integrity anomaly",
+      "title": "Anomalie d'intégrité de la mesure de débit",
       "domain": "cargo",
-      "hypothesis": "A deterministic sensor bias creates a residual between measured flow and mass-balance flow while command/feedback remain normal.",
+      "hypothesis": "Un biais de capteur déterministe crée un résidu entre le débit mesuré et le débit par bilan de masse, alors que la commande et le feedback restent normaux.",
       "metrics": [
         "residual_pct",
         "detection_latency_s"
@@ -47,9 +47,9 @@
     },
     {
       "id": "EXP-PMS-GEN-TRIP",
-      "title": "Generator trip and cross-system response",
+      "title": "Trip du Generator et réponse inter-systèmes",
       "domain": "vessel",
-      "hypothesis": "Loss of generation causes a frequency/reserve excursion and may trigger load shedding that propagates to dependent Cargo/Machinery states.",
+      "hypothesis": "La perte de génération provoque une déviation de fréquence et de réserve, et peut déclencher un délestage qui se propage aux états Cargo et Machinery qui en dépendent.",
       "metrics": [
         "frequency_nadir_hz",
         "load_shed_latency_s",
@@ -64,9 +64,9 @@
     },
     {
       "id": "EXP-PROP-COOLING-FAULT",
-      "title": "Cooling impairment and high-temperature protection",
+      "title": "Dégradation du refroidissement et protection haute température",
       "domain": "propulsion",
-      "hypothesis": "At sustained load, deterministic cooling impairment drives coolant temperature across the protective threshold and the PLC removes engine permission.",
+      "hypothesis": "En charge soutenue, une dégradation déterministe du refroidissement fait passer la température du fluide au-delà du seuil de protection et le PLC retire la permissive du moteur.",
       "metrics": [
         "trip_latency_s",
         "peak_temperature_c"
@@ -79,9 +79,9 @@
     },
     {
       "id": "EXP-UNEXPECTED-MODBUS-SOURCE",
-      "title": "Unexpected Modbus control source",
+      "title": "Source de contrôle Modbus inattendue",
       "domain": "security",
-      "hypothesis": "A Modbus client outside the documented conduit is objectively classified as unexpected from network evidence.",
+      "hypothesis": "Un client Modbus hors du conduit documenté est classé objectivement comme inattendu à partir des preuves réseau.",
       "metrics": [
         "classification_accuracy"
       ],
@@ -92,9 +92,9 @@
     },
     {
       "id": "EXP-OPCUA-STALE-CARGO",
-      "title": "Cargo supervisory publication outage",
+      "title": "Panne de publication de supervision Cargo",
       "domain": "operations",
-      "hypothesis": "Loss of the operations-side OPC UA path stops fresh historian samples while the Cargo Modbus control conduit remains available.",
+      "hypothesis": "La perte du chemin OPC UA côté opérations arrête les échantillons frais de l'historian alors que le conduit de contrôle Modbus de Cargo reste disponible.",
       "metrics": [
         "historian_stale_detection_latency_s"
       ],

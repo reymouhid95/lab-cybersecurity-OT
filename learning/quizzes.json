@@ -1,30 +1,30 @@
 {
   "ot": [
-    {"q":"A pump command is ON, pump feedback is ON, but measured flow is zero. Name three different classes of explanation before calling it a cyberattack.","a":"Examples: blocked hydraulic path/process fault; incorrect valve/path state; sensor/transmitter/I-O mapping problem; communication/configuration error; unauthorized control action. The key is command/feedback/measurement are different evidence."},
-    {"q":"Explain the difference between permissive, interlock, alarm, and trip in one sentence each.","a":"Permissive: condition required before an action is allowed. Interlock: logic that prevents/changes action based on state. Alarm: operator notification of abnormal condition. Trip: protective action that stops/isolates or requests safe state."},
-    {"q":"What is the PLC evidence chain for one process value?","a":"Process/model state → I/O representation → protocol message → PLC symbol/engineering unit → OPC UA node → HMI/historian → evidence."}
+    {"q":"Une commande de pump est à ON, le feedback de la pump est à ON, mais le débit mesuré est nul. Nomme trois classes d'explications différentes avant de parler de cyberattaque.","a":"Exemples : chemin hydraulique bloqué / panne process ; état valve ou de chemin incorrect ; problème de capteur, de transmetteur ou de mapping I-O ; erreur de communication ou de configuration ; action de contrôle non autorisée. L'important : commande, feedback et mesure sont des preuves distinctes."},
+    {"q":"Explique en une phrase chacune la différence entre permissive, interlock, alarm et trip.","a":"Permissive : condition requise avant qu'une action soit autorisée. Interlock : logique qui empêche ou modifie l'action selon l'état. Alarm : notification à l'opérateur d'une condition anormale. Trip : action de protection qui stoppe ou isole, ou demande un état sûr."},
+    {"q":"Quelle est la chaîne de preuves PLC pour une seule valeur process ?","a":"État process / modèle → représentation I/O → message protocole → symbole PLC et unité d'ingénierie → nœud OPC UA → HMI / historian → preuve."}
   ],
   "modbus": [
-    {"q":"Why does 'register 40001' not tell you what a value means?","a":"Modbus defines data areas and operations, but the semantic meaning/address mapping is device/project specific and must come from the documented I/O map/manual."},
-    {"q":"What does the MBAP header add in Modbus TCP?","a":"Transaction ID, protocol ID, length and unit identifier around the Modbus PDU so request/response transactions can be carried over TCP."},
-    {"q":"What can a Modbus packet prove and what can it not prove?","a":"It can prove a source/destination, operation, address and transferred value at that point in time. It cannot alone prove the physical equipment actually moved or the process responded correctly."}
+    {"q":"Pourquoi le « registre 40001 » ne dit-il pas ce que signifie une valeur ?","a":"Modbus définit des zones de données et des opérations, mais le sens sémantique et le mapping d'adresses sont propres au device et au projet, et doivent venir de la carte I/O documentée ou du manuel."},
+    {"q":"Qu'apporte l'en-tête MBAP dans Modbus TCP ?","a":"Transaction ID, protocol ID, longueur et unit identifier autour de la PDU Modbus, afin que les transactions requête/réponse puissent transiter par TCP."},
+    {"q":"Que peut prouver un paquet Modbus et que ne peut-il pas prouver ?","a":"Il peut prouver une source, une destination, une opération, une adresse et la valeur transférée à cet instant précis. Il ne peut pas, à lui seul, prouver que l'équipement physique a réellement bougé ou que le process a répondu correctement."}
   ],
   "cargo": [
-    {"q":"Why is the executable Cargo profile explicitly ship unloading rather than ambiguous loading/unloading?","a":"Because the model couples ship cargo-pump electrical demand into the vessel PMS. A clear unloading profile keeps process and electrical causality defensible."},
-    {"q":"In the blocked-flow experiment, why can pump feedback remain healthy while flow collapses?","a":"The motor/pump can still be commanded/running while the hydraulic discharge path is blocked; equipment state and useful process flow are separate evidence."},
-    {"q":"Trace measured Cargo flow from physics to investigation evidence.","a":"Modelica flow state → sensor-lag/measured flow → Cargo Modbus input register → OpenPLC engineering tag → live-discovered OPC UA node → HMI/historian → PCAP/process-residual evidence."}
+    {"q":"Pourquoi le profil exécutable Cargo est-il explicitement déchargement de navire plutôt qu'un chargement/déchargement ambigu ?","a":"Parce que le modèle couple la demande électrique des pumps de cargo du navire au PMS du vessel. Un profil de déchargement clair rend la causalité process/électrique défendable."},
+    {"q":"Dans l'expérience de débit bloqué, pourquoi le feedback de la pump peut-il rester sain alors que le débit s'effondre ?","a":"Le motor/pump peut rester commandé et en marche alors que le chemin de décharge hydraulique est bloqué ; l'état de l'équipement et le débit process utile sont des preuves distinctes."},
+    {"q":"Trace le débit Cargo mesuré de la physique jusqu'à la preuve d'enquête.","a":"État de flux Modelica → débit mesuré avec retard capteur → input register Modbus de Cargo → tag d'ingénierie OpenPLC → nœud OPC UA découvert à chaud → HMI/historian → preuve PCAP et résidu process."}
   ],
   "pms": [
-    {"q":"Why should Generator 2 start decision wait until Generator 1 has established the bus?","a":"Reserve is meaningful only after a source/bus state exists; evaluating zero reserve before the bus is established creates a false early-start condition."},
-    {"q":"What is spinning reserve in the teaching model?","a":"Available online generation capacity above current load; it indicates how much additional demand or generation loss can be absorbed before corrective action."}
+    {"q":"Pourquoi la décision de démarrage du Generator 2 doit-elle attendre que le Generator 1 ait établi le bus ?","a":"La réserve n'a de sens qu'une fois l'état source/bus existant ; évaluer une réserve nulle avant l'établissement du bus crée une fausse condition de démarrage précoce."},
+    {"q":"Qu'est-ce que la spinning reserve dans le modèle pédagogique ?","a":"La capacité de génération en ligne disponible au-dessus de la charge actuelle ; elle indique combien de demande supplémentaire ou de perte de génération peut être absorbée avant une action corrective."}
   ],
   "propulsion": [
-    {"q":"Why is pre-lube a permissive rather than just an HMI status?","a":"Adequate lubrication is a prerequisite for safe engine start, so the control sequence must require it before engine enable."},
-    {"q":"What evidence distinguishes a cooling fault from a network-only symptom?","a":"Controller commands/communications may remain normal while the thermal process state trends abnormally and eventually triggers a temperature protection condition."}
+    {"q":"Pourquoi le pre-lube est-il une permissive et pas seulement un statut HMI ?","a":"Une lubrification adéquate est un préalable au démarrage sûr du moteur ; la séquence de contrôle doit donc l'exiger avant l'activation du moteur."},
+    {"q":"Quelle preuve distingue une panne de refroidissement d'un simple symptôme réseau ?","a":"Les commandes et communications du contrôleur peuvent rester normales alors que l'état thermique du process dérive anormalement et déclenche finalement une condition de protection thermique."}
   ],
   "opcua": [
-    {"q":"Why does the project refuse to hard-code guessed OPC UA NodeIds?","a":"NodeIds/namespaces are server/project specific. The lab first browses the live OpenPLC address space and only installs bindings that resolve without missing or ambiguous nodes."},
-    {"q":"Why are OPC UA Quality/status and timestamps important in OT evidence?","a":"A number without freshness/trust context can be misleading. Status and source/server timing help distinguish valid, stale, uncertain or delayed supervisory data."},
-    {"q":"How is OPC UA outage separated from process-source outage in this lab?","a":"The operations/supervisory interface can be isolated while the PLC control network remains alive; historian freshness is measured independently from direct process-runtime API availability."}
+    {"q":"Pourquoi le projet refuse-t-il de hard-coder des NodeIds OPC UA devinés ?","a":"Les NodeIds et namespaces sont propres au serveur et au projet. Le lab browse d'abord l'espace d'adresses OpenPLC en direct et n'installe que des bindings qui se résolvent sans nœud manquant ou ambigu."},
+    {"q":"Pourquoi les Quality/statut et les timestamps OPC UA sont-ils importants dans une preuve OT ?","a":"Un nombre sans contexte de fraîcheur et de confiance est trompeur. Le statut et la temporalité source/serveur permettent de distinguer des données de supervision valides, obsolètes, incertaines ou retardées."},
+    {"q":"Comment sépare-t-on une panne OPC UA d'une panne de la source process dans ce lab ?","a":"L'interface opérationnelle et de supervision peut être isolée alors que le réseau de contrôle PLC reste vivant ; la fraîcheur de l'historian est mesurée indépendamment de la disponibilité de l'API process-runtime directe."}
   ]
 }

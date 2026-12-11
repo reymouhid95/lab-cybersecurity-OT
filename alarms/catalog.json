@@ -5,7 +5,7 @@
       "domain": "cargo",
       "priority": "HIGH",
       "category": "process/safety",
-      "title": "Destination tank high-high",
+      "title": "Citerne de destination en high-high",
       "conditions": [
         {
           "field": "highHighDestination",
@@ -14,9 +14,9 @@
       ],
       "activation_delay_s": 0.5,
       "clear_delay_s": 2.0,
-      "consequence": "Continued transfer would exceed the teaching model's destination operating envelope.",
-      "operator_response": "Verify destination level and transfer state; stop transfer if the condition is credible; investigate any disagreement between level, flow and command state.",
-      "rationale": "A high-high level is a distinct abnormal condition that should drive protective transfer logic in the teaching model.",
+      "consequence": "Un transfer poursuivi dépasserait l'enveloppe opératoire de destination du modèle pédagogique.",
+      "operator_response": "Vérifiez le niveau de destination et l'état du transfer ; arrêtez le transfer si la condition est crédible ; examinez tout écart entre le niveau, le débit et l'état de commande.",
+      "rationale": "Un niveau high-high est une condition anormale distincte qui doit piloter la logique de transfer de protection dans le modèle pédagogique.",
       "condition_logic": "all"
     },
     {
@@ -24,7 +24,7 @@
       "domain": "cargo",
       "priority": "HIGH",
       "category": "process",
-      "title": "Source tank low-low",
+      "title": "Citerne source en low-low",
       "conditions": [
         {
           "field": "lowLowSource",
@@ -33,9 +33,9 @@
       ],
       "activation_delay_s": 0.5,
       "clear_delay_s": 2.0,
-      "consequence": "The source is nearly depleted and pump operation may no longer be meaningful in the model.",
-      "operator_response": "Stop or inhibit transfer and verify source level and pump condition.",
-      "rationale": "Separates depletion from ordinary low-level indication.",
+      "consequence": "La source est presque épuisée et le fonctionnement du pump peut ne plus avoir de sens dans le modèle.",
+      "operator_response": "Arrêtez ou inhibez le transfer et vérifiez le niveau de la source et l'état du pump.",
+      "rationale": "Sépare l'épuisement d'une simple indication de niveau bas.",
       "condition_logic": "all"
     },
     {
@@ -43,7 +43,7 @@
       "domain": "cargo",
       "priority": "MEDIUM",
       "category": "equipment/process",
-      "title": "No flow with pump and valve feedback",
+      "title": "Débit nul malgré le feedback du pump et de la vanne",
       "conditions": [
         {
           "field": "pumpFeedback",
@@ -61,9 +61,9 @@
       ],
       "activation_delay_s": 3.0,
       "clear_delay_s": 1.0,
-      "consequence": "Equipment feedback says the transfer path is active while the measured process response is absent.",
-      "operator_response": "Compare command, feedback, Modbus I/O, actual model flow and sensor-bias/fault state before assigning a cyber cause.",
-      "rationale": "A process-integrity alarm linking equipment state to measurement; delay reduces nuisance alarms during normal run-up.",
+      "consequence": "Le feedback des équipements indique que la voie de transfer est active alors que la réponse process mesurée est absente.",
+      "operator_response": "Comparez la commande, le feedback, les entrées/sorties Modbus, le débit réel du modèle et l'état de biais/défaut du capteur avant d'attribuer une cause cyber.",
+      "rationale": "Une alarme d'intégrité process reliant l'état des équipements à la mesure ; le délai réduit les alarmes parasites pendant la montée en régime normale.",
       "clear_conditions": [
         {
           "field": "flowMeasured",
@@ -79,7 +79,7 @@
       "domain": "pms",
       "priority": "HIGH",
       "category": "power",
-      "title": "Bus under-frequency",
+      "title": "Sous-fréquence du bus",
       "conditions": [
         {
           "field": "underFrequency",
@@ -88,9 +88,9 @@
       ],
       "activation_delay_s": 1.0,
       "clear_delay_s": 2.0,
-      "consequence": "Generation and demand are not balanced in the teaching AC-bus model.",
-      "operator_response": "Check online generators, breaker feedback, total load, reserve and load-shed actions.",
-      "rationale": "Frequency is the primary dynamic indicator of active-power imbalance in this simplified model.",
+      "consequence": "La production et la demande ne sont pas équilibrées dans le modèle de bus AC pédagogique.",
+      "operator_response": "Vérifiez les générateurs en service, le feedback des disjoncteurs, la charge totale, la réserve et les actions de load-shed.",
+      "rationale": "La fréquence est l'indicateur dynamique principal du déséquilibre de puissance active dans ce modèle simplifié.",
       "clear_conditions": [
         {
           "field": "frequencyHz",
@@ -106,7 +106,7 @@
       "domain": "pms",
       "priority": "CRITICAL",
       "category": "power/safety",
-      "title": "Power bus unavailable / blackout",
+      "title": "Bus électrique indisponible / blackout",
       "conditions": [
         {
           "field": "blackout",
@@ -115,9 +115,9 @@
       ],
       "activation_delay_s": 0.2,
       "clear_delay_s": 1.0,
-      "consequence": "The teaching electrical bus is unavailable; Cargo/propulsion dependencies may be lost.",
-      "operator_response": "Establish source/breaker state first; follow the training recovery sequence rather than randomly restarting loads.",
-      "rationale": "A distinct top-level plant state requiring immediate operator attention.",
+      "consequence": "Le bus électrique pédagogique est indisponible ; les dépendances Cargo/propulsion peuvent être perdues.",
+      "operator_response": "Établissez d'abord l'état des sources et des disjoncteurs ; suivez la séquence de reprise pédagogique plutôt que de redémarrer les charges au hasard.",
+      "rationale": "Un état d'usine de premier niveau distinct nécessitant une attention immédiate de l'opérateur.",
       "condition_logic": "all"
     },
     {
@@ -125,7 +125,7 @@
       "domain": "pms",
       "priority": "MEDIUM",
       "category": "power",
-      "title": "Low spinning reserve",
+      "title": "Réserve tournante faible",
       "conditions": [
         {
           "field": "frequencyHz",
@@ -140,9 +140,9 @@
       ],
       "activation_delay_s": 5.0,
       "clear_delay_s": 3.0,
-      "consequence": "A further load increase or generator loss could cause a larger frequency excursion.",
-      "operator_response": "Review load forecast and generator availability; verify automatic second-generator logic.",
-      "rationale": "Early operational warning; delayed to avoid alarming on short expected transients.",
+      "consequence": "Une nouvelle augmentation de charge ou la perte d'un générateur pourrait provoquer une excursion de fréquence plus importante.",
+      "operator_response": "Examinez le prévisionnel de charge et la disponibilité des générateurs ; vérifiez la logique automatique de démarrage du second générateur.",
+      "rationale": "Avertissement opérationnel précoce ; délai d'activation augmenté pour éviter de déclencher sur des transitoires courts et attendus.",
       "clear_conditions": [
         {
           "field": "spinningReserveKW",
@@ -158,7 +158,7 @@
       "domain": "propulsion",
       "priority": "CRITICAL",
       "category": "machinery/safety",
-      "title": "Low lube-oil pressure while engine running",
+      "title": "Pression d'huile de lubrification basse, moteur en marche",
       "conditions": [
         {
           "field": "lowLubePressure",
@@ -167,9 +167,9 @@
       ],
       "activation_delay_s": 1.0,
       "clear_delay_s": 2.0,
-      "consequence": "Insufficient lubrication can damage engine/shaft machinery in the represented control concept.",
-      "operator_response": "Verify pressure, pre-lube/engine state and the lube-pump fault input; remove engine enable through the designed protective sequence.",
-      "rationale": "Based on the real marine concept that low lube-oil pressure is an engine safety condition.",
+      "consequence": "Une lubrification insuffisante peut endommager le moteur et l'arbre dans le concept de contrôle représenté.",
+      "operator_response": "Vérifiez la pression, l'état pré-lube/moteur et l'entrée de défaut du lube-pump ; retirez l'autorisation de démarrage du moteur par la séquence de protection prévue.",
+      "rationale": "Fondé sur le concept maritime réel selon lequel une pression d'huile de lubrification basse est une condition de sécurité du moteur.",
       "clear_conditions": [
         {
           "field": "lowLubePressure",
@@ -184,7 +184,7 @@
       "domain": "propulsion",
       "priority": "HIGH",
       "category": "machinery",
-      "title": "High coolant temperature",
+      "title": "Température de liquide de refroidissement élevée",
       "conditions": [
         {
           "field": "highCoolantTemp",
@@ -193,9 +193,9 @@
       ],
       "activation_delay_s": 3.0,
       "clear_delay_s": 5.0,
-      "consequence": "The thermal state is outside the teaching operating envelope.",
-      "operator_response": "Reduce load and inspect cooling/load state; confirm the measurement trend rather than reacting to one sample.",
-      "rationale": "Slow process variable; delay and clear delay prevent a noisy boundary alarm.",
+      "consequence": "L'état thermique est hors de l'enveloppe opératoire pédagogique.",
+      "operator_response": "Réduisez la charge et inspectez l'état de refroidissement et de charge ; confirmez la tendance de mesure plutôt que de réagir à un échantillon unique.",
+      "rationale": "Variable process lente ; le délai d'activation et le délai d'effacement évitent une alarme instable sur la frontière.",
       "clear_conditions": [
         {
           "field": "coolantTempC",
@@ -211,7 +211,7 @@
       "domain": "propulsion",
       "priority": "CRITICAL",
       "category": "machinery/safety",
-      "title": "Engine overspeed",
+      "title": "Sur-vitesse du moteur",
       "conditions": [
         {
           "field": "overspeed",
@@ -220,9 +220,9 @@
       ],
       "activation_delay_s": 0.2,
       "clear_delay_s": 2.0,
-      "consequence": "Excessive shaft/engine speed is a protective condition in real marine engine-control systems.",
-      "operator_response": "Remove propulsion enable/fuel through the protective sequence and verify speed feedback/control demand.",
-      "rationale": "Fast protective condition; short activation delay.",
+      "consequence": "Une vitesse d'arbre/moteur excessive est une condition de protection dans les vrais systèmes de contrôle moteur maritimes.",
+      "operator_response": "Retirez l'autorisation de propulsion et le carburant via la séquence de protection, puis vérifiez le feedback de vitesse et la demande de commande.",
+      "rationale": "Condition de protection rapide ; court délai d'activation.",
       "clear_conditions": [
         {
           "field": "engineRPM",
@@ -238,7 +238,7 @@
       "domain": "cargo",
       "priority": "HIGH",
       "category": "system/visibility",
-      "title": "Cargo process-source telemetry unavailable",
+      "title": "Télémétrie de la source process Cargo indisponible",
       "conditions": [
         {
           "field": "__stale__",
@@ -253,9 +253,9 @@
       ],
       "activation_delay_s": 3.0,
       "clear_delay_s": 1.0,
-      "consequence": "The operator/learning layer cannot confirm fresh process state for this domain.",
-      "operator_response": "Verify process runtime health and the communications path before trusting stale displayed values.",
-      "rationale": "This Teaching Alarm Chronicle entry covers loss of the direct process-runtime source. OPC UA/historian freshness is evaluated independently.",
+      "consequence": "La couche opérateur/apprentissage ne peut pas confirmer un état process à jour pour ce domaine.",
+      "operator_response": "Vérifiez l'état d'exécution du process et le chemin de communication avant de faire confiance aux valeurs affichées obsolètes.",
+      "rationale": "Cette entrée de la Teaching Alarm Chronicle couvre la perte de la process-runtime source directe. La fraîcheur OPC UA/historian est évaluée indépendamment.",
       "condition_logic": "all",
       "clear_logic": "all"
     },
@@ -264,7 +264,7 @@
       "domain": "pms",
       "priority": "HIGH",
       "category": "system/visibility",
-      "title": "Power-management process-source telemetry unavailable",
+      "title": "Télémétrie de la source process de gestion de puissance indisponible",
       "conditions": [
         {
           "field": "__stale__",
@@ -279,9 +279,9 @@
       ],
       "activation_delay_s": 3.0,
       "clear_delay_s": 1.0,
-      "consequence": "The operator/learning layer cannot confirm fresh process state for this domain.",
-      "operator_response": "Verify process runtime health and the communications path before trusting stale displayed values.",
-      "rationale": "This Teaching Alarm Chronicle entry covers loss of the direct process-runtime source. OPC UA/historian freshness is evaluated independently.",
+      "consequence": "La couche opérateur/apprentissage ne peut pas confirmer un état process à jour pour ce domaine.",
+      "operator_response": "Vérifiez l'état d'exécution du process et le chemin de communication avant de faire confiance aux valeurs affichées obsolètes.",
+      "rationale": "Cette entrée de la Teaching Alarm Chronicle couvre la perte de la process-runtime source directe. La fraîcheur OPC UA/historian est évaluée indépendamment.",
       "condition_logic": "all",
       "clear_logic": "all"
     },
@@ -290,7 +290,7 @@
       "domain": "propulsion",
       "priority": "HIGH",
       "category": "system/visibility",
-      "title": "Propulsion process-source telemetry unavailable",
+      "title": "Télémétrie de la source process de propulsion indisponible",
       "conditions": [
         {
           "field": "__stale__",
@@ -305,9 +305,9 @@
       ],
       "activation_delay_s": 3.0,
       "clear_delay_s": 1.0,
-      "consequence": "The operator/learning layer cannot confirm fresh process state for this domain.",
-      "operator_response": "Verify process runtime health and the communications path before trusting stale displayed values.",
-      "rationale": "This Teaching Alarm Chronicle entry covers loss of the direct process-runtime source. OPC UA/historian freshness is evaluated independently.",
+      "consequence": "La couche opérateur/apprentissage ne peut pas confirmer un état process à jour pour ce domaine.",
+      "operator_response": "Vérifiez l'état d'exécution du process et le chemin de communication avant de faire confiance aux valeurs affichées obsolètes.",
+      "rationale": "Cette entrée de la Teaching Alarm Chronicle couvre la perte de la process-runtime source directe. La fraîcheur OPC UA/historian est évaluée indépendamment.",
       "condition_logic": "all",
       "clear_logic": "all"
     },
@@ -316,7 +316,7 @@
       "domain": "cargo",
       "priority": "HIGH",
       "category": "cross-system/power",
-      "title": "Cargo transfer requested while electrical power is unavailable",
+      "title": "Demande de transfer Cargo alors que l'alimentation électrique est indisponible",
       "conditions": [
         {
           "field": "pumpCmd",
@@ -341,16 +341,16 @@
       "clear_logic": "any",
       "activation_delay_s": 1.0,
       "clear_delay_s": 1.0,
-      "consequence": "The Cargo controller/process requests pumping but the selected vessel profile has removed Cargo electrical availability.",
-      "operator_response": "Check PMS bus availability, Cargo load-shed state and generator/breaker condition before investigating the Cargo pump itself.",
-      "rationale": "Makes a cross-domain cause explicit so a power event is not misdiagnosed as a Cargo control failure."
+      "consequence": "Le contrôleur/process Cargo demande de pomper alors que le profil de navire sélectionné a supprimé la disponibilité électrique du Cargo.",
+      "operator_response": "Vérifiez la disponibilité du bus PMS, l'état de load-shed du Cargo et l'état du générateur et du disjoncteur avant d'inspecter le pump du Cargo lui-même.",
+      "rationale": "Rend explicite une cause inter-domaines afin qu'un événement électrique ne soit pas mal diagnostiqué comme une défaillance de contrôle du Cargo."
     },
     {
       "id": "PMS_GEN1_UNAVAILABLE",
       "domain": "pms",
       "priority": "HIGH",
       "category": "equipment/power",
-      "title": "Generator 1 commanded but unavailable",
+      "title": "Générateur 1 commandé mais indisponible",
       "conditions": [
         {
           "field": "gen1StartCmd",
@@ -375,9 +375,9 @@
       "clear_logic": "any",
       "activation_delay_s": 8.0,
       "clear_delay_s": 1.0,
-      "consequence": "The expected primary generator has not reached or retained the ready state.",
-      "operator_response": "Check prime-mover run-up, trip state and whether an alternate generator is available before closing a breaker.",
-      "rationale": "The activation delay suppresses the expected starting transient but exposes a persistent failed-start/trip condition."
+      "consequence": "Le générateur primaire attendu n'a pas atteint ni conservé l'état prêt.",
+      "operator_response": "Vérifiez la montée en régime du prime-mover, l'état de trip et la disponibilité d'un générateur alternatif avant de fermer un disjoncteur.",
+      "rationale": "Le délai d'activation supprime le transitoire de démarrage attendu mais révèle une condition persistante de démarrage raté/trip."
     }
   ]
 }
