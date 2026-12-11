@@ -1,26 +1,26 @@
-# Network Fidelity Extension
+# Extension de la fidélité réseau
 
-This directory is intentionally **not** a second runtime stack.
+Ce dossier est volontairement **pas** une seconde pile d'exécution.
 
-The canonical lab remains Docker Compose + systemd. Network-fidelity work is governed by `fidelity-contract.json` and the architecture decision in `docs/03-architecture/network-fidelity-decision.md`.
+Le lab canonique reste Docker Compose + systemd. Les travaux de fidélité réseau sont régis par `fidelity-contract.json` et par la décision d'architecture contenue dans `docs/03-architecture/network-fidelity-decision.md`.
 
-## Current status
+## État actuel
 
 `design_accepted_runtime_unvalidated`
 
-No active Containerlab topology or nftables ruleset is published as production-ready yet because this build environment cannot execute the Docker/server acceptance sequence.
+Aucune topologie Containerlab ni aucune règle nftables active n'est publiée comme prête pour la production, car cet environnement de construction ne peut pas exécuter la séquence d'acceptation Docker/serveur.
 
-## First target-server vertical slice
+## Première tranche verticale sur le serveur cible
 
-1. Start and commission the canonical Compose baseline.
-2. Preserve baseline PCAP/state evidence.
-3. Attach one explicit extension dataplane interface to one Compose-owned service.
-4. Route that test path through one Linux policy-enforcement node.
-5. Install one explicit allow rule derived from `security/conduits.json`; keep default deny for everything else.
-6. Prove the allowed path with PCAP and policy counters.
-7. Prove an undeclared path is denied.
-8. Restart the selected Compose service.
-9. Reconcile the extension and prove the original interface/path identity returns.
-10. Preserve the run as evidence before expanding the topology.
+1. Démarrer et mettre en service la base Compose canonique.
+2. Préserver les preuves PCAP/état de référence.
+3. Attacher une interface de plan de données d'extension explicite à un service appartenant à Compose.
+4. Router ce chemin de test à travers un seul nœud d'application de politiques Linux.
+5. Installer une règle d'autorisation explicite dérivée de `security/conduits.json` ; conserver le refus par défaut pour tout le reste.
+6. Prouver le chemin autorisé à l'aide de PCAP et des compteurs de politiques.
+7. Prouver qu'un chemin non déclaré est refusé.
+8. Redémarrer le service Compose sélectionné.
+9. Réconcilier l'extension et prouver le retour de l'identité d'interface/chemin d'origine.
+10. Préserver l'exécution comme preuve avant d'étendre la topologie.
 
-Do not expand to full DMZ/vendor/OT segmentation until this vertical slice survives restart and failure/recovery testing.
+Ne pas étendre à la segmentation complète DMZ/fournisseur/OT tant que cette tranche verticale n'a pas survécu aux tests de redémarrage et de défaillance/récupération.

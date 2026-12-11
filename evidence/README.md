@@ -1,8 +1,8 @@
-# Evidence
+# Preuves
 
-Create one directory per exercise.
+Créer un dossier par exercice.
 
-Recommended structure:
+Structure recommandée :
 
 ```text
 evidence/
@@ -17,7 +17,7 @@ evidence/
     grafana.png
 ```
 
-For every investigation, annotate the sequence:
+Pour chaque investigation, annoter la séquence :
 
 ```text
 operator/controller intent
@@ -28,11 +28,11 @@ operator/controller intent
 → historian timeline
 ```
 
-Do not commit packet captures or logs containing sensitive real-world information.
+Ne pas committer de captures de paquets ni de journaux contenant des informations sensibles issues du monde réel.
 
-## Target-server acceptance runs
+## Exécutions d'acceptation sur le serveur cible
 
-Use the resumable orchestrator rather than assembling Gates A–G filenames manually:
+Utiliser l'orchestrateur reprenable plutôt que d'assembler manuellement les noms de fichiers des gates A–G :
 
 ```bash
 ./labctl commission start
@@ -41,6 +41,6 @@ Use the resumable orchestrator rather than assembling Gates A–G filenames manu
 ./labctl commission finalize evidence/commissioning/<run>
 ```
 
-Each commissioning run snapshots the clean Git commit/tree and the governing contracts. Automatic outputs are written into that run. Live PLC/HMI/reboot/restore evidence is accepted only through `commission record`, which copies the files into `attachments/` and records their SHA-256 hashes. `acceptance-dossier.json` is written only by finalization and remains failed while any required artifact, semantic PASS, commit binding or retained hash is missing.
+Chaque exécution de mise en service capture l'instantané du commit/arbre Git propre et des contrats qui la régissent. Les sorties automatiques sont écrites dans cette exécution. Les preuves PLC/HMI/redémarrage/restauration en direct ne sont acceptées que via `commission record`, qui copie les fichiers dans `attachments/` et enregistre leurs empreintes SHA-256. `acceptance-dossier.json` n'est écrit que par la finalisation et reste en échec tant qu'un artefact requis, un PASS sémantique, une liaison de commit ou une empreinte conservée fait défaut.
 
-See `docs/04-build/commissioning-orchestrator.md` for the complete target-machine sequence.
+Voir `docs/04-build/commissioning-orchestrator.md` pour la séquence complète sur la machine cible.

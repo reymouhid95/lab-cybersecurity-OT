@@ -1,8 +1,8 @@
-# FUXA HMI Assets
+# Ressources HMI de FUXA
 
-FUXA is pinned to a current release and used as the operator-facing HMI/SCADA layer.
+FUXA est épinglé à une version récente et sert de couche HMI/SCADA destinée à l'opérateur.
 
-The repository includes:
+Le dépôt inclut :
 
 ```text
 widgets/cargo-operator-display.svg
@@ -11,27 +11,27 @@ widgets/propulsion-operator-display.svg
 project-skeleton.json
 ```
 
-## Why the repository does not ship guessed live bindings
+## Pourquoi le dépôt ne livre pas de liaisons actives devinées
 
-The final HMI must bind to the **actual OPC UA NodeIds** exposed by the OpenPLC projects after deployment.
+La HMI finale doit se lier aux **vrais NodeId OPC UA** exposés par les projets OpenPLC après déploiement.
 
-Generating a visually complete FUXA project with invented NodeIds would make the first screenshot look better but would make the engineering workflow worse.
+Générer un projet FUXA visuellement complet avec des NodeIds inventés améliorerait la première capture d'écran mais détériorerait le flux de travail d'ingénierie.
 
-## Import / API path
+## Chemin d'import / d'API
 
-Current FUXA exposes a full-project REST endpoint at:
+FUXA actuel expose un endpoint REST de projet complet à :
 
 ```text
 GET  /api/project
 POST /api/project
 ```
 
-The API requires the appropriate authenticated admin token or API key for project writes.
+L'API exige le jeton d'administrateur authentifié ou la clé API appropriée pour les écritures de projet.
 
-`project-skeleton.json` contains the mandatory top-level project structure and is intended as a clean starting point after OPC UA commissioning.
+`project-skeleton.json` contient la structure de projet obligatoire au premier niveau et sert de point de départ propre après la mise en service OPC UA.
 
-## Security
+## Sécurité
 
-Do not permanently leave FUXA in an unauthenticated training configuration.
+Ne pas laisser FUXA en permanence dans une configuration d'entraînement non authentifiée.
 
-Use the operator network for HMI access and keep OpenPLC engineering-management endpoints separated from normal operator access.
+Utiliser le réseau des opérateurs pour l'accès à la HMI et maintenir les endpoints de gestion d'ingénierie d'OpenPLC séparés de l'accès normal des opérateurs.

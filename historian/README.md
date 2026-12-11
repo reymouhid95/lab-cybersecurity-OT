@@ -1,8 +1,8 @@
-# Historian Commissioning
+# Mise en service du historian
 
-The repository ships **no guessed OPC UA input NodeIds** in the active Telegraf configuration.
+Le dépôt ne livre **aucun NodeId d'entrée OPC UA deviné** dans la configuration active de Telegraf.
 
-The correct workflow is:
+La procédure correcte est la suivante :
 
 ```text
 OpenPLC deployment
@@ -13,45 +13,45 @@ OpenPLC deployment
 → verify InfluxDB
 ```
 
-## 1 — Discover the live server
+## 1 — Découvrir le serveur en fonctionnement
 
 ```bash
 ./labctl opcua cargo
 ```
 
-## 2 — Resolve teaching tags
+## 2 — Résoudre les balises pédagogiques
 
 ```bash
 ./labctl bind-plan cargo
 ```
 
-The binding plan fails closed if required tags are missing or ambiguous.
+Le plan de liaison applique le principe de fermeture sur échec si les balises requises sont manquantes ou ambiguës.
 
-## 3 — Install the verified input fragment
+## 3 — Installer le fragment d'entrée vérifié
 
 ```bash
 ./labctl hist-install cargo
 ```
 
-The command copies:
+La commande copie :
 
 ```text
 evidence/opcua/cargo-telegraf-fragment.conf
 ```
 
-to:
+vers :
 
 ```text
 historian/generated/cargo.conf
 ```
 
-and restarts Telegraf.
+puis redémarre Telegraf.
 
-Repeat for `pms` and `propulsion`.
+Répéter l'opération pour `pms` et `propulsion`.
 
-## 4 — Verify the sample
+## 4 — Vérifier l'échantillon
 
-Compare the same value in:
+Comparer la même valeur dans :
 
 ```text
 OpenPLC online state
@@ -60,11 +60,11 @@ InfluxDB
 Grafana
 ```
 
-## Failure behavior
+## Comportement en cas de défaillance
 
-If an OPC UA endpoint is unavailable, the historian receives no new samples from that input. The stack must not manufacture substitute process values.
+Si un endpoint OPC UA est indisponible, le historian ne reçoit plus d'échantillon en provenance de cette entrée (`receives no new samples`). La pile ne doit jamais fabriquer de valeurs de processus de substitution.
 
-## Domain endpoints inside the operations network
+## Points de terminaison internes au réseau d'exploitation
 
 ```text
 Cargo      opc.tcp://openplc-cargo:4840/openplc/opcua

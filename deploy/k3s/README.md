@@ -1,27 +1,27 @@
-# Optional k3s Research Deployment
+# Déploiement de recherche k3s optionnel
 
-The reference deployment remains **Docker Compose v2 + systemd** on one Linux server.
+Le déploiement de référence reste **Docker Compose v2 + systemd** sur un seul serveur Linux.
 
-Use k3s only when Kubernetes itself is part of the research question: multi-node resilience, NetworkPolicy, orchestration recovery, CNI observability or distributed scheduling.
+N'utiliser k3s que lorsque Kubernetes lui-même fait partie de la question de recherche : résilience multi-nœuds, NetworkPolicy, récupération d'orchestration, observabilité CNI ou planification distribuée.
 
-## Why no default Kubernetes manifests?
+## Pourquoi pas de manifestes Kubernetes par défaut ?
 
-Blindly translating the Compose file would weaken the experiment by changing network identity/capture semantics without validating them. The core testbed depends on:
+Traduire aveuglément le fichier Compose affaiblirait l'expérience en changeant la sémantique d'identité/capture du réseau sans la valider. Le banc d'essai central dépend de :
 
-- fixed control-plane identities,
-- protocol attribution,
-- namespace-level capture,
-- deterministic service topology.
+- identités du plan de contrôle fixes,
+- attribution de protocole,
+- capture au niveau du namespace,
+- topologie de service déterministe.
 
-A k3s port must define and test equivalent ground truth before it is accepted.
+Un port de k3s doit définir et tester une vérité terrain équivalente avant d'être accepté.
 
-## Acceptance criteria for a future k3s profile
+## Critères d'acceptation pour un futur profil k3s
 
-1. Each PLC→I/O conduit has stable evidence identity.
-2. NetworkPolicy is deny-by-default with explicit operational conduits.
-3. Packet capture can attribute the original pod/workload endpoint.
-4. Persistent data survives pod rescheduling.
-5. All seven registered experiments produce equivalent event ordering/metrics within documented tolerance.
-6. `research_gate.py` and a dedicated k3s integration suite pass.
+1. Chaque conduit PLC→I/O possède une identité de preuve stable.
+2. NetworkPolicy est refuse-par-défaut avec des conduits opérationnels explicites.
+3. La capture de paquets peut attribuer l'endpoint d'origine du pod/de la charge de travail.
+4. Les données persistantes survivent au reprogrammation du pod.
+5. Les sept expériences enregistrées produisent un ordonnancement/métriques d'événements équivalent dans la tolérance documentée.
+6. `research_gate.py` et une suite d'intégration k3s dédiée passent.
 
-Do not deploy Kubernetes merely because it is more fashionable than Compose.
+Ne pas déployer Kubernetes simplement parce qu'il est plus à la mode que Compose.
