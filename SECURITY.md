@@ -36,10 +36,12 @@ Par défaut le lab reste **ouvert** : les exercices d'attaque de `scenario/attac
 |---|---|---|
 | `API_TOKEN` | opérateur (API OpenPLC) | tout `POST /api/control/*` exige `Authorization: Bearer <token>` ; les `GET` restent ouverts (viewer) |
 | `HMI_PASSWORD` (+ `HMI_USER`) | opérateur (HMI) | la HMI exige une Basic Auth ; `/health` reste ouvert pour le healthcheck ; la HMI transmet `API_TOKEN` aux commandes |
+| `SECURE_MODE` (+ `MQTT_USER`, `MQTT_PASSWORD`) | opérateur (broker MQTT) | `allow_anonymous false` et fichier de mots de passe généré au démarrage à partir de `MQTT_USER`/`MQTT_PASSWORD` ; le healthcheck s'authentifie alors automatiquement |
 
 Règles :
 
 - variable vide ou absente = surface ouverte, comportement du TP ;
+- `SECURE_MODE=true` **sans** `MQTT_PASSWORD` arrête le conteneur MQTT (échec fermé) plutôt que de repartir en anonyme ;
 - la HMI ne transmet le jeton que sur les commandes, jamais sur les lectures ;
 - ne placez aucun secret de production dans ces variables : le lab est local et non exposé (voir *Restrictions obligatoires*).
 

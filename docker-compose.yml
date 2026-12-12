@@ -92,6 +92,22 @@ services:
     - mosquitto-data:/mosquitto/data
     - mosquitto-log:/mosquitto/log
     - service-logs:/service-logs
+    environment:
+      SECURE_MODE: "${SECURE_MODE:-false}"
+      MQTT_USER: "${MQTT_USER:-lab}"
+      MQTT_PASSWORD: "${MQTT_PASSWORD:-}"
+    command:
+    - /bin/sh
+    - -c
+    - |
+      set -e
+      conf=/mosquitto/config/mosquitto.conf
+      if [ "$${SECURE_MODE:-false}" = "true" ]; then
+        conf=/mosquitto/config/mosquitto-secure.conf
+        : "$${MQTT_PASSWORD:?SECURE_MODE=true exige MQTT_PASSWORD dans .env}"
+        mosquitto_passwd -c -b /mosquitto/config/passwd "$${MQTT_USER:-lab}" "$$MQTT_PASSWORD"
+      fi
+      exec /usr/sbin/mosquitto -c "$$conf"
     security_opt:
     - no-new-privileges:true
     mem_limit: 128m
@@ -103,7 +119,7 @@ services:
     healthcheck:
       test:
       - CMD-SHELL
-      - mosquitto_sub -h 127.0.0.1 -p 1883 -t '$$SYS/broker/version' -C 1 -W 2 >/dev/null || exit 1
+      - if [ "$$SECURE_MODE" = "true" ]; then mosquitto_sub -h 127.0.0.1 -p 1883 -u "$$MQTT_USER" -P "$$MQTT_PASSWORD" -t '$$SYS/broker/version' -C 1 -W 2 >/dev/null; else mosquitto_sub -h 127.0.0.1 -p 1883 -t '$$SYS/broker/version' -C 1 -W 2 >/dev/null; fi
       interval: 10s
       timeout: 3s
       retries: 6

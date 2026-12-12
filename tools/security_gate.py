@@ -156,6 +156,21 @@ for variable in ("API_TOKEN", "HMI_USER", "HMI_PASSWORD"):
     if f"{variable}:" not in compose_text:
         problems.append(f"docker-compose.yml does not pass {variable} to the services")
 
+# --------------------------------------------- opt-in MQTT hardening
+secure_conf = R / "mqtt" / "mosquitto-secure.conf"
+if not secure_conf.exists():
+    problems.append("mqtt/mosquitto-secure.conf is missing")
+else:
+    secure_text = secure_conf.read_text()
+    if "allow_anonymous false" not in secure_text:
+        problems.append("mosquitto-secure.conf must refuse anonymous clients")
+    if "password_file" not in secure_text:
+        problems.append("mosquitto-secure.conf must declare a password_file")
+if "$${MQTT_PASSWORD:?" not in compose_text:
+    problems.append("the mqtt command must fail closed when SECURE_MODE=true has no password")
+if not re.search(r"(?m)^SECURE_MODE=false$", example):
+    problems.append(".env.example must keep SECURE_MODE=false so the lab stays open")
+
 # --------------------------------------------------- CI workflow hygiene
 workflow = (R / ".github" / "workflows" / "quality.yml").read_text()
 if not re.search(r"(?m)^permissions:\s*$\n^\s+contents: read\s*$", workflow):
@@ -187,5 +202,6 @@ print(" - zeek captures through the openplc namespace with a minimal cap_add")
 print(" - every open surface is declared in SECURITY.md and still open")
 print(" - the OPC UA authentication flag fails closed")
 print(" - access control stays opt-in: empty credentials keep the lab open")
+print(" - the MQTT broker authenticates only when SECURE_MODE is enabled")
 print(" - no tracked credential and .env stays private")
 print(" - CI is read-only, credential-free and SHA-pinned, and runs this gate")
