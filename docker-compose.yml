@@ -11,7 +11,7 @@ services:
       MODBUS_PORT: 502
       API_PORT: 8080
       SIMULATION_INTERVAL_SECONDS: 2
-      API_TOKEN: "${API_TOKEN:-}"
+      API_TOKEN: ${API_TOKEN:-}
     ports:
     - 127.0.0.1:8080:8080
     - 127.0.0.1:502:502
@@ -47,9 +47,9 @@ services:
     environment:
       OPCUA_HOST: 0.0.0.0
       OPCUA_PORT: 4840
-      OPCUA_ENABLE_AUTH: "${OPCUA_ENABLE_AUTH:-false}"
-      OPCUA_USERNAME: "${OPCUA_USERNAME:-}"
-      OPCUA_PASSWORD: "${OPCUA_PASSWORD:-}"
+      OPCUA_ENABLE_AUTH: ${OPCUA_ENABLE_AUTH:-false}
+      OPCUA_USERNAME: ${OPCUA_USERNAME:-}
+      OPCUA_PASSWORD: ${OPCUA_PASSWORD:-}
       MODBUS_HOST: openplc
       MODBUS_PORT: 502
     ports:
@@ -95,21 +95,13 @@ services:
     - mosquitto-log:/mosquitto/log
     - service-logs:/service-logs
     environment:
-      SECURE_MODE: "${SECURE_MODE:-false}"
-      MQTT_USER: "${MQTT_USER:-lab}"
-      MQTT_PASSWORD: "${MQTT_PASSWORD:-}"
+      SECURE_MODE: ${SECURE_MODE:-false}
+      MQTT_USER: ${MQTT_USER:-lab}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:-}
     command:
     - /bin/sh
     - -c
-    - |
-      set -e
-      conf=/mosquitto/config/mosquitto.conf
-      if [ "$${SECURE_MODE:-false}" = "true" ]; then
-        conf=/mosquitto/config/mosquitto-secure.conf
-        : "$${MQTT_PASSWORD:?SECURE_MODE=true exige MQTT_PASSWORD dans .env}"
-        mosquitto_passwd -c -b /mosquitto/config/passwd "$${MQTT_USER:-lab}" "$$MQTT_PASSWORD"
-      fi
-      exec /usr/sbin/mosquitto -c "$$conf"
+    - "set -e\nconf=/mosquitto/config/mosquitto.conf\nif [ \"$${SECURE_MODE:-false}\" = \"true\" ]; then\n  conf=/mosquitto/config/mosquitto-secure.conf\n  : \"$${MQTT_PASSWORD:?SECURE_MODE=true exige MQTT_PASSWORD dans .env}\"\n  mosquitto_passwd -c -b /mosquitto/config/passwd \"$${MQTT_USER:-lab}\" \"$$MQTT_PASSWORD\"\nfi\nexec /usr/sbin/mosquitto -c \"$$conf\"\n"
     security_opt:
     - no-new-privileges:true
     mem_limit: 128m
@@ -131,7 +123,7 @@ services:
     build:
       context: ./zeek
     container_name: zeek
-    network_mode: "service:openplc"
+    network_mode: service:openplc
     depends_on:
       openplc:
         condition: service_healthy
@@ -165,9 +157,9 @@ services:
     container_name: hmi
     user: 1883:1883
     environment:
-      API_TOKEN: "${API_TOKEN:-}"
-      HMI_USER: "${HMI_USER:-operator}"
-      HMI_PASSWORD: "${HMI_PASSWORD:-}"
+      API_TOKEN: ${API_TOKEN:-}
+      HMI_USER: ${HMI_USER:-operator}
+      HMI_PASSWORD: ${HMI_PASSWORD:-}
     ports:
     - 127.0.0.1:8090:8090
     networks:
@@ -212,6 +204,9 @@ services:
     restart: 'no'
     profiles:
     - vessel
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 1g
   cargo-plant:
     build:
       context: plant/runtime
@@ -241,6 +236,9 @@ services:
     restart: unless-stopped
     profiles:
     - vessel
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 512m
   pms-plant:
     build:
       context: plant/runtime
@@ -270,6 +268,9 @@ services:
     restart: unless-stopped
     profiles:
     - vessel
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 512m
   propulsion-plant:
     build:
       context: plant/runtime
@@ -299,6 +300,9 @@ services:
     restart: unless-stopped
     profiles:
     - vessel
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 512m
   cargo-io:
     build:
       context: io_emulator
@@ -328,6 +332,9 @@ services:
     restart: unless-stopped
     profiles:
     - vessel
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 256m
   pms-io:
     build:
       context: io_emulator
@@ -357,6 +364,9 @@ services:
     restart: unless-stopped
     profiles:
     - vessel
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 256m
   propulsion-io:
     build:
       context: io_emulator
@@ -386,6 +396,9 @@ services:
     restart: unless-stopped
     profiles:
     - vessel
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 256m
   openplc-cargo:
     image: ghcr.io/autonomy-logic/openplc-runtime:v4.1.9
     cap_add:
@@ -404,6 +417,9 @@ services:
     restart: unless-stopped
     profiles:
     - vessel
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 512m
   openplc-pms:
     image: ghcr.io/autonomy-logic/openplc-runtime:v4.1.9
     cap_add:
@@ -422,6 +438,9 @@ services:
     restart: unless-stopped
     profiles:
     - vessel
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 512m
   openplc-propulsion:
     image: ghcr.io/autonomy-logic/openplc-runtime:v4.1.9
     cap_add:
@@ -440,6 +459,9 @@ services:
     restart: unless-stopped
     profiles:
     - vessel
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 512m
   alarm-engine:
     build:
       context: alarms
@@ -471,6 +493,9 @@ services:
     restart: unless-stopped
     profiles:
     - vessel
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 256m
   learning-portal:
     build:
       context: portal
@@ -498,6 +523,9 @@ services:
     restart: unless-stopped
     profiles:
     - vessel
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 256m
   fuxa:
     image: frangoteam/fuxa:1.3.4
     ports:
@@ -513,6 +541,9 @@ services:
     restart: unless-stopped
     profiles:
     - vessel
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 512m
   influxdb:
     image: influxdb:2.9.1
     environment:
@@ -532,6 +563,17 @@ services:
     restart: unless-stopped
     profiles:
     - vessel
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 512m
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -f http://127.0.0.1:8086/health || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
   telegraf:
     image: telegraf:1.39.3
     environment:
@@ -555,6 +597,9 @@ services:
     restart: unless-stopped
     profiles:
     - vessel
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 128m
   grafana:
     image: grafana/grafana:13.2.0
     environment:
@@ -575,6 +620,17 @@ services:
     restart: unless-stopped
     profiles:
     - vessel
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 256m
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -f http://127.0.0.1:3000/api/health || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
   commissioning-client:
     build:
       context: scenario
@@ -587,6 +643,9 @@ services:
     - operations
     volumes:
     - ./evidence:/evidence
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 256m
   capture-cargo-io:
     build:
       context: .
@@ -599,6 +658,9 @@ services:
     cap_add:
     - NET_ADMIN
     - NET_RAW
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 256m
   capture-cargo-plc:
     build:
       context: .
@@ -611,6 +673,9 @@ services:
     cap_add:
     - NET_ADMIN
     - NET_RAW
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 256m
   capture-pms-io:
     build:
       context: .
@@ -623,6 +688,9 @@ services:
     cap_add:
     - NET_ADMIN
     - NET_RAW
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 256m
   capture-pms-plc:
     build:
       context: .
@@ -635,6 +703,9 @@ services:
     cap_add:
     - NET_ADMIN
     - NET_RAW
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 256m
   capture-propulsion-io:
     build:
       context: .
@@ -647,6 +718,9 @@ services:
     cap_add:
     - NET_ADMIN
     - NET_RAW
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 256m
   capture-propulsion-plc:
     build:
       context: .
@@ -659,6 +733,9 @@ services:
     cap_add:
     - NET_ADMIN
     - NET_RAW
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 256m
   zeek-offline:
     image: zeek/zeek:8.0.10
     profiles:
@@ -670,6 +747,9 @@ services:
     entrypoint:
     - bash
     - -lc
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 256m
   vessel-coordinator:
     build:
       context: vessel
@@ -701,6 +781,9 @@ services:
     restart: unless-stopped
     profiles:
     - vessel
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 256m
   commissioning-tools:
     build:
       context: commissioning
@@ -711,6 +794,9 @@ services:
     - ./fuxa:/project/fuxa:ro
     networks:
     - operations
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 256m
 networks:
   cargo_process:
     ipam:

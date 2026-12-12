@@ -48,16 +48,32 @@ for name in ("openplc", "opcua", "mqtt", "zeek", "hmi"):
     if service is None:
         problems.append(f"{name}: missing from the default stack")
         continue
-    if "no-new-privileges:true" not in (service.get("security_opt") or []):
-        problems.append(f"{name}: security_opt no-new-privileges missing")
     if "ALL" not in (service.get("cap_drop") or []) and name not in CAP_DROP_EXEMPT:
         problems.append(f"{name}: cap_drop ALL missing")
     if service.get("cap_drop") and name in CAP_DROP_EXEMPT:
         problems.append(f"{name}: now drops capabilities, remove it from CAP_DROP_EXEMPT")
-    if not service.get("healthcheck"):
-        problems.append(f"{name}: healthcheck missing")
+
+# Every service of the merged stack carries the same two cheap protections.
+# Healthchecks are required where a probe was validated in this checkout: the
+# M2 stack and the two self-contained historic services. One-shot tools
+# (modelica-builder, capture-*, zeek-offline, commissioning-*), telegraf (no
+# HTTP endpoint) and the fuxa/openplc-* images are not covered yet.
+HEALTHCHECK_REQUIRED = (
+    "openplc",
+    "opcua",
+    "mqtt",
+    "zeek",
+    "hmi",
+    "influxdb",
+    "grafana",
+)
+for name, service in services.items():
+    if "no-new-privileges:true" not in (service.get("security_opt") or []):
+        problems.append(f"{name}: security_opt no-new-privileges missing")
     if not service.get("mem_limit"):
         problems.append(f"{name}: mem_limit missing")
+    if name in HEALTHCHECK_REQUIRED and not service.get("healthcheck"):
+        problems.append(f"{name}: healthcheck missing")
 
 zeek = services.get("zeek", {})
 if zeek.get("network_mode") != "service:openplc":
@@ -202,7 +218,8 @@ if problems:
 print("PASS")
 print(" - published ports are loopback only")
 print(" - no privileged container and no Docker socket mount")
-print(" - default stack keeps cap_drop, no-new-privileges, healthcheck and mem_limit")
+print(" - every service keeps no-new-privileges and a memory limit")
+print(" - the default stack keeps cap_drop and validated healthchecks")
 print(" - zeek captures through the openplc namespace with a minimal cap_add")
 print(" - every open surface is declared in SECURITY.md and still open")
 print(" - the OPC UA authentication flag fails closed")

@@ -28,6 +28,8 @@ Ce laboratoire est conçu uniquement pour un enseignement contrôlé.
 ## Exceptions de durcissement
 
 - `mqtt` ne peut pas utiliser `cap_drop: ALL` : l'entrypoint `eclipse-mosquitto` remet les droits de ses volumes nommés au démarrage et **boucle en crash** sans `CAP_CHOWN`/`CAP_SETGID` (constaté le 2026-12-12). Ce service garde `no-new-privileges`, un healthcheck et une limite mémoire ; l'exception est codée dans `tools/security_gate.py` (`CAP_DROP_EXEMPT`).
+- Les 26 services du profil `vessel` ont reçu `no-new-privileges` et une limite mémoire (2026-12-12), mais pas `cap_drop: ALL` : cette pile n'a pas été validée en exécution ici, et le cas `mqtt` montre le risque de l'appliquer à l'aveugle.
+- Healthchecks validés sur le lab M2, `influxdb` et `grafana`. Sans healthcheck : `fuxa`, `openplc-cargo/pms/propulsion` (images non téléchargées dans ce checkout), `telegraf` (aucun endpoint HTTP) et les outils one-shot (`modelica-builder`, `capture-*`, `zeek-offline`, `commissioning-*`). Liste tenue à jour dans `tools/security_gate.py` (`HEALTHCHECK_REQUIRED`).
 
 ## Accès et rôles (optionnel)
 
