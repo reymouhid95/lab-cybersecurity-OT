@@ -24,6 +24,10 @@ Ce laboratoire est conçu uniquement pour un enseignement contrôlé.
 - La commande de pompe HMI est volontairement sans authentification pour le TP et ne contrôle que le simulateur local.
 - Les journaux Docker restent consultables avec `docker compose logs` ; le tableau HMI lit une copie de logs applicatifs et les journaux Zeek.
 
+## Exceptions de durcissement
+
+- `mqtt` ne peut pas utiliser `cap_drop: ALL` : l'entrypoint `eclipse-mosquitto` remet les droits de ses volumes nommés au démarrage et **boucle en crash** sans `CAP_CHOWN`/`CAP_SETGID` (constaté le 2026-12-12). Ce service garde `no-new-privileges`, un healthcheck et une limite mémoire ; l'exception est codée dans `tools/security_gate.py` (`CAP_DROP_EXEMPT`).
+
 ## Points de sécurité
 
 - Ne pas relier le lab à une usine réelle.

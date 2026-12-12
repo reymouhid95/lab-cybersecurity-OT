@@ -26,6 +26,7 @@ jobs:
       - run: python3 tools/deep_review.py
       - run: python3 tools/research_gate.py
       - run: python3 tools/pedagogy_gate.py
+      - run: python3 tools/security_gate.py
       - run: python3 tools/release_gate.py
       - run: python3 tools/learning_path.py check
       - run: node --check docs/assets/learning-journey.js

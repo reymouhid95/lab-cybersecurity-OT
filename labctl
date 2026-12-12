@@ -246,7 +246,7 @@ cmd_smoke(){ require_vessel_stack "labctl smoke"; python3 tools/runtime_smoke.py
 cmd_runtime_verify(){ require_vessel_stack "labctl runtime-verify"; python3 tools/runtime_smoke.py; python3 tools/service_probe.py; }
 cmd_acceptance(){ cmd_preflight; cmd_test; cmd_config_check; cmd_build; cmd_smoke; printf "\nPRE-PLC ACCEPTANCE PASS. Next: commission OpenPLC/OPC UA/HMI using docs/04-build/server-acceptance-test.md\n"; }
 cmd_walk(){ python3 scripts/guided_walkthrough.py; }
-cmd_review(){ python3 tools/generate_io_reference.py --check; python3 tools/traceability_check.py; python3 tools/quality_gate.py; python3 tools/deep_review.py; python3 tools/research_gate.py; python3 tools/pedagogy_gate.py; python3 tools/learning_path.py check; python3 tools/release_gate.py; python3 -m pytest -q tests; }
+cmd_review(){ python3 tools/generate_io_reference.py --check; python3 tools/traceability_check.py; python3 tools/quality_gate.py; python3 tools/deep_review.py; python3 tools/research_gate.py; python3 tools/pedagogy_gate.py; python3 tools/security_gate.py; python3 tools/learning_path.py check; python3 tools/release_gate.py; python3 -m pytest -q tests; }
 cmd_test(){
   say "Running recursive static/research gates"
   python3 -m pytest -q
@@ -256,6 +256,7 @@ cmd_test(){
   python3 tools/deep_review.py
   python3 tools/research_gate.py
   python3 tools/pedagogy_gate.py
+  python3 tools/security_gate.py
   python3 tools/release_gate.py
 }
 cmd_config_check(){
