@@ -55,14 +55,27 @@ def read_modbus(client):
     }
 
 
+def validate_auth_config(enable_auth=OPCUA_ENABLE_AUTH):
+    """Refuse to start instead of pretending the OPC UA server is protected.
+
+    Asking for authentication must never silently downgrade to an open server:
+    a lab that lies about its protection teaches the wrong lesson.
+    """
+    if enable_auth:
+        raise SystemExit(
+            "OPCUA_ENABLE_AUTH=true : l'authentification OPC UA n'est pas implémentée "
+            "dans cette version. Le serveur refuse de démarrer plutôt que de fonctionner "
+            "sans protection. Laissez OPCUA_ENABLE_AUTH=false pour le TP et consultez "
+            "SECURITY.md."
+        )
+
+
 async def main():
+    validate_auth_config()
     server = Server()
     await server.init()
     server.set_endpoint(f"opc.tcp://{OPCUA_HOST}:{OPCUA_PORT}/usine")
     server.set_server_name("Usine générique - Lab M2")
-
-    if OPCUA_ENABLE_AUTH:
-        print("OPCUA_ENABLE_AUTH=true : configuration avancée non activée dans cette version", flush=True)
 
     objects = server.nodes.objects
     usine = await objects.add_object(ua.NodeId("Usine", 2), "Usine")
