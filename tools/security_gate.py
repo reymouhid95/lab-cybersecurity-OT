@@ -122,6 +122,13 @@ if "validate_auth_config" not in opcua_source:
 if "OPCUA_ENABLE_AUTH=true" not in security:
     problems.append("SECURITY.md does not document the OPC UA authentication flag")
 
+# ---------------------------------------------------- surface matrix
+if "## Matrice des surfaces" not in security:
+    problems.append("SECURITY.md must document the surface matrix")
+for control in ("API_TOKEN", "HMI_PASSWORD", "SECURE_MODE", "OPCUA_ENABLE_AUTH"):
+    if control not in security:
+        problems.append(f"SECURITY.md does not explain the {control} control")
+
 # -------------------------------------------------- secrets hygiene
 if not re.search(r"(?m)^\.env$", (R / ".gitignore").read_text()):
     problems.append(".env is not ignored by git")

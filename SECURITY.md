@@ -75,6 +75,25 @@ Renseigner ces variables change le contrat des exercices : « commander la pompe
 - faux positifs possibles dans Zeek ;
 - absence de détection OPC UA native.
 
+## Matrice des surfaces
+
+| Surface | Accès | Par défaut (TP) | Contrôle optionnel | Exercice concerné |
+|---|---|---|---|---|
+| Modbus TCP | `127.0.0.1:502` (+ `5020`-`5022` en profil `vessel`) | aucune authentification, écriture libre | aucune, volontairement | falsification d'un registre |
+| MQTT | `127.0.0.1:1883` | `allow_anonymous true` | `SECURE_MODE=true` + `MQTT_PASSWORD` (+ `MQTT_USER`) | publication d'un faux message |
+| OPC UA | `127.0.0.1:4840` | clients anonymes acceptés | `OPCUA_ENABLE_AUTH=true` + `OPCUA_USERNAME` / `OPCUA_PASSWORD` | lecture sans compte |
+| API OpenPLC | `127.0.0.1:8080` | commandes ouvertes (viewer : lectures) | `API_TOKEN` : Bearer exigé sur les `POST` | commande de pompe sans auth |
+| HMI | `127.0.0.1:8090` | page ouverte | `HMI_PASSWORD` (+ `HMI_USER`) : Basic Auth, `/health` exempté | — |
+| Journaux Zeek / HMI | volume `zeek-logs` monté en lecture seule dans la HMI | lecture locale | — | analyse des preuves |
+| Grafana / InfluxDB / FUXA | `3000` / `8086` / `1881` (profil `vessel`) | jetons générés dans `.env`, échec fermé si absents | — | — |
+| Conteneurs | — | `no-new-privileges` partout, `cap_drop: ALL` sauf `mqtt`, aucun `privileged`, aucune Socket Docker, ports en `127.0.0.1` | — | — |
+| Fichier `.env` | disque hôte | mode `0600`, ignoré par git, validé par `./labctl secrets-check` | — | — |
+| Dépôt et CI | GitHub | aucun jeton dans le workflow, actions épinglées par SHA, `permissions: contents read` | — | — |
+
+**Lecture** : la colonne *Par défaut* décrit ce que le TP exige ; la colonne *Contrôle optionnel* décrit ce qui s'active en renseignant une variable dans `.env`. Tant que `.env` garde ces variables vides, aucun contrôle n'est actif et les exercices d'attaque restent valables.
+
+**Rôles** : `viewer` = lectures (`GET`, page HMI sans mot de passe) ; `opérateur` = commandes (`POST /api/control/*`, `HMI_PASSWORD`, comptes MQTT et OPC UA). Il n'existe pas de rôle d'administration : le lab n'a rien à administrer.
+
 ## Architecture sûre
 
 Avant un déploiement OT réel : segmenter les réseaux, restreindre les flux, authentifier les clients, utiliser TLS, signer les configurations, conserver les journaux, sauvegarder les données et définir une réponse aux incidents.
