@@ -14,7 +14,8 @@ Ce laboratoire est conçu uniquement pour un enseignement contrôlé.
 
 - Modbus TCP est sans authentification.
 - OPC UA est sans authentification au démarrage.
-- `OPCUA_ENABLE_AUTH=true` fait **échouer le démarrage** du serveur OPC UA : cette option n'est pas implémentée, et le serveur refuse de fonctionner sans protection plutôt que de la prétendre. Laissez `false` pour le TP.
+- `OPCUA_ENABLE_AUTH=true` exige `OPCUA_USERNAME` et `OPCUA_PASSWORD` : sans eux, le serveur **refuse de démarrer**. Avec eux, l'offre d'identité est réduite au jeton nommé (`set_identity_tokens([ua.UserNameIdentityToken])`) : les clients anonymes sont refusés à l'endpoint. Laissez `false` pour le TP, comportement par défaut.
+  - Limite assumée : sans TLS, le mot de passe traverse le réseau en clair — acceptable uniquement sur un lab local non exposé (voir *Restrictions obligatoires*).
 - MQTT est clair sur le port 1883.
 - MQTT ne possède aucun compte au démarrage.
 - TLS sur le port 8883 reste optionnel.

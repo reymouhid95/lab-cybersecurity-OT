@@ -7,6 +7,8 @@ import signal
 import sys
 
 from asyncua import Server, ua
+from asyncua.crypto.permission_rules import User, UserRole
+from asyncua.server.user_managers import UserManager
 from pymodbus.client import ModbusTcpClient
 
 
@@ -37,6 +39,8 @@ MODBUS_PORT = int(os.getenv("MODBUS_PORT", "502"))
 OPCUA_HOST = os.getenv("OPCUA_HOST", "0.0.0.0")
 OPCUA_PORT = int(os.getenv("OPCUA_PORT", "4840"))
 OPCUA_ENABLE_AUTH = os.getenv("OPCUA_ENABLE_AUTH", "false").lower() == "true"
+OPCUA_USERNAME = os.getenv("OPCUA_USERNAME", "").strip()
+OPCUA_PASSWORD = os.getenv("OPCUA_PASSWORD", "").strip()
 
 
 def read_modbus(client):
@@ -55,27 +59,52 @@ def read_modbus(client):
     }
 
 
-def validate_auth_config(enable_auth=OPCUA_ENABLE_AUTH):
-    """Refuse to start instead of pretending the OPC UA server is protected.
+class LabUserManager(UserManager):
+    """Accepts exactly one named operator; every other identity is refused."""
 
-    Asking for authentication must never silently downgrade to an open server:
-    a lab that lies about its protection teaches the wrong lesson.
+    def __init__(self, username: str, password: str) -> None:
+        self._username = username
+        self._password = password
+
+    def get_user(self, iserver, username=None, password=None, certificate=None):
+        if username == self._username and password == self._password:
+            return User(role=UserRole.User)
+        return None
+
+
+def validate_auth_config(
+    enable_auth=OPCUA_ENABLE_AUTH,
+    username=OPCUA_USERNAME,
+    password=OPCUA_PASSWORD,
+):
+    """Authentication without credentials fails closed: never start open.
+
+    With credentials the endpoint only offers username tokens, so anonymous
+    clients are refused instead of quietly let in.
     """
-    if enable_auth:
+    if not enable_auth:
+        return None
+    if not username or not password:
         raise SystemExit(
-            "OPCUA_ENABLE_AUTH=true : l'authentification OPC UA n'est pas implémentée "
-            "dans cette version. Le serveur refuse de démarrer plutôt que de fonctionner "
-            "sans protection. Laissez OPCUA_ENABLE_AUTH=false pour le TP et consultez "
-            "SECURITY.md."
+            "OPCUA_ENABLE_AUTH=true exige OPCUA_USERNAME et OPCUA_PASSWORD dans .env. "
+            "Le serveur refuse de démarrer plutôt que de fonctionner sans protection. "
+            "Laissez OPCUA_ENABLE_AUTH=false pour le TP et consultez SECURITY.md."
         )
 
 
 async def main():
     validate_auth_config()
-    server = Server()
+    server = (
+        Server(user_manager=LabUserManager(OPCUA_USERNAME, OPCUA_PASSWORD))
+        if OPCUA_ENABLE_AUTH
+        else Server()
+    )
     await server.init()
     server.set_endpoint(f"opc.tcp://{OPCUA_HOST}:{OPCUA_PORT}/usine")
     server.set_server_name("Usine générique - Lab M2")
+    if OPCUA_ENABLE_AUTH:
+        # Username tokens only: anonymous clients are refused at the endpoint.
+        server.set_identity_tokens([ua.UserNameIdentityToken])
 
     objects = server.nodes.objects
     usine = await objects.add_object(ua.NodeId("Usine", 2), "Usine")

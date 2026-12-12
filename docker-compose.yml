@@ -47,7 +47,9 @@ services:
     environment:
       OPCUA_HOST: 0.0.0.0
       OPCUA_PORT: 4840
-      OPCUA_ENABLE_AUTH: 'false'
+      OPCUA_ENABLE_AUTH: "${OPCUA_ENABLE_AUTH:-false}"
+      OPCUA_USERNAME: "${OPCUA_USERNAME:-}"
+      OPCUA_PASSWORD: "${OPCUA_PASSWORD:-}"
       MODBUS_HOST: openplc
       MODBUS_PORT: 502
     ports:

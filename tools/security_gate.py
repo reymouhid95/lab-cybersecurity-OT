@@ -170,6 +170,11 @@ if "$${MQTT_PASSWORD:?" not in compose_text:
     problems.append("the mqtt command must fail closed when SECURE_MODE=true has no password")
 if not re.search(r"(?m)^SECURE_MODE=false$", example):
     problems.append(".env.example must keep SECURE_MODE=false so the lab stays open")
+for variable in ("OPCUA_USERNAME", "OPCUA_PASSWORD"):
+    if f"{variable}:" not in compose_text:
+        problems.append(f"docker-compose.yml does not pass {variable} to the opcua service")
+    if not re.search(rf"(?m)^{variable}=$", example):
+        problems.append(f".env.example must keep {variable} empty so the lab stays open")
 
 # --------------------------------------------------- CI workflow hygiene
 workflow = (R / ".github" / "workflows" / "quality.yml").read_text()
