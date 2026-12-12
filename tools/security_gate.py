@@ -146,6 +146,16 @@ for rel in subprocess.run(
             problems.append(f"{rel}: looks like a hardcoded credential")
             break
 
+# ------------------------------- open by default, protected on demand
+# The attack scenarios depend on anonymous commands: the example config must
+# keep both credentials empty, and compose has to pass them to the services.
+for variable in ("API_TOKEN", "HMI_PASSWORD"):
+    if not re.search(rf"(?m)^{variable}=$", example):
+        problems.append(f".env.example must keep {variable} empty so the lab stays open")
+for variable in ("API_TOKEN", "HMI_USER", "HMI_PASSWORD"):
+    if f"{variable}:" not in compose_text:
+        problems.append(f"docker-compose.yml does not pass {variable} to the services")
+
 # --------------------------------------------------- CI workflow hygiene
 workflow = (R / ".github" / "workflows" / "quality.yml").read_text()
 if not re.search(r"(?m)^permissions:\s*$\n^\s+contents: read\s*$", workflow):
@@ -176,5 +186,6 @@ print(" - default stack keeps cap_drop, no-new-privileges, healthcheck and mem_l
 print(" - zeek captures through the openplc namespace with a minimal cap_add")
 print(" - every open surface is declared in SECURITY.md and still open")
 print(" - the OPC UA authentication flag fails closed")
+print(" - access control stays opt-in: empty credentials keep the lab open")
 print(" - no tracked credential and .env stays private")
 print(" - CI is read-only, credential-free and SHA-pinned, and runs this gate")

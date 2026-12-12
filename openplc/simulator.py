@@ -61,6 +61,21 @@ mqtt_client = mqtt.Client(CallbackAPIVersion.VERSION2, client_id="openplc-simula
 
 app = Flask(__name__)
 
+API_TOKEN = os.getenv("API_TOKEN", "").strip()
+
+
+@app.before_request
+def require_operator_token():
+    """Role gate: reads stay open (viewer), commands need a token (operator).
+
+    Without API_TOKEN the lab stays open, as the teaching scenarios require.
+    """
+    if request.method != "POST" or not API_TOKEN:
+        return None
+    if request.headers.get("Authorization", "") == f"Bearer {API_TOKEN}":
+        return None
+    return jsonify({"error": "API_TOKEN requis pour une commande (rôle opérateur)"}), 401
+
 
 def publish_state():
     if not mqtt_client.is_connected():

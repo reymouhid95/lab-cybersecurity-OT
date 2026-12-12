@@ -14,6 +14,9 @@ Ce projet utilise [Semantic Versioning](https://semver.org/lang/fr/).
 - Section « État du projet » dans `README.md` : état de départ, actions menées, résultats mesurés et sujets ouverts.
 - Section « Which stack runs today? » dans `docs/04-build/first-run.md` et avertissement en tête de `docs/start-here.md`.
 - Dépôt courant `reymouhid95/lab-cybersecurity-OT` ; la source historique `Lemar00/lab-cybersecurity-OT` reste configurée en local sous le nom `lemar00-upstream`.
+- Contrôle d'accès optionnel : `API_TOKEN` protège les commandes de l'API OpenPLC (rôle opérateur, lectures ouvertes) et `HMI_PASSWORD`/`HMI_USER` protègent la HMI en Basic Auth (`/health` reste ouvert) ; les variables vides gardent le lab ouvert comme le veulent les exercices. Six tests dans `tests/test_secure_mode.py`.
+- `tools/security_gate.py`, septième gate branché à `labctl test`, `labctl review` et à la CI : ports en boucle locale, absence de `privileged` et de `docker.sock`, durcissement du lab M2, capture Zeek via le namespace OpenPLC, surfaces ouvertes déclarées dans `SECURITY.md`, échec fermé du drapeau OPC UA, hygiène des secrets et workflow CI en lecture seule.
+- `OPCUA_ENABLE_AUTH=true` fait échouer le démarrage du serveur OPC UA au lieu de prétendre activer une protection absente.
 
 ### Changed
 

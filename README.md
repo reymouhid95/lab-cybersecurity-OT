@@ -135,6 +135,8 @@ En cas d’échec réseau : vérifier que les services utilisent `usine-net`, qu
 
 Au premier lancement, un fichier `.env` est créé automatiquement (identifiants locaux aléatoires, mode `0600`, valeurs jamais imprimées). La pile navire, présente dans le même fichier Compose derrière le profil `vessel`, exige en effet des valeurs explicites pour ses services d'historian.
 
+Par défaut le lab est **ouvert** : les exercices d'attaque en dépendent. Pour protéger les commandes, renseigne `API_TOKEN` et `HMI_PASSWORD` dans `.env` — voir `SECURITY.md`, section « Accès et rôles ».
+
 L’interface HMI/SCADA est disponible sur [http://127.0.0.1:8090](http://127.0.0.1:8090). Elle affiche le niveau de la cuve simulée, l’état de la pompe, la disponibilité des services et les journaux OpenPLC, OPC UA, Mosquitto, HMI et Zeek. La commande de pompe agit uniquement sur le simulateur local. Le volume de logs partagé est monté en lecture seule dans la HMI. Les journaux Docker restent consultables avec `docker compose logs -f SERVICE`.
 
 Les protocoles n’offrent pas tous une interface graphique propre : la HMI regroupe leurs états et leurs valeurs sur un seul poste. Les logs Docker de chaque conteneur restent accessibles avec `docker compose logs -f openplc|opcua|mqtt|zeek|hmi`.

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Small read-only OT overview with a deliberately scoped local pump control."""
 
+import base64
 import json
 import os
+import secrets
 import socket
 import sys
 import time
@@ -27,6 +29,23 @@ LOG_FILES = {
     "notice": (LOG_DIR, "notice.log"),
 }
 OPENPLC = os.getenv("OPENPLC_URL", "http://openplc:8080")
+API_TOKEN = os.getenv("API_TOKEN", "").strip()
+HMI_USER = os.getenv("HMI_USER", "operator")
+HMI_PASSWORD = os.getenv("HMI_PASSWORD", "").strip()
+
+
+def authorizes(header_value: str | None, path: str = "/") -> bool:
+    """Role gate for the HMI: no password configured means the lab stays open.
+
+    /health stays open so the container healthcheck keeps working in both modes.
+    """
+    if path == "/health" or not HMI_PASSWORD:
+        return True
+    if not header_value or not header_value.startswith("Basic "):
+        return False
+    supplied = header_value.removeprefix("Basic ")
+    expected = base64.b64encode(f"{HMI_USER}:{HMI_PASSWORD}".encode()).decode()
+    return secrets.compare_digest(supplied, expected)
 
 
 class TeeStream:
@@ -54,7 +73,10 @@ except OSError:
 
 def http_json(url: str, *, data: dict | None = None) -> dict:
     body = json.dumps(data).encode() if data is not None else None
-    request = Request(url, data=body, headers={"Content-Type": "application/json"})
+    headers = {"Content-Type": "application/json"}
+    if data is not None and API_TOKEN:
+        headers["Authorization"] = f"Bearer {API_TOKEN}"
+    request = Request(url, data=body, headers=headers)
     with urlopen(request, timeout=1.5) as response:
         return json.loads(response.read())
 
@@ -118,7 +140,20 @@ class Handler(BaseHTTPRequestHandler):
     def send_json(self, payload: dict, status: int = 200) -> None:
         self.send(json.dumps(payload).encode(), "application/json; charset=utf-8", status)
 
+    def deny(self) -> None:
+        body = "Authentification requise (rôle opérateur)".encode()
+        self.send_response(401)
+        self.send_header("WWW-Authenticate", 'Basic realm="Lab M2", charset="UTF-8"')
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_GET(self) -> None:  # noqa: N802
+        if not authorizes(self.headers.get("Authorization"), self.path):
+            self.deny()
+            return
         if self.path == "/":
             self.send((HERE / "index.html").read_bytes(), "text/html; charset=utf-8")
         elif self.path in ("/app.css", "/app.js"):
@@ -148,6 +183,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({"error": "not found"}, 404)
 
     def do_POST(self) -> None:  # noqa: N802
+        if not authorizes(self.headers.get("Authorization"), self.path):
+            self.deny()
+            return
         if self.path != "/api/pump":
             self.send_json({"error": "not found"}, 404)
             return

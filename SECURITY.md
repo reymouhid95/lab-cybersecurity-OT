@@ -28,6 +28,23 @@ Ce laboratoire est conçu uniquement pour un enseignement contrôlé.
 
 - `mqtt` ne peut pas utiliser `cap_drop: ALL` : l'entrypoint `eclipse-mosquitto` remet les droits de ses volumes nommés au démarrage et **boucle en crash** sans `CAP_CHOWN`/`CAP_SETGID` (constaté le 2026-12-12). Ce service garde `no-new-privileges`, un healthcheck et une limite mémoire ; l'exception est codée dans `tools/security_gate.py` (`CAP_DROP_EXEMPT`).
 
+## Accès et rôles (optionnel)
+
+Par défaut le lab reste **ouvert** : les exercices d'attaque de `scenario/attack-scenarios.md` en dépendent. Deux variables protègent les surfaces d'écriture sans toucher à la lecture :
+
+| Variable | Rôle | Effet quand elle est renseignée |
+|---|---|---|
+| `API_TOKEN` | opérateur (API OpenPLC) | tout `POST /api/control/*` exige `Authorization: Bearer <token>` ; les `GET` restent ouverts (viewer) |
+| `HMI_PASSWORD` (+ `HMI_USER`) | opérateur (HMI) | la HMI exige une Basic Auth ; `/health` reste ouvert pour le healthcheck ; la HMI transmet `API_TOKEN` aux commandes |
+
+Règles :
+
+- variable vide ou absente = surface ouverte, comportement du TP ;
+- la HMI ne transmet le jeton que sur les commandes, jamais sur les lectures ;
+- ne placez aucun secret de production dans ces variables : le lab est local et non exposé (voir *Restrictions obligatoires*).
+
+Renseigner ces variables change le contrat des exercices : « commander la pompe sans authentification » renvoie alors `401`. C'est le but — documentez le résultat dans le compte rendu.
+
 ## Points de sécurité
 
 - Ne pas relier le lab à une usine réelle.

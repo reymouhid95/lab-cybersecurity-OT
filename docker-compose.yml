@@ -11,6 +11,7 @@ services:
       MODBUS_PORT: 502
       API_PORT: 8080
       SIMULATION_INTERVAL_SECONDS: 2
+      API_TOKEN: "${API_TOKEN:-}"
     ports:
     - 127.0.0.1:8080:8080
     - 127.0.0.1:502:502
@@ -145,6 +146,10 @@ services:
       context: ./hmi
     container_name: hmi
     user: 1883:1883
+    environment:
+      API_TOKEN: "${API_TOKEN:-}"
+      HMI_USER: "${HMI_USER:-operator}"
+      HMI_PASSWORD: "${HMI_PASSWORD:-}"
     ports:
     - 127.0.0.1:8090:8090
     networks:
